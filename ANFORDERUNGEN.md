@@ -1,6 +1,6 @@
 # Logbuch – Anforderungen für die Wissensbasis
 
-Stand: 31. Dezember 2026, dritte Fassung (nach dem ersten Ausprobieren von Stufe 1). Grundlage: Gespräch und Notion-Exporte (Calendula officinalis,
+Stand: 31. Dezember 2026, vierte Fassung (nach Stufe 2 und der Durchsicht des vollständigen Notion-Exports). Grundlage: Gespräch und Notion-Exporte (Calendula officinalis,
 Pleurotus ostreatus, Ocypus olens, Indikatorpflanzen und Seiten über Töpfe).
 
 ## Ziel
@@ -78,7 +78,7 @@ nicht bewertet.
   bekannten Orten sie wachsen, z. B. „was ist im Oktober wo zu ernten“.
 - C5. Zusätzlich: was in diesem Monat in früheren Jahren beobachtet wurde (aus den Einträgen).
 
-### D. Bekannte Orte (Stufe 2)
+### D. Bekannte Orte (Stufe 3, umgesetzt)
 - D1. Ein bekannter Ort hat Namen, optional Koordinaten, Beschreibung, Felder (z. B. Abmessungen,
   Substrat), Fotos und verknüpfte Arten („Bepflanzung“, „Bewohner“).
 - D2. Beobachtungen lassen sich einem bekannten Ort zuordnen; beim Eintragen schlägt die App
@@ -86,6 +86,18 @@ nicht bewertet.
 - D3. Die Seite eines Ortes zeigt alle Beobachtungen als Zeitleiste, nach Jahr und Jahreszeit
   gruppiert, damit man z. B. verschiedene Sommer vergleichen kann.
 - D4. Bekannte Orte sind auf der Karte als eigene, filterbare Ebene sichtbar.
+- D5. Ein Ort ist „drinnen“ oder „draußen“ und kann in einem anderen liegen (Topf auf der
+  Terrasse, Untertopf im Topf). Koordinaten sind freiwillig; fehlen sie, gilt die Stelle des
+  übergeordneten Ortes, sonst erscheint der Ort nur in Listen (z. B. Zimmerpflanzen).
+- D6. Die Bepflanzung ist zeitlich: Durchgänge wie „2024 Sommer“ oder „2024/2025 Winter“ stehen
+  als Überschriften im Text, mit `[[Art]]`-Links, Fotos und Notizen (Ernte, mögliche Polykultur).
+  Die Zeitleiste zeigt Durchgänge und Beobachtungen zusammen, nach Jahreszeit.
+- D7. Fotoreihe: alle Fotos eines Ortes und seiner Beobachtungen nach Datum, zum Vergleichen
+  über die Zeit (wie eine Notion-Seite „im Verlauf“ mit Fotos je Monat).
+- D8. Orte sind eigene Dokumentation, kein Gelesenes: eigener Bereich auf der Startseite, nicht in
+  „Gelesen“. Gelesene Ratschläge auf einer Ortsseite bleiben als Text mit ihrer Quelle stehen.
+- D9. Arten wissen, wo sie stehen: die Seite einer Art nennt ihre Orte, „Möglichkeiten im Monat“
+  zeigt „an …“, und der Monatsmodus der Karte zeigt die Orte (C4: was ist im Oktober wo zu ernten).
 
 ### I. Startseite (ersetzt den Reiter „Einträge“)
 - I1. Die Startseite gibt einen geordneten, schnellen Überblick über alles und ist der Ankerpunkt
@@ -131,6 +143,8 @@ nicht bewertet.
 - H2. Beobachtungen von verschiedenen Orten lassen sich einem Projekt zuordnen; das Projekt zeigt
   sie als Zeitleiste und auf einer Karte.
 - H3. Die Projektliste ist durchsuchbar; abgeschlossene Projekte lassen sich ausblenden.
+- H4. Aufgaben sind Teil von Projekten: Checklisten im Projekttext (`- [ ] Topf umsetzen`), die
+  die App zum Abhaken zeigt. Keine eigene Aufgabenverwaltung, kein Nachbau von Notion.
 
 ### E. Zusammenarbeit und Archiv
 - E1. Wissensseiten, Vorlagen und Orte sind Teil des Archivs und werden beim Zusammenführen
@@ -147,8 +161,10 @@ nicht bewertet.
 - E4. Seiten werden zusätzlich als einzelne Markdown-Dateien ins Archiv gelegt
   (`seiten/<gruppe>/<titel>.md`), lesbar ohne App und wieder in Notion importierbar.
 - E5. Auszüge können Wissensseiten enthalten (ohne Orte und Namen, wie bisher wählbar).
+  *Umgesetzt mit Stufe 3:* Häkchen „Verknüpfte Seiten aus Gelesen mitgeben“, ohne Verlauf;
+  bekannte Orte gehen nie mit, `ort_seite` nur, wenn der Ort mitgegeben wird.
 
-### F. Notion-Import (Stufe 3)
+### F. Notion-Import (Stufe 4)
 - F1. Import eines Notion-Exports „Markdown & CSV“ als ZIP.
 - F2. Eigenschaften am Seitenanfang (`Tags:`, `Aussaat:`, `Ernte:`, `Indikator:`, `URL:` …) werden
   zu Tags, Tätigkeiten und freien Feldern. Monatsnamen werden erkannt, egal in welcher Reihenfolge.
@@ -157,6 +173,35 @@ nicht bewertet.
 - F5. Seiten über Töpfe werden zu bekannten Orten; ihr Text (Durchgänge, Zwischenberichte) bleibt
   vollständig als Text erhalten.
 - F6. Ein erneuter Import erkennt bereits importierte Seiten an der Notion-id und doppelt nichts.
+
+**Was der vollständige Export zeigt** (Durchsicht am 31.12.2026, nur lokal, nichts davon im Repo):
+rund 170 Seiten im Wissensbereich, davon etwa 100 Arten, 16 Töpfe und 50 weitere Seiten (Themen,
+Kalender, Sammlungen); etwa 60 eingebettete Fotos, 7 PDFs, eine ZIP-Datei. Daneben veraltete
+Projekte und Aufgaben sowie Notion-Beispielseiten. Die Exporte sind Deflate-ZIPs mit UTF-8-Namen.
+
+- F7. Auswahl vor dem Import: Die App zeigt alle gefundenen Seiten nach Bereichen (Arten, Orte,
+  Themen, Sonstiges) mit Häkchen; Haken = wird übernommen. Seiten, die nicht zum Garten gehören,
+  lässt man einfach ohne Haken.
+- F8. Gruppe aus der Übersichtsseite: Notion ordnet die Links unter Überschriften (Pflanzen mit
+  Bodendecker, Krautige, Wurzelgemüse, Gräser, Sträucher, Bäume; Tiere; Insekten; Echte Pilze;
+  Töpfe). Daraus folgen Gruppe bzw. Ort und die Wuchsform als Feld; im Auswahlschritt änderbar.
+- F9. Eigenschaften: `Aussaat`, `Ernte`, `Blütezeit` → Tätigkeiten; Werte, die keine Monate sind,
+  werden als Feld übernommen und im Bericht genannt. `Tags`: Pflanzenfamilien (Endung -aceae) →
+  Feld „Familie“, der Rest → Tags in Kleinbuchstaben. `Indikator` → Feld. Die Topf-Eigenschaft
+  einer Art: Namen bekannter Orte → Verknüpfung Art ↔ Ort, andere Werte → Tags. `Erstellt am` →
+  Erstelldatum. `Verantwortliche/-r` → Autor; Notion-Kontonamen werden im Import Namen im
+  Logbuch zugeordnet.
+- F10. Quellen: Nur etwa ein Viertel der Artseiten hat einen gefüllten Abschnitt „Quellen“.
+  Der Text bleibt unverändert; Seiten ohne Quellen zeigen „Quelle nicht angegeben“.
+- F11. Arten, die in Notion im Ordner eines Topfes liegen, werden mit diesem Ort verknüpft,
+  nicht anders gruppiert. Topf-Seiten mit Durchgängen werden Orte mit Zeitleiste (D6).
+- F12. Anhänge: Fotos → Fotos der Seite (verkleinert wie sonst). PDFs und andere Dateien →
+  neuer Anhangtyp „Datei“ an der Seite, der im Archiv mitreist.
+- F13. Der Import läuft vollständig im Browser, Datei für Datei mit Fortschritt; der Export
+  verlässt das Gerät nicht. Testdaten im Repo sind erfundene Seiten im Notion-Format.
+- F14. Alte Projekte und Aufgaben: Häkchen im Import, standardmäßig aus. Mit Haken werden sie
+  Seiten in einem eigenen Bereich „Aus Notion“ (über die Suche auffindbar, nicht in Gelesen),
+  damit nichts verloren geht, woran sich jemand erinnern möchte.
 
 ### G. Qualität
 - G1. Jede Stufe kommt mit automatischen Tests (Python, pytest + Playwright), die ihr selbst
@@ -195,9 +240,10 @@ mit Stand) · Mögliche Verwechslungen · Quellen
 2. **Startseite, Karte mit Tag-Kombinationen und abgeleiteten Tags, Tag-Vorschläge, Monatsmodus
    auf der Karte** (I, J, K, C6) – *umgesetzt am 31. Dezember 2026*; die Zuordnung der
    Tätigkeiten (I4) steht im Reiter Jahr unter „Tätigkeiten zuordnen“
-3. **Bekannte Orte mit Zeitleiste und Kartenebene** (D, E5)
-4. **Projekte** (H)
-5. **Notion-Import** (F)
+3. **Bekannte Orte mit Zeitleiste und Kartenebene** (D1–D9, E5) – *umgesetzt am 31. Dezember 2026*
+4. **Notion-Import** (F) – vorgezogen, weil die Töpfe als Orte schon da sind und die Notion-Projekte
+   veraltet sind; mit Anhangtyp „Datei“
+5. **Projekte mit Checklisten** (H)
 
 ## Entscheidungen
 
@@ -209,4 +255,10 @@ mit Stand) · Mögliche Verwechslungen · Quellen
 - Die Startseite ersetzt den Reiter „Einträge“; über sie sind alle Einträge erreichbar
   (25 auf einmal, dann „Weitere zeigen“).
 - Abgeleitete Tags werden nie gespeichert und sind in der Auswahl gestrichelt umrandet.
+- Bekannte Orte sind eigene Dokumentation und stehen nicht in Gelesen. Technisch sind sie Seiten
+  mit `typ: "ort"`, damit Fassungen, Verlauf und Zusammenführen gleich funktionieren.
+- Beobachtungen verweisen mit `ort_seite` auf einen Ort; die gemessenen Koordinaten (`ort`)
+  bleiben davon unberührt.
+- Die App schlägt Orte in der Nähe (bis 100 m) vor, ordnet aber nie selbst zu.
+- Der Notion-Export bleibt auf dem Gerät; der Import ist eine Funktion der App.
 - Eigene Beobachtungen einer Art erscheinen auf ihrer Seite, sichtbar getrennt vom Gelesenen.

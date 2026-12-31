@@ -31,6 +31,11 @@ was selbst gedeutet und was von außen übernommen ist.
   bildet die App beim Filtern selbst; so findet „pilz + essbar“ auch Beobachtungen ohne eigene Tags.
 - **Karte zur Orientierung**: Filter mit Tag-Kombinationen, Monatsmodus („Ernten im Oktober“),
   Beobachtungen und Markierungen in unterschiedlichen Farben mit Legende.
+- **Bekannte Orte**: ein Topf, ein Beet, ein Totholzstamm, drinnen oder draußen, auch ineinander
+  (Topf auf der Terrasse). Beobachtungen lassen sich einem Ort zuordnen; die App schlägt Orte in
+  der Nähe vor. Jeder Ort hat eine Zeitleiste nach Jahreszeit (Durchgänge wie „2025 Sommer“ und
+  Beobachtungen), eine Fotoreihe zum Vergleichen und eine eigene Ebene auf der Karte. Orte sind
+  eigene Dokumentation und stehen deshalb nicht in Gelesen.
 - **Gelesen**: Seiten aus anpassbaren Vorlagen je Gruppe, abschnittsweise bearbeitbar,
   mit Tags, Feldern, Tätigkeiten im Jahr (z. B. Aussaat März–April), Fotos, Verlauf und
   eigenen Beobachtungen der Art direkt auf der Seite.
@@ -41,7 +46,7 @@ was selbst gedeutet und was von außen übernommen ist.
   auch festgelegt, welche Tätigkeit auf der Startseite zu Säen, Ernten oder Beobachten gehört.
 - **Zusammenführen mit Vergleich**: Wurde dieselbe Seite auf zwei Geräten geändert, zeigt die
   App beide Fassungen Abschnitt für Abschnitt und man wählt A, B oder beide.
-- **Auszüge**: Ausgewählte Einträge lassen sich ohne Ort, Namen und Wetter weitergeben; Fotos und Ton werden dabei von Metadaten befreit.
+- **Auszüge**: Ausgewählte Einträge lassen sich ohne Ort, Namen und Wetter weitergeben, auf Wunsch mit den verknüpften Seiten aus Gelesen; Fotos und Ton werden dabei von Metadaten befreit. Bekannte Orte gehen nie mit.
 - **Sparsam**: Fotos werden standardmäßig auf 2048 px verkleinert (abschaltbar).
 - **Keine Abhängigkeiten**: eine HTML-Datei mit eigenem JavaScript. Karte und ZIP sind selbst geschrieben.
 

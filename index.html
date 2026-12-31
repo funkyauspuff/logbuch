@@ -421,6 +421,26 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .punkt.m { background: var(--moos); }
 .zuordnung-zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linie); }
 
+/* ---------- Bekannte Orte ---------- */
+.ort-zeile { padding-left: calc(6px + var(--tiefe, 0) * 18px); }
+.ort-zeile .ort-pfeil { color: var(--blass); }
+.ort-aktionen { margin: 4px 0 14px; }
+.ort-arten { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.zeitleiste { display: grid; gap: 16px; }
+.zeit-gruppe { display: grid; gap: 6px; }
+.zeit-gruppe h4 { font-family: var(--f-titel); font-size: 1.1rem; margin: 0; }
+.durchgang { border-left: 3px solid var(--moos); padding: 2px 0 2px 10px; display: grid; gap: 2px; }
+.fotoreihe { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+.fotoreihe figure { margin: 0; flex: 0 0 auto; width: 132px; scroll-snap-align: start; }
+.fotoreihe img { width: 132px; height: 132px; object-fit: cover; border-radius: 8px; display: block; background: var(--kartengrund); }
+.fotoreihe button { border: 0; padding: 0; background: none; cursor: pointer; display: block; border-radius: 8px; }
+.fotoreihe figcaption { font: .72rem var(--f-daten); color: var(--blass); margin-top: 3px; }
+.ort-block { margin: 18px 0; display: grid; gap: 6px; }
+.ort-block h3 { font-size: 1.1rem; }
+.punkt.o { border-radius: 3px; background: var(--tinte); }
+.ort-karte { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--linie); border-radius: var(--r); background: var(--blatt); }
+.ort-karte + .ort-karte { margin-top: 8px; }
+
 /* ---------- Meldung ---------- */
 .toast {
   position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
@@ -487,6 +507,10 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
         </div>
       </div>
     </details>
+    <details class="bereich" id="b-orte">
+      <summary><span class="bereich-titel">Orte</span><span class="bereich-zahl" id="b-orte-zahl"></span></summary>
+      <div class="bereich-inhalt" id="b-orte-inhalt"></div>
+    </details>
     <details class="bereich" id="b-gelesen">
       <summary><span class="bereich-titel">Gelesen</span><span class="bereich-zahl" id="b-gelesen-zahl"></span></summary>
       <div class="bereich-inhalt" id="b-gelesen-inhalt"></div>
@@ -495,6 +519,8 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 
   <section id="ansicht-karte" aria-labelledby="reiter-karte" hidden>
     <div class="karte-monat">
+      <label class="zeile-schalter"><input type="checkbox" id="ko-an" checked>
+        <span>Bekannte Orte zeigen</span></label>
       <label class="zeile-schalter"><input type="checkbox" id="km-an">
         <span>Nur Arten zeigen, die im gewählten Monat eine Tätigkeit haben</span></label>
       <div class="reihe2b" id="km-wahl" hidden>
@@ -524,7 +550,7 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
       </div>
       <div class="karte-quelle" id="karte-quelle" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende</div>
     </div>
-    <p class="karte-legende"><span><span class="punkt b"></span>Beobachtung</span><span><span class="punkt m"></span>Markierung einer Art</span></p>
+    <p class="karte-legende"><span><span class="punkt b"></span>Beobachtung</span><span><span class="punkt m"></span>Markierung einer Art</span><span><span class="punkt o"></span>bekannter Ort</span></p>
     <div class="karte-auswahl" id="karte-auswahl"></div>
   </section>
 
@@ -606,6 +632,8 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
             <span>Tonaufnahmen mitgeben</span></label>
           <label class="zeile-schalter"><input type="checkbox" id="a-video">
             <span>Videos mitgeben. Ortsangaben in MP4- und MOV-Dateien werden entfernt; Videos werden nicht verkleinert und können groß sein.</span></label>
+          <label class="zeile-schalter"><input type="checkbox" id="a-seiten">
+            <span>Verknüpfte Seiten aus Gelesen mitgeben, ohne ihren Verlauf. Bekannte Orte gehen nie mit.</span></label>
         </div>
         <p class="bericht" id="auszug-zusammenfassung" aria-live="polite"></p>
         <p class="hilfe">Was in deinen Texten steht, prüft die App nicht: Orte oder Namen in Beobachtung und Deutung bleiben drin. Auch was auf einem Foto zu sehen ist, bleibt zu sehen. Ein Auszug ist zum Weitergeben gedacht, nicht als Sicherung.</p>
@@ -651,6 +679,7 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
   <button type="button" class="knopf knopf-haupt" id="neu-markieren">Art markieren</button>
   <button type="button" class="knopf" id="neu-beobachtung">Beobachtung</button>
   <button type="button" class="knopf" id="neu-seite">Seite in Gelesen</button>
+  <button type="button" class="knopf" id="neu-ort">Bekannter Ort</button>
 </div>
 <button type="button" class="neu" id="neu" aria-expanded="false" aria-controls="neu-menue"><span class="plus" aria-hidden="true">+</span> Neu</button>
 
@@ -702,6 +731,10 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
         <button type="button" class="knopf" id="ort-messen">Neu messen</button>
       </div>
       <datalist id="ortsnamen"></datalist>
+      <div id="f-ortseite-feld">
+        <label>Bekannter Ort (optional)<select id="f-ortseite"></select></label>
+        <div class="chips" id="f-ortseite-nah" aria-label="Bekannte Orte in der Nähe"></div>
+      </div>
     </fieldset>
 
     <fieldset class="gruppe">
@@ -782,6 +815,7 @@ Alles darin sind offene, gewöhnliche Dateien: ZIP, JSON, Markdown, JPEG, WebM/M
 | `logbuch.json` | alle Einträge, maschinenlesbar. Diese Datei ist maßgeblich. |
 | `eintraege.md` | dieselben Einträge als lesbarer Text, chronologisch. Nur zum Lesen; beim Import wird sie ignoriert. |
 | `seiten/<gruppe>/<titel>.md` | jede Seite aus „Gelesen“ als lesbare Markdown-Datei (ähnlich einem Notion-Export). Nur zum Lesen. |
+| `orte/<titel>.md` | jeder bekannte Ort als lesbare Markdown-Datei. Nur zum Lesen. |
 | `medien/<eintrag-id>/<medien-id>.<endung>` | Fotos, Tonaufnahmen und Videos als normale Dateien |
 
 ## Grundsatz: Beobachtung und Deutung getrennt
@@ -803,7 +837,12 @@ sollte drei Dinge auseinanderhalten:
 
 1. **Beobachtung** (`eintraege[].beobachtung`): selbst wahrgenommen.
 2. **Deutung** (`eintraege[].deutung`): eigene Interpretation.
-3. **Gelesenes** (`seiten[]`): aus Quellen übernommen, mit `geprueft` als Stand.
+3. **Gelesenes** (`seiten[]` mit `typ` `art` oder `thema`): aus Quellen übernommen, mit `geprueft` als Stand.
+
+**Bekannte Orte** (`seiten[]` mit `typ: "ort"`) sind dagegen eigene Dokumentation: ein Topf,
+ein Beet, ein Totholzstamm, mit Notizen zu Bepflanzung, Substrat und Pflege. Sie stehen im selben
+Abschnitt `seiten`, damit Fassungen und Zusammenführen gleich funktionieren, gehören aber nicht
+zum Gelesenen.
 
 ## logbuch.json
 
@@ -853,7 +892,9 @@ bewusst Angaben entfernt wurden. Dann steht oben in `logbuch.json` zusätzlich:
 
 Mögliche Werte in `weggelassen`: `ort` (dann ist `ort` überall `null` und `zeitzone` fehlt),
 `autor` (dann fehlen `autor`, `bearbeitet_von` und `exportiert_von`), `wetter` (dann ist
-`wetter` `null`), `fotos`, `ton`, `videos`. Fehlende Angaben in einem Auszug bedeuten also
+`wetter` `null`; auch `ort_seite` fehlt), `fotos`, `ton`, `videos`. Ein Auszug kann die mit
+den Einträgen verknüpften Seiten aus Gelesen enthalten (ohne `verlauf` und `konflikt`, ohne
+Namen, wenn `autor` weggelassen ist); bekannte Orte enthält er nie. Fehlende Angaben in einem Auszug bedeuten also
 „absichtlich nicht weitergegeben“, nicht „unbekannt“. Fotos in Auszügen sind neu
 kodierte JPEGs ohne Metadaten; Ton ist WAV (mono, 32 kHz, 16 bit) ohne Metadaten.
 Videos werden nicht neu kodiert; in MP4/MOV/3GP werden Ortsangaben (`©xyz`, `loci`,
@@ -878,6 +919,8 @@ ISO-6709-Koordinaten) unkenntlich gemacht, WebM bleibt unverändert.
 | `arten` | Optional: ids von Seiten aus `seiten`, mit denen die Beobachtung verknüpft ist (z. B. die beobachtete Art). |
 | `markierung` | Optional `true`: Der Eintrag ist eine schnelle Markierung einer Art („hier gesehen“), oft ohne Text. |
 | `arten_namen` | Optional, nur zum Lesen: Namen der verknüpften Arten. Wird beim Import ignoriert. |
+| `ort_seite` | Optional: id des bekannten Ortes (eine Seite mit `typ: "ort"`), an dem beobachtet wurde. Unabhängig von `ort`, das die gemessenen Koordinaten enthält. |
+| `ort_seite_name` | Optional, nur zum Lesen: Name dieses Ortes. Wird beim Import ignoriert. |
 | `geloescht` | Nur vorhanden, wenn `true`: Der Eintrag wurde gelöscht. Er bleibt als „Grabstein“ mit `id`, `erstellt`, `geaendert` erhalten, damit sich das Löschen beim Zusammenführen auf andere Geräte überträgt. Grabsteine bei der Auswertung überspringen. |
 
 Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben möglichst erhalten werden.
@@ -887,7 +930,7 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | Feld | Bedeutung |
 |---|---|
 | `id` | UUID der Seite, über alle Geräte gleich. |
-| `typ` | `"art"` (Lebewesen) oder `"thema"` (z. B. Boden, Zusammenhänge). |
+| `typ` | `"art"` (Lebewesen), `"thema"` (z. B. Boden, Zusammenhänge) oder `"ort"` (bekannter Ort, eigene Dokumentation; `gruppe` ist dann `Ort`). |
 | `gruppe` | Gruppe, z. B. `Pflanze`, `Pilz`, `Insekt`, `Vogel`, `Tier`, `Fisch`, `Boden`; frei erweiterbar. |
 | `titel` | Meist der wissenschaftliche Name. |
 | `name` | Deutscher Name, darf leer sein. |
@@ -896,11 +939,14 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
 | `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. `[[Titel]]` verweist auf eine andere Seite. |
 | `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
-| `medien` | Fotos der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). |
+| `medien` | Fotos der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Bei Orten optional mit `datum` (Aufnahme- oder Hinzufügedatum) für die Fotoreihe. |
+| `lage` | Nur bei Orten: `"draussen"` oder `"drinnen"`. |
+| `koordinaten` | Nur bei Orten: `null` oder `{lat, lon, genauigkeit_m}`. Fehlen sie, gilt die Stelle des übergeordneten Ortes. |
+| `in` | Nur bei Orten: id des übergeordneten Ortes (z. B. ein Topf auf der Terrasse) oder `null`. |
 | `erstellt`, `geaendert`, `autor`, `bearbeitet_von` | wie bei Einträgen. |
 | `fassung` | UUID dieses Standes; jede Änderung bekommt eine neue. |
 | `vorfahren` | ids früherer Stände (die letzten 1000). |
-| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien`. |
+| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `koordinaten`, `in`. |
 | `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
 | `geloescht` | Grabstein wie bei Einträgen. |
 
@@ -916,13 +962,23 @@ Beim Zusammenführen gewinnt die neuere Zuordnung (`geaendert`). Das Feld ist op
 Die App filtert zusätzlich mit Tags, die sie beim Filtern selbst bildet und **nicht speichert**:
 `beobachtung` für jeden Eintrag, `markierung` für Markierungen, und für jede verknüpfte Art
 `art` (bzw. `thema`), ihre Gruppe in Kleinbuchstaben und die Tags ihrer Seite; Seiten tragen
-`gelesen`, `art`/`thema` und ihre Gruppe. Wer das Archiv auswertet, kann sie aus `arten` und
-`seiten` genauso bilden. In `tags` stehen nur selbst vergebene Tags.
+`gelesen`, `art`/`thema` und ihre Gruppe. Einträge an einem bekannten Ort tragen `ort`, den Namen
+des Ortes und die Namen der übergeordneten Orte (Kleinbuchstaben, Leerzeichen als `-`) sowie die
+Tags des Ortes. Orte selbst tragen `ort`, `draussen`/`drinnen`, ihren Namen, die Namen der
+übergeordneten Orte, ihre Tags sowie Gruppe und Tags der Arten, die dort stehen. Wer das Archiv
+auswertet, kann sie aus `arten`, `ort_seite` und `seiten` genauso bilden. In `tags` stehen nur
+selbst vergebene Tags.
+
+### Zeitleiste eines Ortes (nicht im Archiv)
+
+Überschriften im Text eines Ortes, die eine Jahreszahl und eine Jahreszeit nennen („2024 Sommer“,
+„2024/2025 Winter“, „Frühjahr 2025“), gelten als Durchgänge; die darin per `[[Titel]]` verlinkten
+Arten sind die Bepflanzung dieses Durchgangs. Der Winter gehört zum Jahr, in dem er beginnt.
 
 ### Vorlagen (`vorlagen[]`)
 
 `{id, gruppe, typ, ueberschriften: [{ebene, titel}], taetigkeiten, felder, erstellt, geaendert}`.
-Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …).
+Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …, `vorlage-ort`).
 
 ## Zusammenführen (Merge)
 
@@ -941,6 +997,8 @@ Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …).
    beide; beide Ausgangsfassungen bleiben im `verlauf`.
 8. Vorlagen: Die neuere (`geaendert`) gewinnt.
 9. Zuordnung der Tätigkeiten: Die neuere (`geaendert`) gewinnt als Ganzes.
+10. Bekannte Orte werden wie Seiten zusammengeführt (Regel 7); `lage`, `koordinaten` und `in`
+    sind Teil der Fassung. `ort_seite` eines Eintrags kommt mit der neueren Fassung des Eintrags.
 
 ## Hinweise für die Auswertung
 
@@ -1161,6 +1219,7 @@ const zustand = {
   listeGrenze: 25,                 // so viele Beobachtungen zeigt die Startseite, dann "Weitere zeigen"
   startMonat: new Date().getMonth() + 1,
   karteMonat: { an: false, monat: new Date().getMonth() + 1, kat: '' },
+  orteAufKarte: true,
 };
 
 async function einstellungenLaden() {
@@ -1185,6 +1244,12 @@ const tagNorm = t => String(t || '').trim().replace(/^#+/, '').toLowerCase().rep
 function abgeleiteteTagsEintrag(e) {
   const tags = new Set(['beobachtung']);
   if (e.markierung) tags.add('markierung');
+  const o = ortVon(e.ort_seite);
+  if (o) {
+    tags.add('ort'); tags.add(tagNorm(o.titel));
+    for (const x of ortKette(o)) tags.add(tagNorm(x.titel));
+    for (const t of o.tags || []) tags.add(tagNorm(t));
+  }
   for (const id of e.arten || []) {
     const s = zustand.seiten.get(id);
     if (!s || s.geloescht) continue;
@@ -1229,6 +1294,11 @@ function tagUebersicht({ mitSeiten = true } = {}) {
     const eigen = new Set((s.tags || []).map(tagNorm));
     for (const t of tagsSeite(s)) zaehlen(t, eigen.has(t));
   }
+  // Orte zählen immer mit: sie stehen auf der Startseite und auf der Karte
+  for (const o of sichtbareOrte()) {
+    const eigen = new Set((o.tags || []).map(tagNorm));
+    for (const t of tagsOrt(o)) zaehlen(t, eigen.has(t));
+  }
   return [...m.entries()];
 }
 
@@ -1261,7 +1331,8 @@ function tagFilterZeichnen() {
   aktiv.length > 1 ? h('button', { type: 'button', class: 'chip chip-zuruecksetzen', text: 'Alle aufheben', onclick: () => { zustand.filter.tags.clear(); allesZeichnen(); } }) : null);
   $('#tag-aktiv').hidden = aktiv.length === 0;
   // Häufige Tags: erst eigene, dann abgeleitete, je nach Anzahl
-  const haeufig = uebersicht.filter(([t]) => !zustand.filter.tags.has(t))
+  const ortsnamen = new Set(sichtbareOrte().map(o => tagNorm(o.titel)));
+  const haeufig = uebersicht.filter(([t]) => !zustand.filter.tags.has(t) && !ortsnamen.has(t))
     .sort((a, b) => (b[1].eigen - a[1].eigen) || b[1].n - a[1].n || a[0].localeCompare(b[0], 'de')).slice(0, 12);
   $('#tag-filter').replaceChildren(...haeufig.map(([t, x]) => h('button', {
     type: 'button', class: 'chip' + (x.eigen ? '' : ' abgeleitet'), title: x.eigen ? '' : 'abgeleitet: kommt aus Art oder Art des Eintrags',
@@ -1335,6 +1406,7 @@ function eintragKarte(e) {
   const karte = h('button', { type: 'button', class: 'eintrag', onclick: () => editorOeffnen(e.id) },
     h('div', { class: 'eintrag-text' },
       h('div', { class: 'eintrag-kopf' },
+        ortVon(e.ort_seite) ? h('span', { class: 'eintrag-ort eintrag-ortseite', text: ortVon(e.ort_seite).titel }) : null,
         e.ort?.name ? h('span', { class: 'eintrag-ort', text: e.ort.name }) : null,
         h('time', { datetime: e.zeitpunkt, text: datumText(e.zeitpunkt) })),
       artenNamen(e.arten).length ? h('div', { class: 'eintrag-arten' },
@@ -1406,7 +1478,8 @@ const alleTaetigkeiten = () => [...new Set(sichtbareSeiten().flatMap(s => (s.tae
 
 function startZeichnen() {
   // Bei aktiver Suche: Bereiche mit Treffern öffnen
-  if (filterAktiv()) { $('#b-beobachtungen').open = true; $('#b-gelesen').open = true; }
+  if (filterAktiv()) { $('#b-beobachtungen').open = true; $('#b-gelesen').open = true; $('#b-orte').open = true; }
+  const ortIndex = artOrtIndex();
   // Möglichkeiten im Monat
   const m = zustand.startMonat;
   $('#b-monat-titel').textContent = `Möglichkeiten im ${MONATE[m - 1]}`;
@@ -1419,12 +1492,15 @@ function startZeichnen() {
       h('h3', {}, titel, h('span', { class: 'bereich-zahl', text: String(treffer.length) })),
       treffer.length ? h('div', { class: 'start-liste' }, treffer.map(({ s, namen }) => h('button', { type: 'button', class: 'start-seite', onclick: () => seiteOeffnen(s.id) },
         h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), s.name ? h('span', { class: 'blass', text: s.name }) : null,
+        // wo: an welchen bekannten Orten die Art steht
+        (ortIndex.get(s.id) || []).length ? h('span', { class: 'blass klein start-wo', text: 'an ' + ortIndex.get(s.id).map(o => o.titel).join(', ') }) : null,
         h('span', { class: 'daten blass', text: namen.join(', ') })))) : h('p', { class: 'blass klein', text: 'nichts eingetragen' }));
   });
   const leer = !sichtbareSeiten().some(s => (s.taetigkeiten || []).some(t => (t.monate || []).length));
   $('#b-monat-inhalt').replaceChildren(...(leer ? [h('p', { class: 'blass', text: 'Noch keine Tätigkeiten mit Monaten. Bei einer Seite in Gelesen unter „Bearbeiten“ → „Kopf bearbeiten“ eintragen, z. B. Aussaat März–April.' })] : bloecke));
 
   listeZeichnen();
+  orteZeichnen();
 
   // Gelesen nach Gruppen
   const alleSeiten = sichtbareSeiten();
@@ -1446,6 +1522,39 @@ function startZeichnen() {
     return d;
   }) : [h('p', { class: 'blass', text: alleSeiten.length ? 'Keine Seite passt zum Filter.' : 'Noch keine Seiten. Unten rechts „Neu“ → „Seite in Gelesen“.' })]),
   h('button', { type: 'button', class: 'knopf-text', text: 'Zu Gelesen wechseln', onclick: () => ansichtWechseln('gelesen') }));
+}
+
+/** Orte auf der Startseite: Draußen und Drinnen, Unterorte eingerückt */
+function orteGefiltert() {
+  const q = zustand.filter.text.trim().toLowerCase();
+  const tags = [...zustand.filter.tags];
+  return sichtbareOrte()
+    .filter(o => { if (!tags.length) return true; const t = tagsOrt(o); return tags.every(x => t.has(x)); })
+    .filter(o => !q || [o.titel, (o.tags || []).join(' '), o.text].join(' ').toLowerCase().includes(q));
+}
+function orteZeichnen() {
+  const alle = sichtbareOrte(), treffer = orteGefiltert(), ids = new Set(treffer.map(o => o.id));
+  $('#b-orte-zahl').textContent = treffer.length === alle.length ? String(alle.length) : `${treffer.length} von ${alle.length}`;
+  const zeile = (o, tiefe) => {
+    const n = eintraegeAm(o.id).length;
+    return h('button', { type: 'button', class: 'start-seite ort-zeile', style: `--tiefe:${tiefe}`, 'data-ort': o.id, onclick: () => seiteOeffnen(o.id) },
+      tiefe ? h('span', { class: 'ort-pfeil', 'aria-hidden': 'true', text: '└' }) : null,
+      h('span', { text: o.titel }),
+      n ? h('span', { class: 'daten blass', text: `${n} Beob.` }) : null);
+  };
+  const bloecke = [['draussen', 'Draußen'], ['drinnen', 'Drinnen']].map(([lage, titel]) => {
+    const zeilen = [], gesehen = new Set();
+    const gehen = (o, tiefe) => {
+      if (gesehen.has(o.id)) return;
+      gesehen.add(o.id); zeilen.push(zeile(o, tiefe));
+      for (const k of orteIn(o.id)) if (ids.has(k.id)) gehen(k, tiefe + 1);
+    };
+    for (const o of treffer) if ((o.lage || 'draussen') === lage && !(o.in && ids.has(o.in) && ortVon(o.in))) gehen(o, 0);
+    return zeilen.length ? h('section', { class: 'kat-block', 'data-lage': lage }, h('h3', {}, titel, h('span', { class: 'bereich-zahl', text: String(zeilen.length) })),
+      h('div', { class: 'start-liste' }, zeilen)) : null;
+  }).filter(Boolean);
+  $('#b-orte-inhalt').replaceChildren(...(bloecke.length ? bloecke : [h('p', { class: 'blass', text: alle.length ? 'Kein Ort passt zum Filter.' : 'Noch keine bekannten Orte: ein Topf, ein Beet, ein Totholzstamm, ein Teich. Unten rechts „Neu“ → „Bekannter Ort“.' })]),
+    h('button', { type: 'button', class: 'knopf-text', id: 'b-ort-neu', text: 'Ort anlegen', onclick: () => neuerOrtDialog() }));
 }
 
 /** localStorage kann fehlen oder werfen (privates Fenster): dann ohne Merken weiter */
@@ -1520,6 +1629,7 @@ async function editorOeffnen(id = null, vorgabeOrt = null, optionen = {}) {
     arten: [...(vorhanden?.arten || optionen.arten || [])],
     markierung: vorhanden ? !!vorhanden.markierung : !!optionen.markierung,
   };
+  // optionen.ortSeite: bekannter Ort, von dessen Seite aus der Eintrag begonnen wurde
   $('#editor').classList.toggle('kompakt', !vorhanden && !!optionen.kompakt);
   $('#neu-menue').hidden = true;
   if (vorhanden) {
@@ -1551,6 +1661,7 @@ async function editorOeffnen(id = null, vorgabeOrt = null, optionen = {}) {
     ? (hatOrt(e.ort) ? ({ hand: 'Ort von Hand eingetragen.', karte: 'Ort auf der Karte gewählt.' }[e.ort.quelle] || 'Ort gemessen.') : 'Kein Ort gespeichert.')
     : '';
   ortsnamenVorschlagen();
+  ortWahlFuellen(vorhanden ? vorhanden.ort_seite : optionen.ortSeite);
   tagVorschlaegeZeichnen();
   medienListeZeichnen();
   artenChipsZeichnen();
@@ -1565,6 +1676,25 @@ async function editorOeffnen(id = null, vorgabeOrt = null, optionen = {}) {
     entwurf.hoehe = null;
     $('#ort-status').textContent = 'Ort auf der Karte gewählt.';
   } else if (!vorhanden) ortMessen();
+}
+
+/** Auswahl "Bekannter Ort": Orte in der Nähe (bis 100 m) zuerst, mit Entfernung */
+function ortWahlFuellen(gewaehlt) {
+  const feld = $('#f-ortseite'), orte = sichtbareOrte();
+  $('#f-ortseite-feld').hidden = !orte.length;
+  const lat = zahl($('#f-lat').value), lon = zahl($('#f-lon').value);
+  const mit = orte.map(o => { const k = ortKoordinaten(o); return { o, d: lat != null && lon != null && k ? abstandM(lat, lon, k.lat, k.lon) : null }; });
+  const nah = mit.filter(x => x.d != null && x.d <= 100).sort((a, b) => a.d - b.d || a.o.titel.localeCompare(b.o.titel, 'de', { numeric: true }));
+  const rest = mit.filter(x => !nah.includes(x));
+  const name = o => [...ortKette(o).map(x => x.titel), o.titel].join(' › ');
+  feld.replaceChildren(h('option', { value: '', text: '– keiner –' }),
+    nah.length ? h('optgroup', { label: 'In der Nähe' }, nah.map(x => h('option', { value: x.o.id, text: `${name(x.o)} · ${Math.round(x.d)} m` }))) : null,
+    rest.length ? h('optgroup', { label: nah.length ? 'Weitere Orte' : 'Alle Orte' }, rest.map(x => h('option', { value: x.o.id, text: name(x.o) + (x.o.lage === 'drinnen' ? ' (drinnen)' : '') }))) : null);
+  feld.value = gewaehlt && ortVon(gewaehlt) ? gewaehlt : '';
+  // Vorschlag zum Antippen: die nächsten Orte, solange keiner gewählt ist
+  $('#f-ortseite-nah').replaceChildren(...(feld.value ? [] : nah.slice(0, 3).map(x => h('button', {
+    type: 'button', class: 'chip', onclick: () => { feld.value = x.o.id; ortWahlFuellen(x.o.id); },
+  }, x.o.titel, h('span', { class: 'anzahl', text: `${Math.round(x.d)} m` })))));
 }
 
 function editorSchliessen() {
@@ -1603,6 +1733,7 @@ function ortMessen() {
     $('#f-lat').value = c.latitude.toFixed(6);
     $('#f-lon').value = c.longitude.toFixed(6);
     $('#f-genau').value = Math.round(c.accuracy);
+    ortWahlFuellen($('#f-ortseite').value);
     entwurf.ortQuelle = 'gps';
     entwurf.hoehe = c.altitude != null ? Math.round(c.altitude) : null;
     zeigen(c, false);
@@ -1861,9 +1992,12 @@ async function eintragSpeichern() {
     wetter: (wetterText || temp != null) ? { text: wetterText, temperatur_c: temp, quelle: $('#f-wquelle').value } : null,
     medien: entwurf.medien.map(m => ({ id: m.id, typ: m.typ, mime: m.mime, bytes: m.blob.size })),
     arten,
+    ort_seite: $('#f-ortseite').value || null,
   };
   delete eintrag.geloescht;
   delete eintrag.arten_namen;
+  delete eintrag.ort_seite_name;
+  if (!eintrag.ort_seite) delete eintrag.ort_seite;
   if (!arten.length) delete eintrag.arten;
   if (entwurf.markierung) eintrag.markierung = true; else delete eintrag.markierung;
   try {
@@ -2046,6 +2180,13 @@ function eintragPasstMonat(e) {
 }
 /** Einträge, die die Karte zeigt: Filterleiste und, falls an, Monatsmodus */
 const karteEintraege = () => gefilterteEintraege().filter(e => !zustand.karteMonat.an || eintragPasstMonat(e));
+/** Bekannte Orte auf der Karte: mit Koordinaten, passend zu Filter und Monatsmodus */
+function karteOrte() {
+  if (!zustand.orteAufKarte) return [];
+  const km = zustand.karteMonat;
+  return orteGefiltert().filter(o => ortKoordinaten(o)).filter(o => !km.an || artenAmOrt(o).some(s =>
+    (s.taetigkeiten || []).some(t => (t.monate || []).includes(km.monat) && (!km.kat || kategorieVon(t.name) === km.kat))));
+}
 
 function punkteZeichnen(ctx) {
   karte.treffer = [];
@@ -2064,6 +2205,20 @@ function punkteZeichnen(ctx) {
       ctx.globalAlpha = .15; ctx.fillStyle = punkt; ctx.fill(); ctx.globalAlpha = 1;
     }
   }
+  // Bekannte Orte als dunkle Quadrate darunter: ein Punkt im Quadrat ist eine Beobachtung an diesem Ort.
+  // Beim Tippen haben Orte Vorrang vor Punkten genau an derselben Stelle (ihre Karte nennt die Beobachtungen).
+  const orte = karteOrte(), ortTreffer = [];
+  for (const o of orte) {
+    const k = ortKoordinaten(o), p = aufBildschirm(k.lat, k.lon);
+    if (p.x < -20 || p.y < -20 || p.x > karte.breite + 20 || p.y > karte.hoehe + 20) continue;
+    ortTreffer.push({ id: 'ort:' + o.id, x: p.x, y: p.y, ort: true });
+  }
+  for (const t of ortTreffer) {
+    const gewaehlt = t.id === karte.auswahl, a = gewaehlt ? 12 : 10;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(t.x - a, t.y - a, 2 * a, 2 * a, 4) : ctx.rect(t.x - a, t.y - a, 2 * a, 2 * a);
+    ctx.fillStyle = tinte; ctx.fill();
+    ctx.lineWidth = gewaehlt ? 3.5 : 2.5; ctx.strokeStyle = gewaehlt ? markiert : rand; ctx.stroke();
+  }
   // Beobachtungen in Bernstein, Markierungen in Moos und etwas kleiner; die gewählte mit dunklem Ring
   for (const t of karte.treffer) {
     const gewaehlt = t.id === karte.auswahl;
@@ -2071,9 +2226,10 @@ function punkteZeichnen(ctx) {
     ctx.fillStyle = t.markierung ? markiert : punkt; ctx.fill();
     ctx.lineWidth = gewaehlt ? 3.5 : 2.5; ctx.strokeStyle = gewaehlt ? tinte : rand; ctx.stroke();
   }
+  karte.treffer = [...ortTreffer, ...karte.treffer];
   const ohneOrt = alleImFilter.length - liste.length;
-  $('#karte-hinweis').textContent = liste.length === 0
-    ? (sichtbare().length ? (zustand.karteMonat.an ? `Im ${MONATE[zustand.karteMonat.monat - 1]} passt keine markierte Art.` : 'Kein Eintrag mit Ort passt zum Filter.') : 'Hier erscheinen deine Beobachtungsorte.')
+  $('#karte-hinweis').textContent = liste.length === 0 && !ortTreffer.length
+    ? (sichtbare().length || sichtbareOrte().length ? (zustand.karteMonat.an ? `Im ${MONATE[zustand.karteMonat.monat - 1]} passt keine markierte Art.` : 'Kein Eintrag mit Ort passt zum Filter.') : 'Hier erscheinen deine Beobachtungsorte.')
     : (ohneOrt ? `${ohneOrt} Eintrag${ohneOrt > 1 ? 'e' : ''} ohne Ort nicht dargestellt.` : '');
 }
 
@@ -2105,7 +2261,7 @@ function karteGroesseAnpassen() {
 
 /** Ausschnitt so wählen, dass alle (gefilterten) Punkte sichtbar sind */
 function karteEinpassen() {
-  const pts = karteEintraege().filter(e => hatOrt(e.ort)).map(e => e.ort);
+  const pts = [...karteEintraege().filter(e => hatOrt(e.ort)).map(e => e.ort), ...karteOrte().map(ortKoordinaten)];
   if (!pts.length || !karte.breite) { karteNeuZeichnen(); return; }
   const minLat = Math.min(...pts.map(p => p.lat)), maxLat = Math.max(...pts.map(p => p.lat));
   const minLon = Math.min(...pts.map(p => p.lon)), maxLon = Math.max(...pts.map(p => p.lon));
@@ -2129,6 +2285,17 @@ function karteAnzeigen() {
 
 function karteAuswahlZeichnen() {
   const box = $('#karte-auswahl');
+  if (karte.auswahl && karte.auswahl.startsWith('ort:')) {
+    // Alle Orte an derselben Stelle zeigen (Töpfe auf einer Terrasse teilen sich oft einen Punkt)
+    const o = ortVon(karte.auswahl.slice(4)), k = o && ortKoordinaten(o);
+    const hier = o ? karteOrte().filter(x => { const kx = ortKoordinaten(x); return Math.abs(kx.lat - k.lat) < 1e-6 && Math.abs(kx.lon - k.lon) < 1e-6; }) : [];
+    box.replaceChildren(...(hier.length ? hier.map(x => h('div', { class: 'ort-karte', 'data-ort': x.id },
+      h('strong', { text: [...ortKette(x).map(y => y.titel), x.titel].join(' › ') }),
+      h('span', { class: 'blass klein', text: [x.lage === 'drinnen' ? 'drinnen' : 'draußen', `${eintraegeAm(x.id).length} Beobachtungen`,
+        artenAmOrt(x).length ? `Arten: ${artenAmOrt(x).map(s => s.titel).join(', ')}` : ''].filter(Boolean).join(' · ') }),
+      h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf', text: 'Ort öffnen', onclick: () => seiteOeffnen(x.id) })))) : [h('p', { class: 'blass', text: 'Diesen Ort gibt es nicht mehr.' })]));
+    return;
+  }
   const e = karte.auswahl && zustand.eintraege.get(karte.auswahl);
   box.replaceChildren(...(e && !e.geloescht ? [eintragKarte(e)] : [h('p', { class: 'blass', text: 'Tippe auf einen Punkt, um die Beobachtung zu sehen.' })]));
 }
@@ -2306,8 +2473,9 @@ const medienPfad = (eintragId, m) => `medien/${eintragId}/${m.id}.${endungFuer(m
 /** Pfad der Markdown-Datei einer Seite im Archiv, eindeutig gemacht */
 function seitenPfad(s, benutzt) {
   const teil = t => String(t || 'ohne').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'ohne';
-  let pfad = `seiten/${teil(s.gruppe)}/${teil(s.titel)}.md`;
-  if (benutzt.has(pfad)) pfad = `seiten/${teil(s.gruppe)}/${teil(s.titel)}-${s.id.slice(0, 8)}.md`;
+  const ordner = s.typ === 'ort' ? 'orte' : `seiten/${teil(s.gruppe)}`;
+  let pfad = `${ordner}/${teil(s.titel)}.md`;
+  if (benutzt.has(pfad)) pfad = `${ordner}/${teil(s.titel)}-${s.id.slice(0, 8)}.md`;
   benutzt.add(pfad);
   return pfad;
 }
@@ -2323,6 +2491,8 @@ function eintraegeAlsMarkdown(eintraege, kopf) {
     if (e.wetter) z.push(`- **Wetter:** ${[e.wetter.text, e.wetter.temperatur_c != null ? e.wetter.temperatur_c + ' °C' : ''].filter(Boolean).join(', ')} (${e.wetter.quelle === 'open-meteo' ? 'Wetterdienst, Modellwert' : 'selbst wahrgenommen'})`);
     if ((e.tags || []).length) z.push(`- **Tags:** ${e.tags.join(', ')}`);
     if (artenNamen(e.arten).length) z.push(`- **${e.markierung ? 'Markiert' : 'Arten'}:** ${artenNamen(e.arten).join(', ')}`);
+    const ortName = ortVon(e.ort_seite)?.titel || e.ort_seite_name;
+    if (ortName) z.push(`- **Bekannter Ort:** ${ortName}`);
     if (e.autor) z.push(`- **Von:** ${e.autor}`);
     z.push('', `**Beobachtung:** ${e.beobachtung || '–'}`, '');
     if (e.deutung) z.push(`**Deutung:** ${e.deutung}`, '');
@@ -2348,6 +2518,7 @@ async function archivErstellen() {
     }
     const aus = { ...e, medien };
     if (artenNamen(e.arten).length) aus.arten_namen = artenNamen(e.arten); // nur zum Lesen, wird beim Import ignoriert
+    if (ortVon(e.ort_seite)) aus.ort_seite_name = ortVon(e.ort_seite).titel; // ebenso
     ausgabe.push(aus);
   }
   ausgabe.sort((a, b) => zeitWert(a.zeitpunkt || a.erstellt) - zeitWert(b.zeitpunkt || b.erstellt));
@@ -2371,13 +2542,14 @@ async function archivErstellen() {
   const json = {
     format: 'logbuch-archiv', version: 1, exportiert: jetzt, exportiert_von: name,
     anzahl_eintraege: ausgabe.filter(e => !e.geloescht).length,
-    anzahl_seiten: seiten.filter(s => !s.geloescht).length,
+    anzahl_seiten: seiten.filter(s => !s.geloescht && s.typ !== 'ort').length,
+    anzahl_orte: seiten.filter(s => !s.geloescht && s.typ === 'ort').length,
     eintraege: ausgabe,
     seiten,
     vorlagen: [...zustand.vorlagen.values()],
     taetigkeits_kategorien: zustand.einstellungen.taetigkeitsKategorien,
   };
-  const kopf = `Exportiert ${jetzt}${name ? ' von ' + name : ''}. ${json.anzahl_eintraege} Einträge, ${json.anzahl_seiten} Seiten in Gelesen.`;
+  const kopf = `Exportiert ${jetzt}${name ? ' von ' + name : ''}. ${json.anzahl_eintraege} Einträge, ${json.anzahl_seiten} Seiten in Gelesen, ${json.anzahl_orte} ${json.anzahl_orte === 1 ? 'bekannter Ort' : 'bekannte Orte'}.`;
   dateien.unshift(
     { name: 'LIESMICH.md', daten: formatText() },
     { name: 'logbuch.json', daten: JSON.stringify(json, null, 2) },
@@ -2513,6 +2685,7 @@ async function importieren(datei) {
     }
     const eintrag = { ...neu, medien: medienListe };
     delete eintrag.arten_namen;
+    delete eintrag.ort_seite_name;
     if (alt && !alt.geloescht && (alt.arten || []).length) eintrag.arten = [...new Set([...(neu.arten || []), ...alt.arten])];
     await db.setzen('eintraege', eintrag);
     zustand.eintraege.set(eintrag.id, eintrag);
@@ -2556,7 +2729,7 @@ function auszugListeZeichnen() {
 }
 /** Klartext unter den Häkchen: was geht mit, was bleibt hier */
 function auszugZusammenfassen() {
-  const teile = [['a-ort', 'Ort'], ['a-autor', 'Namen'], ['a-wetter', 'Wetter'], ['a-fotos', 'Fotos'], ['a-ton', 'Ton'], ['a-video', 'Videos']];
+  const teile = [['a-ort', 'Ort'], ['a-autor', 'Namen'], ['a-wetter', 'Wetter'], ['a-fotos', 'Fotos'], ['a-ton', 'Ton'], ['a-video', 'Videos'], ['a-seiten', 'Seiten aus Gelesen']];
   const mit = ['Text', 'Tags', 'Zeit', ...teile.filter(([id]) => $('#' + id).checked).map(([, n]) => n)];
   const hier = teile.filter(([id]) => !$('#' + id).checked).map(([, n]) => n);
   $('#auszug-zusammenfassung').textContent = `Geht mit: ${mit.join(', ')}.` + (hier.length ? ` Bleibt hier: ${hier.join(', ')}.` : ' Nichts wird weggelassen.');
@@ -2653,7 +2826,7 @@ async function auszugErstellen(o) {
     const e = zustand.eintraege.get(id);
     if (!e || e.geloescht) continue;
     const k = JSON.parse(JSON.stringify(e)); // Kopie; das Original bleibt unberührt
-    if (o.ohneOrt) { k.ort = null; delete k.zeitzone; }
+    if (o.ohneOrt) { k.ort = null; delete k.zeitzone; delete k.ort_seite; }
     if (o.ohneAutor) { delete k.autor; delete k.bearbeitet_von; }
     if (o.ohneWetter) k.wetter = null;
     const medien = [];
@@ -2674,8 +2847,38 @@ async function auszugErstellen(o) {
     }
     k.medien = medien;
     delete k.arten_namen;
+    delete k.ort_seite_name;
     if (artenNamen(e.arten).length) k.arten_namen = artenNamen(e.arten);
+    if (!o.ohneOrt && ortVon(e.ort_seite)) k.ort_seite_name = ortVon(e.ort_seite).titel;
     ausgabe.push(k);
+  }
+  // Verknüpfte Seiten aus Gelesen (E5): ohne Verlauf, Namen nur auf Wunsch; Orte gehen nie mit
+  const seiten = [], benutzt = new Set();
+  if (o.seiten) {
+    const ids = new Set(ausgabe.flatMap(e => e.arten || []));
+    for (const id of ids) {
+      const s = zustand.seiten.get(id);
+      if (!s || s.geloescht || s.typ === 'ort') continue;
+      const k = JSON.parse(JSON.stringify(s));
+      delete k.verlauf; delete k.konflikt;
+      if (o.ohneAutor) { delete k.autor; delete k.bearbeitet_von; }
+      const medien = [];
+      for (const m of s.medien || []) {
+        if (m.typ !== 'foto' || !o.fotos) continue;
+        const g = await db.holen('medien', m.id).catch(() => null);
+        if (!g?.blob) { ausgelassen++; continue; }
+        try {
+          const blob = await bildSkalieren(g.blob, 2048, 0.85);
+          const neu = { id: m.id, typ: 'foto', mime: 'image/jpeg', bytes: blob.size };
+          neu.datei = medienPfad(s.id, neu);
+          dateien.push({ name: neu.datei, daten: blob });
+          medien.push(neu);
+        } catch (_) { ausgelassen++; }
+      }
+      k.medien = medien;
+      seiten.push(k);
+      dateien.push({ name: seitenPfad(k, benutzt), daten: seiteAlsMarkdown(k) });
+    }
   }
   ausgabe.sort((a, b) => zeitWert(a.zeitpunkt) - zeitWert(b.zeitpunkt));
   const weggelassen = [o.ohneOrt && 'ort', o.ohneAutor && 'autor', o.ohneWetter && 'wetter', !o.fotos && 'fotos', !o.ton && 'ton', !o.videos && 'videos'].filter(Boolean);
@@ -2685,6 +2888,7 @@ async function auszugErstellen(o) {
   json.auszug = { weggelassen, hinweis: 'Ausgewählte Einträge. Die genannten Angaben wurden beim Export absichtlich entfernt; sie sind nicht unbekannt.' };
   json.anzahl_eintraege = ausgabe.length;
   json.eintraege = ausgabe;
+  if (seiten.length) { json.anzahl_seiten = seiten.length; json.seiten = seiten; }
   const namen = { ort: 'Ort', autor: 'Namen', wetter: 'Wetter', fotos: 'Fotos', ton: 'Ton', videos: 'Videos' };
   const kopf = `Auszug, exportiert ${jetzt}. ${ausgabe.length} Einträge.` + (weggelassen.length ? ` Absichtlich weggelassen: ${weggelassen.map(w => namen[w]).join(', ')}.` : '');
   dateien.unshift(
@@ -2704,7 +2908,7 @@ async function auszugExportieren() {
   try {
     const { blob, dateiname, anzahl, ausgelassen } = await auszugErstellen({
       ohneOrt: !$('#a-ort').checked, ohneAutor: !$('#a-autor').checked, ohneWetter: !$('#a-wetter').checked,
-      fotos: $('#a-fotos').checked, ton: $('#a-ton').checked, videos: $('#a-video').checked,
+      fotos: $('#a-fotos').checked, ton: $('#a-ton').checked, videos: $('#a-video').checked, seiten: $('#a-seiten').checked,
     });
     await dateiAnbieten(blob, dateiname);
     $('#auszug-info').textContent = `${dateiname} · ${anzahl} Einträge · ${groesseText(blob.size)}` + (ausgelassen ? ` · ${ausgelassen} Mediendateien ließen sich nicht bereinigen und wurden weggelassen` : '');
@@ -2769,7 +2973,7 @@ function archivAnsichtZeichnen() {
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const MONATE_KURZ = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 /** Felder, die zum Inhalt einer Seite gehören (alles andere ist Verwaltung) */
-const INHALT_FELDER = ['typ', 'gruppe', 'titel', 'name', 'tags', 'felder', 'taetigkeiten', 'text', 'geprueft', 'medien'];
+const INHALT_FELDER = ['typ', 'gruppe', 'titel', 'name', 'tags', 'felder', 'taetigkeiten', 'text', 'geprueft', 'medien', 'lage', 'koordinaten', 'in'];
 const VERLAUF_MAX = 15;      // so viele ältere Stände bleiben je Seite erhalten
 const VORFAHREN_MAX = 1000;  // so viele frühere Fassungs-ids merkt sich eine Seite
 const VORLAGEN_STAND = '2026-12-31T00:00:00+01:00'; // fester Zeitstempel: Standardvorlagen sind auf allen Geräten gleich
@@ -2802,6 +3006,8 @@ const STANDARD_VORLAGEN = [
     [1, 'Mögliche Verwechslungen'], [1, 'Quellen']] },
   { id: 'vorlage-boden', gruppe: 'Boden', typ: 'thema', t: [], f: [], u: [[1, 'Quellen']] },
   { id: 'vorlage-zusammenhaenge', gruppe: 'Zusammenhänge', typ: 'thema', t: [], f: [], u: [[1, 'Quellen']] },
+  { id: 'vorlage-ort', gruppe: 'Ort', typ: 'ort', t: [], f: [], u: [[1, 'Beschreibung'], [1, 'Bepflanzung und Bewohner'],
+    [1, 'Abmessungen'], [1, 'Substrat'], [1, 'Pflege'], [1, 'Berichte']] },
 ];
 
 function standardVorlage(roh) {
@@ -2822,12 +3028,103 @@ async function standardVorlagenAnlegen() {
   }
 }
 
-const sichtbareSeiten = () => [...zustand.seiten.values()].filter(s => !s.geloescht);
+/* Bekannte Orte liegen im selben Speicher wie die Seiten (typ "ort"), damit Fassungen, Verlauf
+   und Zusammenführen gleich funktionieren. Sie sind aber eigene Dokumentation, kein Gelesenes:
+   sichtbareSeiten() liefert deshalb nur Seiten aus Gelesen, sichtbareOrte() nur Orte. */
+const istOrt = s => !!s && !s.geloescht && s.typ === 'ort';
+const sichtbareSeiten = () => [...zustand.seiten.values()].filter(s => !s.geloescht && s.typ !== 'ort');
+const sichtbareOrte = () => [...zustand.seiten.values()].filter(istOrt)
+  .sort((a, b) => a.titel.localeCompare(b.titel, 'de', { numeric: true }));
+const ortVon = id => { const o = id && zustand.seiten.get(id); return istOrt(o) ? o : null; };
+const eintraegeAm = id => sichtbare().filter(e => e.ort_seite === id).sort((a, b) => zeitWert(b.zeitpunkt) - zeitWert(a.zeitpunkt));
+const orteIn = id => sichtbareOrte().filter(o => o.in === id);
+/** Übergeordnete Orte, vom äußersten zum nächsten (Schleifen werden abgebrochen) */
+function ortKette(o) {
+  const kette = [], gesehen = new Set([o.id]);
+  let x = ortVon(o.in);
+  while (x && !gesehen.has(x.id)) { kette.unshift(x); gesehen.add(x.id); x = ortVon(x.in); }
+  return kette;
+}
+/** Eigene Koordinaten, sonst die des nächsten übergeordneten Ortes (Topf auf der Terrasse) */
+function ortKoordinaten(o) {
+  for (const x of [o, ...ortKette(o).reverse()]) if (hatOrt(x.koordinaten)) return x.koordinaten;
+  return null;
+}
+/** Arten, die im Text verlinkt sind ([[Titel]]) */
+function verlinkteArten(text) {
+  const gesehen = new Set(), aus = [];
+  for (const m of String(text || '').matchAll(/\[\[([^\]]+)\]\](?!\()/g)) {
+    const s = seiteNachTitel(m[1].trim());
+    if (s && s.typ === 'art' && !gesehen.has(s.id)) { gesehen.add(s.id); aus.push(s); }
+  }
+  return aus;
+}
+/** Arten eines Ortes: im Text verlinkt oder an diesem Ort beobachtet/markiert */
+function artenAmOrt(o) {
+  const aus = verlinkteArten(o.text), gesehen = new Set(aus.map(s => s.id));
+  for (const e of eintraegeAm(o.id)) for (const id of e.arten || []) {
+    const s = zustand.seiten.get(id);
+    if (s && !s.geloescht && s.typ === 'art' && !gesehen.has(id)) { gesehen.add(id); aus.push(s); }
+  }
+  return aus;
+}
+/** Art-id -> Orte, an denen sie vorkommt (einmal je Zeichnen berechnen) */
+function artOrtIndex() {
+  const index = new Map();
+  for (const o of sichtbareOrte()) for (const s of artenAmOrt(o)) index.set(s.id, [...(index.get(s.id) || []), o]);
+  return index;
+}
+/** Tags eines Ortes für Suche und Karte; Arten am Ort geben ihre Gruppe und Tags weiter */
+function tagsOrt(o) {
+  const t = new Set(['ort', o.lage === 'drinnen' ? 'drinnen' : 'draussen', tagNorm(o.titel)]);
+  for (const x of ortKette(o)) t.add(tagNorm(x.titel));
+  for (const x of o.tags || []) t.add(tagNorm(x));
+  for (const s of artenAmOrt(o)) { t.add(tagNorm(s.gruppe)); for (const x of s.tags || []) t.add(tagNorm(x)); }
+  return t;
+}
+/** Entfernung in Metern (Haversine) */
+function abstandM(lat1, lon1, lat2, lon2) {
+  const r = 6371000, rad = Math.PI / 180;
+  const a = Math.sin((lat2 - lat1) * rad / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin((lon2 - lon1) * rad / 2) ** 2;
+  return 2 * r * Math.asin(Math.sqrt(a));
+}
+
+/* Jahreszeiten für die Zeitleiste eines Ortes. Der Winter gehört zum Jahr, in dem er beginnt:
+   Dezember 2024 bis Februar 2025 ist "Winter 2024/25". */
+const JAHRESZEITEN = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
+function jahreszeitVon(iso) {
+  const d = new Date(iso), m = d.getMonth() + 1;
+  const zeit = m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3;
+  return { jahr: d.getFullYear() - (zeit === 3 && m <= 2 ? 1 : 0), zeit };
+}
+const jahreszeitText = js => js.zeit == null ? String(js.jahr) : js.zeit === 3 ? `Winter ${js.jahr}/${String(js.jahr + 1).slice(2)}` : `${JAHRESZEITEN[js.zeit]} ${js.jahr}`;
+const jahreszeitSchluessel = js => js.jahr * 10 + (js.zeit == null ? 4 : js.zeit);
+/** "2024 Sommer", "Sommer 2024", "2024/2025 Winter", "Frühjahr 2025", "2025" -> Jahreszeit, sonst null */
+function jahreszeitAusTitel(titel) {
+  const j = /\b((?:19|20)\d{2})\b/.exec(titel);
+  if (!j) return null;
+  const z = /(frühling|frühjahr|sommer|herbst|winter)/i.exec(titel);
+  const rest = titel.replace(j[0], '').replace(/[\/–\-\s\d]/g, '');
+  if (!z && rest) return null; // eine Jahreszahl allein in längerem Text ist kein Durchgang
+  return { jahr: Number(j[1]), zeit: z ? { frühling: 0, frühjahr: 0, sommer: 1, herbst: 2, winter: 3 }[z[1].toLowerCase()] : null };
+}
+/** Durchgänge eines Ortes: Überschriften mit Jahreszeit, samt Unterabschnitten und verlinkten Arten */
+function durchgaengeVon(o) {
+  const a = abschnitteAus(o.text || '').abschnitte, aus = [];
+  a.forEach((x, i) => {
+    const js = jahreszeitAusTitel(x.titel);
+    if (!js) return;
+    let inhalt = x.inhalt;
+    for (let k = i + 1; k < a.length && a[k].ebene > x.ebene; k++) inhalt += '\n' + a[k].inhalt;
+    aus.push({ titel: x.titel, js, arten: verlinkteArten(inhalt) });
+  });
+  return aus;
+}
 const vorlagenListe = () => [...zustand.vorlagen.values()].filter(v => !v.geloescht)
   .sort((a, b) => (a.typ === b.typ ? 0 : a.typ === 'art' ? -1 : 1) || a.gruppe.localeCompare(b.gruppe, 'de'));
 const vorlageFuer = gruppe => vorlagenListe().find(v => v.gruppe === gruppe) || null;
 /** Alle Gruppen: aus Vorlagen und aus vorhandenen Seiten */
-const alleGruppen = () => [...new Set([...vorlagenListe().map(v => v.gruppe), ...sichtbareSeiten().map(s => s.gruppe)])].filter(Boolean);
+const alleGruppen = () => [...new Set([...vorlagenListe().filter(v => v.typ !== 'ort').map(v => v.gruppe), ...sichtbareSeiten().map(s => s.gruppe)])].filter(Boolean);
 const seitenName = s => (s ? (s.name ? `${s.titel} (${s.name})` : s.titel) : '');
 /** Anzeigenamen der verknüpften Arten eines Eintrags (unbekannte ids werden übersprungen) */
 const artenNamen = ids => (ids || []).map(id => zustand.seiten.get(id)).filter(s => s && !s.geloescht).map(seitenName);
@@ -2970,7 +3267,8 @@ function bildKnoten(alt, quelle, kontext) {
 /** Seite über Titel oder deutschen Namen finden (ohne Groß-/Kleinschreibung) */
 function seiteNachTitel(titel) {
   const t = titel.toLowerCase();
-  return sichtbareSeiten().find(s => s.titel.toLowerCase() === t || (s.name || '').toLowerCase() === t) || null;
+  // auch bekannte Orte: [[Topf am Fenster]] verlinkt den Ort
+  return [...zustand.seiten.values()].find(s => !s.geloescht && (s.titel.toLowerCase() === t || (s.name || '').toLowerCase() === t)) || null;
 }
 
 function seitenLinkKnoten(titel) {
@@ -3237,8 +3535,8 @@ function medienKontext(s) {
 function seiteAnsichtBauen(sa) {
   const s = zustand.seiten.get(sa.id);
   if (!s || s.geloescht) return [tafelKopf('Gelesen'), h('p', { class: 'blass', text: 'Diese Seite gibt es nicht mehr.' })];
-  const teile = [];
-  teile.push(tafelKopf(s.gruppe, h('button', {
+  const teile = [], istOrtSeite = s.typ === 'ort';
+  teile.push(tafelKopf(istOrtSeite ? 'Bekannter Ort' : s.gruppe, h('button', {
     type: 'button', class: 'knopf' + (sa.bearbeiten ? ' knopf-haupt' : ''), id: 'seite-bearbeiten', text: sa.bearbeiten ? 'Fertig' : 'Bearbeiten',
     onclick: () => { sa.bearbeiten = !sa.bearbeiten; sa.abschnitt = null; sa.kopf = false; tafelNeu(); },
   })));
@@ -3251,23 +3549,31 @@ function seiteAnsichtBauen(sa) {
       h('button', { type: 'button', class: 'knopf', id: 'zusammenfuehren-oeffnen', text: 'Zusammenführen', onclick: () => zusammenfuehrenOeffnen(s.id) })));
   }
 
-  // Herkunft: Gelesenes, mit Prüfdatum
-  teile.push(h('div', { class: 'herkunft' },
+  // Herkunft: Orte sind eigene Dokumentation, Seiten in Gelesen sind Gelesenes mit Prüfdatum
+  if (istOrtSeite) teile.push(h('div', { class: 'herkunft' }, h('span', { text: 'Eigene Dokumentation · was ihr hier angelegt, gepflanzt und gesehen habt' })));
+  else teile.push(h('div', { class: 'herkunft' },
     h('span', { text: 'Gelesen · ' + (s.geprueft ? `zuletzt geprüft am ${new Date(s.geprueft + 'T12:00').toLocaleDateString('de-DE')}` : 'noch nicht geprüft') }),
     h('button', { type: 'button', class: 'knopf-text', id: 'heute-geprueft', text: 'Heute geprüft', onclick: async () => {
       await seiteAendern(s.id, n => { n.geprueft = isoLokal().slice(0, 10); });
       tafelNeu(); meldung('Prüfdatum gesetzt.');
     } })));
 
-  teile.push(sa.kopf ? kopfFormular(s, sa) : kopfAnzeige(s, sa));
-
-  if (s.typ === 'art') teile.push(begegnungenBlock(s, sa));
-  teile.push(fotoBlock(s, sa));
+  if (istOrtSeite) {
+    teile.push(sa.kopf ? ortKopfFormular(s, sa) : ortKopfAnzeige(s, sa));
+    teile.push(ortAktionen(s));
+    teile.push(zeitleisteBlock(s));
+    teile.push(fotoreiheBlock(s));
+    if (sa.bearbeiten) teile.push(fotoBlock(s, sa));
+  } else {
+    teile.push(sa.kopf ? kopfFormular(s, sa) : kopfAnzeige(s, sa));
+    if (s.typ === 'art') { teile.push(artOrteZeile(s)); teile.push(begegnungenBlock(s, sa)); }
+    teile.push(fotoBlock(s, sa));
+  }
 
   // Text: Einleitung und Abschnitte
   const t = abschnitteAus(s.text);
   const kontext = medienKontext(s);
-  const textBox = h('div', { class: 'seite-text' }, h('h3', { class: 'gelesen-label', text: 'Gelesen' }));
+  const textBox = h('div', { class: 'seite-text' }, h('h3', { class: 'gelesen-label', text: istOrtSeite ? 'Notizen' : 'Gelesen' }));
   if (sa.abschnitt === -1) textBox.append(abschnittFormular(s, sa, -1, { ebene: 1, titel: '', inhalt: t.einleitung }));
   else if (t.einleitung) textBox.append(h('div', { class: 'md' }, markdownKnoten(t.einleitung, kontext)));
   if (sa.bearbeiten && sa.abschnitt !== -1) textBox.append(h('button', { type: 'button', class: 'knopf-text klein', text: t.einleitung ? 'Einleitung bearbeiten' : 'Einleitung schreiben', onclick: () => { sa.abschnitt = -1; tafelNeu(); } }));
@@ -3288,10 +3594,10 @@ function seiteAnsichtBauen(sa) {
   teile.push(verlaufBlock(s));
   if (sa.bearbeiten) {
     teile.push(h('div', { class: 'knoepfe seite-fuss' }, h('button', {
-      type: 'button', class: 'knopf knopf-gefahr' + (sa.loeschScharf ? ' scharf' : ''), id: 'seite-loeschen', text: sa.loeschScharf ? 'Wirklich löschen?' : 'Seite löschen',
+      type: 'button', class: 'knopf knopf-gefahr' + (sa.loeschScharf ? ' scharf' : ''), id: 'seite-loeschen', text: sa.loeschScharf ? 'Wirklich löschen?' : (istOrtSeite ? 'Ort löschen' : 'Seite löschen'),
       onclick: async () => {
         if (!sa.loeschScharf) { sa.loeschScharf = true; tafelNeu(); setTimeout(() => { sa.loeschScharf = false; if (zustand.seiteAnsicht === sa) tafelNeu(); }, 4000); return; }
-        await seiteLoeschen(s.id); tafelZurueck(); meldung('Seite gelöscht.');
+        await seiteLoeschen(s.id); tafelZurueck(); meldung(istOrtSeite ? 'Ort gelöscht. Beobachtungen bleiben, nur ohne Ort.' : 'Seite gelöscht.');
       },
     })));
   }
@@ -3462,21 +3768,200 @@ function begegnungenBlock(s, sa) {
       h('h3', { text: `Eigene Beobachtungen${liste.length ? ' (' + liste.length + ')' : ''}` }),
       h('button', { type: 'button', class: 'knopf', id: 'hier-markieren', text: 'Hier markieren', onclick: () => editorOeffnen(null, null, { arten: [s.id], kompakt: true, markierung: true }) })),
     h('p', { class: 'hilfe', text: 'Von euch wahrgenommen, mit Zeit und Ort. Steht nicht im Gelesenen, sondern kommt aus euren Einträgen.' }),
-    liste.length ? h('div', { class: 'eigene-liste' }, gezeigt.map(e => {
-      const bild = h('img', { class: 'vorschau', alt: '', loading: 'lazy', hidden: true });
-      const foto = (e.medien || []).find(m => m.typ === 'foto');
-      if (foto) db.holen('medien', foto.id).then(m => { const u = m && urlFuer(m); if (u) { bild.src = u; bild.hidden = false; } }).catch(() => {});
-      return h('button', { type: 'button', class: 'eigene-eintrag', onclick: () => editorOeffnen(e.id) },
-        h('div', { class: 'eintrag-text' },
-          h('div', { class: 'eintrag-kopf' },
-            h('time', { datetime: e.zeitpunkt, text: datumText(e.zeitpunkt) }),
-            e.ort?.name ? h('span', { class: 'eintrag-ort klein', text: e.ort.name } ) : null),
-          e.beobachtung ? h('p', { class: 'eigene-beob' }, h('span', { class: 'kopf-label', text: 'Beobachtung ' }), e.beobachtung) :
-            h('p', { class: 'blass klein', text: e.markierung ? 'Markiert, ohne Notiz.' : '(ohne Text)' }),
-          e.deutung ? h('p', { class: 'eintrag-deut' }, h('span', { class: 'kopf-label', text: 'Deutung ' }), e.deutung) : null),
-        bild);
-    })) : h('p', { class: 'blass klein', text: 'Noch nicht markiert oder beobachtet.' }),
+    liste.length ? h('div', { class: 'eigene-liste' }, gezeigt.map(e => eintragKurz(e))) : h('p', { class: 'blass klein', text: 'Noch nicht markiert oder beobachtet.' }),
     liste.length > 5 ? h('button', { type: 'button', class: 'knopf-text', text: alle ? 'Weniger zeigen' : `Alle ${liste.length} zeigen`, onclick: () => { sa.alleBegegnungen = !alle; tafelNeu(); } }) : null);
+}
+
+/** Ein Eintrag als kurze Zeile mit Vorschaubild; mitArten zeigt die verknüpften Arten (in der Zeitleiste eines Ortes) */
+function eintragKurz(e, mitArten = false) {
+  const bild = h('img', { class: 'vorschau', alt: '', loading: 'lazy', hidden: true });
+  const foto = (e.medien || []).find(m => m.typ === 'foto');
+  if (foto) db.holen('medien', foto.id).then(m => { const u = m && urlFuer(m); if (u) { bild.src = u; bild.hidden = false; } }).catch(() => {});
+  const ortseite = !mitArten && ortVon(e.ort_seite);
+  return h('button', { type: 'button', class: 'eigene-eintrag', onclick: () => editorOeffnen(e.id) },
+    h('div', { class: 'eintrag-text' },
+      h('div', { class: 'eintrag-kopf' },
+        h('time', { datetime: e.zeitpunkt, text: datumText(e.zeitpunkt) }),
+        ortseite ? h('span', { class: 'eintrag-ort klein', text: ortseite.titel }) : null,
+        e.ort?.name ? h('span', { class: 'eintrag-ort klein', text: e.ort.name }) : null),
+      mitArten && artenNamen(e.arten).length ? h('p', { class: 'eintrag-arten klein' }, (e.markierung ? 'Markiert: ' : 'Arten: ') + artenNamen(e.arten).join(', ')) : null,
+      e.beobachtung ? h('p', { class: 'eigene-beob' }, h('span', { class: 'kopf-label', text: 'Beobachtung ' }), e.beobachtung) :
+        (mitArten && e.markierung ? null : h('p', { class: 'blass klein', text: e.markierung ? 'Markiert, ohne Notiz.' : '(ohne Text)' })),
+      e.deutung ? h('p', { class: 'eintrag-deut' }, h('span', { class: 'kopf-label', text: 'Deutung ' }), e.deutung) : null),
+    bild);
+}
+
+/* ---- Bekannte Orte: Kopf, Aktionen, Zeitleiste, Fotoreihe ---- */
+const ortLink = o => h('a', { href: '#', class: 'seitenlink', onclick: ev => { ev.preventDefault(); seiteOeffnen(o.id); } }, o.titel);
+const artLink = s => h('a', { href: '#', class: 'seitenlink' + (s.typ === 'art' ? ' wiss' : ''), onclick: ev => { ev.preventDefault(); seiteOeffnen(s.id); } }, s.titel);
+
+function ortKopfAnzeige(o, sa) {
+  const box = h('div', { class: 'seite-kopfdaten' });
+  const zeile = (label, id, ...inhalt) => h('div', { class: 'kopf-zeile', id }, h('span', { class: 'kopf-label', text: label }), h('span', {}, ...inhalt));
+  box.append(zeile('Lage', 'ort-lage', o.lage === 'drinnen' ? 'drinnen' : 'draußen'));
+  const kette = ortKette(o);
+  if (kette.length) box.append(zeile('Liegt in', 'ort-in', ...kette.flatMap((x, i) => [i ? ' › ' : '', ortLink(x)])));
+  const kinder = orteIn(o.id);
+  if (kinder.length) box.append(zeile('Enthält', 'ort-enthaelt', ...kinder.flatMap((x, i) => [i ? ', ' : '', ortLink(x)])));
+  const k = ortKoordinaten(o);
+  box.append(zeile('Koordinaten', 'ort-koord', k ? koordText(k) + (hatOrt(o.koordinaten) ? '' : ' (vom übergeordneten Ort)') : 'keine; der Ort erscheint nicht auf der Karte'));
+  const arten = artenAmOrt(o);
+  box.append(zeile('Arten hier', 'ort-arten', ...(arten.length ? [h('span', { class: 'ort-arten' }, arten.map(artLink))] : [h('span', { class: 'blass klein', text: 'noch keine im Text verlinkt oder hier beobachtet' })])));
+  if ((o.tags || []).length) box.append(zeile('Tags', 'ort-tags', h('span', { class: 'eintrag-tags' }, o.tags.map(t => h('span', { text: '#' + t })))));
+  const felder = (o.felder || []).filter(f => f.wert && f.wert.trim());
+  if (felder.length) box.append(h('dl', { class: 'felder' }, felder.flatMap(f => [h('dt', { text: f.name }), h('dd', {}, inlineKnoten(f.wert, {}))])));
+  if (sa.bearbeiten) box.append(h('button', { type: 'button', class: 'knopf', id: 'kopf-bearbeiten', text: 'Kopf bearbeiten', onclick: () => { sa.kopf = true; tafelNeu(); } }));
+  return box;
+}
+
+function ortKopfFormular(o, sa) {
+  const titel = h('input', { id: 'o-titel', value: o.titel });
+  const lage = h('select', { id: 'o-lage' }, [['draussen', 'draußen'], ['drinnen', 'drinnen']].map(([w, t]) => h('option', { value: w, text: t, selected: (o.lage || 'draussen') === w })));
+  // Als übergeordneter Ort kommen weder der Ort selbst noch seine Unterorte in Frage (keine Schleifen)
+  const unten = new Set([o.id]);
+  for (let mehr = true; mehr;) { mehr = false; for (const x of sichtbareOrte()) if (x.in && unten.has(x.in) && !unten.has(x.id)) { unten.add(x.id); mehr = true; } }
+  const inWahl = h('select', { id: 'o-in' }, h('option', { value: '', text: '– keinem –' }),
+    sichtbareOrte().filter(x => !unten.has(x.id)).map(x => h('option', { value: x.id, text: x.titel, selected: o.in === x.id })));
+  const k = hatOrt(o.koordinaten) ? o.koordinaten : null;
+  let genau = k?.genauigkeit_m ?? null;
+  const lat = h('input', { id: 'o-lat', class: 'daten', inputmode: 'decimal', autocomplete: 'off', value: k ? k.lat.toFixed(6) : '' });
+  const lon = h('input', { id: 'o-lon', class: 'daten', inputmode: 'decimal', autocomplete: 'off', value: k ? k.lon.toFixed(6) : '' });
+  const status = h('p', { class: 'status', id: 'o-status', text: k ? '' : 'Ohne Koordinaten erscheint der Ort nicht auf der Karte (oder an der Stelle seines übergeordneten Ortes).' });
+  const tags = h('input', { id: 'o-tags', value: (o.tags || []).join(', '), placeholder: 'hochbeet, schatten', autocomplete: 'off' });
+  const tagsBox = h('div', { class: 'vorschlaege', role: 'listbox', hidden: true });
+  kommaVorschlaegeAnbinden(tags, tagsBox, () => tagUebersicht().filter(([, x]) => x.eigen));
+  return h('div', { class: 'kopf-formular' },
+    h('label', {}, 'Name des Ortes', titel),
+    h('div', { class: 'reihe2b' }, h('label', {}, 'Lage', lage), h('label', {}, 'Liegt in', inWahl)),
+    h('div', { class: 'reihe2b' }, h('label', {}, 'Breite (°N)', lat), h('label', {}, 'Länge (°O)', lon)),
+    status,
+    h('div', { class: 'knoepfe' },
+      h('button', { type: 'button', class: 'knopf', id: 'o-messen', text: 'Hier messen', onclick: () => {
+        if (!('geolocation' in navigator)) { status.textContent = 'Dieses Gerät meldet keinen Standort.'; return; }
+        status.textContent = 'Standort wird gemessen …';
+        navigator.geolocation.getCurrentPosition(pos => {
+          lat.value = pos.coords.latitude.toFixed(6); lon.value = pos.coords.longitude.toFixed(6);
+          genau = Math.round(pos.coords.accuracy); status.textContent = `Gemessen: ±${genau} m`;
+        }, () => { status.textContent = 'Kein Standort verfügbar. Trag Breite und Länge selbst ein.'; }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 60000 });
+      } }),
+      h('button', { type: 'button', class: 'knopf-text', id: 'o-ohne', text: 'Ohne Koordinaten', onclick: () => { lat.value = ''; lon.value = ''; genau = null; } })),
+    h('label', {}, 'Tags, mit Komma getrennt', h('div', { class: 'suchfeld' }, tags, tagsBox)),
+    h('div', { class: 'knoepfe' },
+      h('button', { type: 'button', class: 'knopf-text', text: 'Abbrechen', onclick: () => { sa.kopf = false; tafelNeu(); } }),
+      h('span', { class: 'fuss-luecke' }),
+      h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'o-speichern', text: 'Übernehmen', onclick: async () => {
+        const b = zahl(lat.value), l = zahl(lon.value);
+        if (!titel.value.trim()) { meldung('Der Ort braucht einen Namen.'); return; }
+        if ((b != null) !== (l != null) || (b != null && (Math.abs(b) > 90 || Math.abs(l) > 180))) { meldung('Breite und Länge bitte beide als Dezimalgrad eintragen.'); return; }
+        await seiteAendern(o.id, n => {
+          n.titel = titel.value.trim(); n.lage = lage.value; n.in = inWahl.value || null;
+          n.koordinaten = b != null ? { lat: b, lon: l, genauigkeit_m: genau } : null;
+          n.tags = tagsAusText(tags.value);
+        });
+        sa.kopf = false; tafelNeu(); meldung('Übernommen.');
+      } })));
+}
+
+function ortAktionen(o) {
+  return h('div', { class: 'knoepfe ort-aktionen' },
+    h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'ort-beobachtung', text: 'Beobachtung hier', onclick: () => editorOeffnen(null, null, { ortSeite: o.id }) }),
+    h('button', { type: 'button', class: 'knopf', id: 'ort-markieren', text: 'Art hier markieren',
+      onclick: () => artWahlOeffnen(id => editorOeffnen(null, null, { arten: [id], kompakt: true, markierung: true, ortSeite: o.id }), 'Art markieren') }),
+    h('button', { type: 'button', class: 'knopf', id: 'ort-unterort', text: 'Ort darin anlegen', onclick: () => neuerOrtDialog({ in: o.id, lage: o.lage }) }),
+    ortKoordinaten(o) ? h('button', { type: 'button', class: 'knopf', id: 'ort-auf-karte', text: 'Auf der Karte', onclick: () => ortAufKarte(o) }) : null);
+}
+
+function ortAufKarte(o) {
+  const k = ortKoordinaten(o);
+  tafel.stapel.length = 0; $('#tafel').hidden = true; document.body.style.overflow = '';
+  karte.eingepasst = true;
+  ansichtWechseln('karte');
+  karte.lat = k.lat; karte.lon = k.lon; karte.z = Math.max(karte.z, 17);
+  karte.auswahl = 'ort:' + o.id;
+  karteAuswahlZeichnen(); karteNeuZeichnen();
+}
+
+/** Zeitleiste: Durchgänge aus dem Text und Beobachtungen an diesem Ort, nach Jahreszeit, neueste oben */
+function zeitleisteBlock(o) {
+  const gruppen = new Map();
+  const gruppe = js => { const k = jahreszeitSchluessel(js); if (!gruppen.has(k)) gruppen.set(k, { js, durchgaenge: [], eintraege: [] }); return gruppen.get(k); };
+  for (const d of durchgaengeVon(o)) gruppe(d.js).durchgaenge.push(d);
+  for (const e of eintraegeAm(o.id)) gruppe(jahreszeitVon(e.zeitpunkt)).eintraege.push(e);
+  const schluessel = [...gruppen.keys()].sort((a, b) => b - a);
+  return h('section', { class: 'ort-block', id: 'ort-zeitleiste' },
+    h('h3', { text: 'Zeitleiste' }),
+    h('p', { class: 'hilfe', text: 'Durchgänge aus den Notizen (Überschriften wie „2025 Sommer“ oder „2024/2025 Winter“) und eure Beobachtungen hier, nach Jahreszeit. So lassen sich verschiedene Sommer vergleichen.' }),
+    schluessel.length ? h('div', { class: 'zeitleiste' }, schluessel.map(k => {
+      const g = gruppen.get(k);
+      return h('div', { class: 'zeit-gruppe', 'data-zeit': jahreszeitText(g.js) },
+        h('h4', { text: jahreszeitText(g.js) }),
+        g.durchgaenge.map(d => h('div', { class: 'durchgang' },
+          h('span', { class: 'kopf-label', text: 'Bepflanzung' + (d.titel.replace(/\b(?:19|20)\d{2}\b|frühling|frühjahr|sommer|herbst|winter|[\/–\-\s]/gi, '') ? ' · ' + d.titel : '') }),
+          d.arten.length ? h('span', { class: 'ort-arten' }, d.arten.map(artLink)) : h('span', { class: 'blass klein', text: 'ohne verlinkte Arten' }))),
+        g.eintraege.map(e => eintragKurz(e, true)));
+    })) : h('p', { class: 'blass klein', text: 'Noch leer. Schreib unter „Bepflanzung und Bewohner“ einen Durchgang wie „2025 Sommer“ mit [[Art]]-Links, oder trag eine Beobachtung hier ein.' }));
+}
+
+/** Alle Fotos des Ortes und seiner Beobachtungen nach Datum, älteste links */
+function fotoreiheBlock(o) {
+  const fotos = [];
+  for (const m of o.medien || []) if (m.typ === 'foto') fotos.push({ id: m.id, zeit: m.datum || o.erstellt, eintrag: null });
+  for (const e of eintraegeAm(o.id)) for (const m of e.medien || []) if (m.typ === 'foto') fotos.push({ id: m.id, zeit: e.zeitpunkt, eintrag: e.id });
+  if (!fotos.length) return null;
+  fotos.sort((a, b) => zeitWert(a.zeit) - zeitWert(b.zeit));
+  const fmt = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
+  return h('section', { class: 'ort-block', id: 'ort-fotoreihe' },
+    h('h3', { text: `Fotoreihe (${fotos.length})` }),
+    h('div', { class: 'fotoreihe' }, fotos.map(f => {
+      const img = h('img', { alt: 'Foto vom ' + fmt.format(new Date(f.zeit)), loading: 'lazy' });
+      db.holen('medien', f.id).then(g => { const u = g && urlFuer(g); if (u) img.src = u; }).catch(() => {});
+      return h('figure', {}, f.eintrag ? h('button', { type: 'button', onclick: () => editorOeffnen(f.eintrag), 'aria-label': 'Beobachtung öffnen' }, img) : img,
+        h('figcaption', { text: fmt.format(new Date(f.zeit)) }));
+    })));
+}
+
+/** Auf der Seite einer Art: an welchen bekannten Orten sie steht */
+function artOrteZeile(s) {
+  const orte = sichtbareOrte().filter(o => artenAmOrt(o).some(x => x.id === s.id));
+  if (!orte.length) return null;
+  return h('div', { class: 'kopf-zeile', id: 'art-orte' }, h('span', { class: 'kopf-label', text: 'An bekannten Orten' }),
+    h('span', { class: 'ort-arten' }, orte.map(ortLink)));
+}
+
+/** Neuen bekannten Ort anlegen */
+function neuerOrtDialog(vorgabe = {}) {
+  tafelZeigen(() => {
+    const titel = h('input', { id: 'no-titel', value: vorgabe.titel || '', placeholder: 'z. B. Topf am Fenster, Totholzstamm am Bach' });
+    const lage = h('select', { id: 'no-lage' }, [['draussen', 'draußen'], ['drinnen', 'drinnen']].map(([w, t]) => h('option', { value: w, text: t, selected: (vorgabe.lage || 'draussen') === w })));
+    const inWahl = h('select', { id: 'no-in' }, h('option', { value: '', text: '– keinem –' }), sichtbareOrte().map(x => h('option', { value: x.id, text: x.titel, selected: vorgabe.in === x.id })));
+    const standort = h('input', { type: 'checkbox', id: 'no-standort', checked: !vorgabe.in });
+    setTimeout(() => titel.focus(), 50);
+    return [tafelKopf('Neuer Ort'),
+      h('h2', { text: 'Neuer bekannter Ort' }),
+      h('p', { class: 'hilfe', text: 'Ein Ort, der über die Zeit Beobachtungen sammelt: ein Topf, ein Beet, ein Totholzstamm, ein Teich. Er ist eure eigene Dokumentation und steht deshalb nicht in Gelesen.' }),
+      h('label', {}, 'Name', titel),
+      h('div', { class: 'reihe2b' }, h('label', {}, 'Lage', lage), h('label', {}, 'Liegt in', inWahl)),
+      h('label', { class: 'zeile-schalter' }, standort, h('span', { text: 'Aktuellen Standort als Koordinaten übernehmen. Ohne Haken bleibt der Ort ohne Koordinaten; liegt er in einem anderen Ort, nimmt die Karte dessen Stelle.' })),
+      h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'no-anlegen', text: 'Anlegen', onclick: async () => {
+        if (!titel.value.trim()) { meldung('Der Ort braucht einen Namen.'); titel.focus(); return; }
+        const o = seiteAusVorlage(vorlageFuer('Ort'), titel.value);
+        Object.assign(o, { typ: 'ort', gruppe: 'Ort', lage: lage.value, in: inWahl.value || null, koordinaten: null });
+        await seiteSpeichernRoh(o);
+        tafel.stapel.pop();
+        seiteOeffnen(o.id);
+        allesZeichnen();
+        if (standort.checked && 'geolocation' in navigator) {
+          navigator.geolocation.getCurrentPosition(async pos => {
+            const k = { lat: Number(pos.coords.latitude.toFixed(6)), lon: Number(pos.coords.longitude.toFixed(6)), genauigkeit_m: Math.round(pos.coords.accuracy) };
+            await seiteAendern(o.id, n => { n.koordinaten = k; });
+            if (!$('#tafel').hidden && zustand.seiteAnsicht?.id === o.id) tafelNeu();
+            allesZeichnen();
+            meldung(`Standort übernommen (±${k.genauigkeit_m} m).`);
+          }, () => meldung('Kein Standort verfügbar. Koordinaten lassen sich unter „Bearbeiten“ → „Kopf bearbeiten“ eintragen.', 6000),
+          { enableHighAccuracy: true, timeout: 30000, maximumAge: 60000 });
+        }
+      } }))];
+  });
 }
 
 function fotoBlock(s, sa) {
@@ -3495,7 +3980,8 @@ function fotoBlock(s, sa) {
         const { blob, vorschau } = await fotoAufbereiten(datei);
         const m = { id: neueId(), eintragId: s.id, typ: 'foto', mime: basisMime(blob.type) || 'image/jpeg', name: datei.name || '', blob, vorschau };
         await db.setzen('medien', m);
-        await seiteAendern(s.id, n => { n.medien = [...(n.medien || []), { id: m.id, typ: 'foto', mime: m.mime, bytes: blob.size }]; });
+        const datum = isoLokal(new Date(datei.lastModified || Date.now()));
+        await seiteAendern(s.id, n => { n.medien = [...(n.medien || []), { id: m.id, typ: 'foto', mime: m.mime, bytes: blob.size, datum }]; });
       }
       tafelNeu();
     } });
@@ -3532,7 +4018,7 @@ function fassungAnsicht(id, f) {
 /* ---- Neue Seite ---- */
 function neueSeiteDialog(titelVorschlag = '', gruppeVorschlag = '') {
   tafelZeigen(() => {
-    const gruppe = h('select', { id: 'n-gruppe' }, vorlagenListe().map(v => h('option', { value: v.gruppe, text: v.gruppe, selected: v.gruppe === gruppeVorschlag })));
+    const gruppe = h('select', { id: 'n-gruppe' }, vorlagenListe().filter(v => v.typ !== 'ort').map(v => h('option', { value: v.gruppe, text: v.gruppe, selected: v.gruppe === gruppeVorschlag })));
     const titel = h('input', { id: 'n-titel', value: titelVorschlag, placeholder: 'z. B. Urtica dioica' });
     const name = h('input', { id: 'n-name', placeholder: 'z. B. Große Brennnessel' });
     setTimeout(() => titel.focus(), 50);
@@ -3567,8 +4053,9 @@ function vorlagenUebersicht() {
 function vorlageFormular(id) {
   const alt = id ? zustand.vorlagen.get(id) : null;
   const v = alt ? JSON.parse(JSON.stringify(alt)) : { id: neueId(), gruppe: '', typ: 'art', ueberschriften: [{ ebene: 1, titel: 'Quellen' }], taetigkeiten: [], felder: [] };
-  const gruppe = h('input', { id: 'v-gruppe', value: v.gruppe, placeholder: 'z. B. Flechte' });
-  const typ = h('select', { id: 'v-typ' }, [['art', 'Lebewesen'], ['thema', 'Thema']].map(([w, t]) => h('option', { value: w, text: t, selected: v.typ === w })));
+  const istOrtVorlage = v.typ === 'ort'; // Name und Art der Ortsvorlage stehen fest
+  const gruppe = h('input', { id: 'v-gruppe', value: v.gruppe, placeholder: 'z. B. Flechte', disabled: istOrtVorlage });
+  const typ = h('select', { id: 'v-typ', disabled: istOrtVorlage }, (istOrtVorlage ? [['ort', 'Bekannter Ort']] : [['art', 'Lebewesen'], ['thema', 'Thema']]).map(([w, t]) => h('option', { value: w, text: t, selected: v.typ === w })));
   const taet = h('input', { id: 'v-taetigkeiten', value: v.taetigkeiten.join(', '), placeholder: 'Aussaat, Ernte' });
   const felder = h('input', { id: 'v-felder', value: v.felder.join(', '), placeholder: 'Familie' });
   const liste = h('div', { class: 'zeilen' });
@@ -3580,7 +4067,7 @@ function vorlageFormular(id) {
     h('button', { type: 'button', class: 'knopf-text klein', 'aria-label': 'nach unten', text: '↓', onclick: () => { if (i < v.ueberschriften.length - 1) { [v.ueberschriften[i + 1], v.ueberschriften[i]] = [v.ueberschriften[i], v.ueberschriften[i + 1]]; zeichnen(); } } }),
     h('button', { type: 'button', class: 'knopf-text klein', 'aria-label': 'entfernen', text: '✕', onclick: () => { v.ueberschriften.splice(i, 1); zeichnen(); } }))));
   zeichnen();
-  const benutzt = alt ? sichtbareSeiten().filter(s => s.gruppe === alt.gruppe).length : 0;
+  const benutzt = alt ? (istOrtVorlage ? sichtbareOrte().length || 1 : sichtbareSeiten().filter(s => s.gruppe === alt.gruppe).length) : 0;
   return [tafelKopf(alt ? 'Vorlage' : 'Neue Gruppe'),
     h('h2', { text: alt ? `Vorlage ${alt.gruppe}` : 'Neue Gruppe' }),
     h('label', {}, 'Gruppe', gruppe),
@@ -3601,7 +4088,7 @@ function vorlageFormular(id) {
         const neuerName = gruppe.value.trim();
         if (!neuerName) { meldung('Die Gruppe braucht einen Namen.'); return; }
         if (vorlagenListe().some(x => x.gruppe === neuerName && x.id !== v.id)) { meldung('Diese Gruppe gibt es schon.'); return; }
-        const neu = { ...v, gruppe: neuerName, typ: typ.value,
+        const neu = { ...v, gruppe: istOrtVorlage ? 'Ort' : neuerName, typ: istOrtVorlage ? 'ort' : typ.value,
           ueberschriften: v.ueberschriften.filter(u => u.titel.trim()).map(u => ({ ebene: u.ebene, titel: u.titel.trim() })),
           taetigkeiten: taet.value.split(',').map(x => x.trim()).filter(Boolean),
           felder: felder.value.split(',').map(x => x.trim()).filter(Boolean),
@@ -3820,7 +4307,11 @@ function taetigkeitenVereinen(a = [], b = []) {
 function seitenVergleich(A, B) {
   const teile = [];
   const wert = (key, label) => { if ((A[key] ?? '') !== (B[key] ?? '')) teile.push({ key, label, art: 'wert', a: A[key] ?? '', b: B[key] ?? '' }); };
-  wert('titel', 'Titel'); wert('name', 'Deutscher Name'); wert('gruppe', 'Gruppe'); wert('geprueft', 'Zuletzt geprüft');
+  wert('titel', 'Titel'); wert('name', 'Deutscher Name'); wert('gruppe', 'Gruppe'); wert('geprueft', 'Zuletzt geprüft'); wert('lage', 'Lage');
+  const kt = k => hatOrt(k) ? `${k.lat.toFixed(6)}, ${k.lon.toFixed(6)}` : '–';
+  if (kt(A.koordinaten) !== kt(B.koordinaten)) teile.push({ key: 'koordinaten', label: 'Koordinaten', art: 'wert', a: kt(A.koordinaten), b: kt(B.koordinaten) });
+  const it = id => (id ? ortVon(id)?.titel || 'unbekannter Ort' : '–');
+  if ((A.in || null) !== (B.in || null)) teile.push({ key: 'in', label: 'Liegt in', art: 'wert', a: it(A.in), b: it(B.in) });
   const felderText = f => (f || []).map(x => `${x.name}: ${x.wert}`).join('\n');
   const taetText = t => (t || []).map(x => `${x.name}: ${monateText(x.monate)}`).join('\n');
   if (felderText(A.felder) !== felderText(B.felder)) teile.push({ key: 'felder', label: 'Felder', art: 'text', a: felderText(A.felder), b: felderText(B.felder) });
@@ -3942,6 +4433,18 @@ function zusammenfuehrenAnsicht(id, wahl) {
 /** Lesbare Markdown-Fassung einer Seite für das Archiv (ähnlich einem Notion-Export) */
 function seiteAlsMarkdown(s) {
   const z = [`# ${s.titel}`, ''];
+  if (s.typ === 'ort') {
+    z.push('Bekannter Ort', `Lage: ${s.lage === 'drinnen' ? 'drinnen' : 'draußen'}`);
+    const kette = ortKette(s);
+    if (kette.length) z.push(`Liegt in: ${kette.map(x => x.titel).join(' › ')}`);
+    if (hatOrt(s.koordinaten)) z.push(`Koordinaten: ${s.koordinaten.lat}, ${s.koordinaten.lon}` + (s.koordinaten.genauigkeit_m != null ? ` (±${s.koordinaten.genauigkeit_m} m)` : ''));
+    if ((s.tags || []).length) z.push(`Tags: ${s.tags.join(', ')}`);
+    const arten = artenAmOrt(s);
+    if (arten.length) z.push(`Arten: ${arten.map(seitenName).join(', ')}`);
+    z.push(`id: ${s.id}`, '', '> Eigene Dokumentation eines Ortes. Die Beobachtungen hier stehen in eintraege.md (Feld ort_seite).', '');
+    if (s.text) z.push(s.text.trim(), '');
+    return z.join('\n');
+  }
   if (s.name) z.push(`Name: ${s.name}`);
   z.push(`Gruppe: ${s.gruppe}`);
   if ((s.tags || []).length) z.push(`Tags: ${s.tags.join(', ')}`);
@@ -3987,7 +4490,7 @@ function ereignisseVerbinden() {
   $('#liste-mehr').addEventListener('click', () => { zustand.listeGrenze += 25; listeZeichnen(); });
   $('#m-zurueck').addEventListener('click', () => { zustand.startMonat = (zustand.startMonat + 10) % 12 + 1; startZeichnen(); });
   $('#m-vor').addEventListener('click', () => { zustand.startMonat = zustand.startMonat % 12 + 1; startZeichnen(); });
-  for (const id of ['b-monat', 'b-beobachtungen', 'b-gelesen']) {
+  for (const id of ['b-monat', 'b-beobachtungen', 'b-orte', 'b-gelesen']) {
     const d = $('#' + id);
     const gemerkt = lokalLesen('logbuch.bereich.' + id);
     if (gemerkt !== null) d.open = gemerkt === '1';
@@ -4010,6 +4513,10 @@ function ereignisseVerbinden() {
   $('#neu-markieren').addEventListener('click', () => { $('#neu-menue').hidden = true; artWahlOeffnen(id => editorOeffnen(null, null, { arten: [id], kompakt: true, markierung: true }), 'Art markieren'); });
   $('#neu-beobachtung').addEventListener('click', () => { $('#neu-menue').hidden = true; editorOeffnen(); });
   $('#neu-seite').addEventListener('click', () => { $('#neu-menue').hidden = true; neueSeiteDialog(); });
+  $('#neu-ort').addEventListener('click', () => { $('#neu-menue').hidden = true; neuerOrtDialog(); });
+  $('#f-ortseite').addEventListener('change', ev => ortWahlFuellen(ev.target.value));
+  $('#ko-an').checked = zustand.orteAufKarte = lokalLesen('logbuch.orteAufKarte') !== '0';
+  $('#ko-an').addEventListener('change', ev => { zustand.orteAufKarte = ev.target.checked; lokalSchreiben('logbuch.orteAufKarte', ev.target.checked ? '1' : '0'); karteNeuZeichnen(); });
   $('#menue-archiv').addEventListener('click', () => ansichtWechseln(zustand.ansicht === 'archiv' ? 'start' : 'archiv'));
   // Gelesen: dieselben Vorschläge, aus den Tags der Seiten
   const gVorschlaege = () => {
@@ -4066,7 +4573,7 @@ function ereignisseVerbinden() {
   $('#auszug-filter').addEventListener('click', () => { auszugWahl.clear(); gefilterteEintraege().forEach(e => auszugWahl.add(e.id)); auszugListeZeichnen(); });
   $('#auszug-keine').addEventListener('click', () => { auszugWahl.clear(); auszugListeZeichnen(); });
   $('#auszug-export').addEventListener('click', auszugExportieren);
-  for (const id of ['#a-ort', '#a-autor', '#a-wetter', '#a-fotos', '#a-ton', '#a-video']) $(id).addEventListener('change', auszugZusammenfassen);
+  for (const id of ['#a-ort', '#a-autor', '#a-wetter', '#a-fotos', '#a-ton', '#a-video', '#a-seiten']) $(id).addEventListener('change', auszugZusammenfassen);
   $('#import').addEventListener('change', async ev => {
     const datei = ev.target.files[0];
     ev.target.value = '';
