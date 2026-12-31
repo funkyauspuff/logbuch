@@ -265,6 +265,9 @@ mit Stand) · Mögliche Verwechslungen · Quellen
   „Pflanzenanbau“ keine Pflanze macht); sonst Topf-Titel oder „Bepflanzung“ → Ort, reine Fotoreihe
   unter datierten Überschriften → Ort, „Gattung art“ → Art; Datenbanken mit Status oder Fälligkeit
   und andere Exporte → „Aus Notion“ ohne Haken; Vorlagen und „Unbenannt“ ohne Haken.
+- Lernmodus, standardmäßig an: Fachnamen sind Titel und überall sichtbar; deutsche Namen erscheinen
+  in Listen nicht und auf der Seite erst nach Antippen. Gespeichert, gesucht und exportiert werden sie
+  weiterhin. Hervorhebungen, die Notion als HTML schreibt (`<u>`, `<b>`, `<br>` …), werden dargestellt.
 - Fotos aus Notion bekommen ein geschätztes Datum (Überschrift darüber oder Anlegedatum) und
   zeigen es als „ca. Juli 2024“.
 - Eigene Beobachtungen einer Art erscheinen auf ihrer Seite, sichtbar getrennt vom Gelesenen.
