@@ -36,6 +36,12 @@ was selbst gedeutet und was von außen übernommen ist.
   der Nähe vor. Jeder Ort hat eine Zeitleiste nach Jahreszeit (Durchgänge wie „2025 Sommer“ und
   Beobachtungen), eine Fotoreihe zum Vergleichen und eine eigene Ebene auf der Karte. Orte sind
   eigene Dokumentation und stehen deshalb nicht in Gelesen.
+- **Aus Notion übernehmen**: Ein Notion-Export („Markdown & CSV“ als ZIP) wird im Browser gelesen;
+  vor dem Übernehmen zeigt die App alle Seiten mit Vorschlag (Art und Gruppe, bekannter Ort, Thema,
+  „Aus Notion“) zum Abhaken. Töpfe werden Orte mit Zeitleiste, Monatslisten werden Tätigkeiten,
+  Links werden Verweise, Fotos und PDFs kommen mit. Ein zweiter Import doppelt nichts.
+- **Dateien an Seiten**: PDFs, Tabellen und andere Dateien lassen sich an Seiten hängen und reisen
+  im Archiv mit.
 - **Gelesen**: Seiten aus anpassbaren Vorlagen je Gruppe, abschnittsweise bearbeitbar,
   mit Tags, Feldern, Tätigkeiten im Jahr (z. B. Aussaat März–April), Fotos, Verlauf und
   eigenen Beobachtungen der Art direkt auf der Seite.

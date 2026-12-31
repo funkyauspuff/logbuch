@@ -164,7 +164,7 @@ nicht bewertet.
   *Umgesetzt mit Stufe 3:* Häkchen „Verknüpfte Seiten aus Gelesen mitgeben“, ohne Verlauf;
   bekannte Orte gehen nie mit, `ort_seite` nur, wenn der Ort mitgegeben wird.
 
-### F. Notion-Import (Stufe 4)
+### F. Notion-Import (Stufe 4, umgesetzt)
 - F1. Import eines Notion-Exports „Markdown & CSV“ als ZIP.
 - F2. Eigenschaften am Seitenanfang (`Tags:`, `Aussaat:`, `Ernte:`, `Indikator:`, `URL:` …) werden
   zu Tags, Tätigkeiten und freien Feldern. Monatsnamen werden erkannt, egal in welcher Reihenfolge.
@@ -242,7 +242,7 @@ mit Stand) · Mögliche Verwechslungen · Quellen
    Tätigkeiten (I4) steht im Reiter Jahr unter „Tätigkeiten zuordnen“
 3. **Bekannte Orte mit Zeitleiste und Kartenebene** (D1–D9, E5) – *umgesetzt am 31. Dezember 2026*
 4. **Notion-Import** (F) – vorgezogen, weil die Töpfe als Orte schon da sind und die Notion-Projekte
-   veraltet sind; mit Anhangtyp „Datei“
+   veraltet sind; mit Anhangtyp „Datei“ – *umgesetzt am 31. Dezember 2026*
 5. **Projekte mit Checklisten** (H)
 
 ## Entscheidungen
@@ -261,4 +261,10 @@ mit Stand) · Mögliche Verwechslungen · Quellen
   bleiben davon unberührt.
 - Die App schlägt Orte in der Nähe (bis 100 m) vor, ordnet aber nie selbst zu.
 - Der Notion-Export bleibt auf dem Gerät; der Import ist eine Funktion der App.
+- Import-Vorschläge: Gruppe aus den Überschriften der Übersichtsseite (Wort für Wort, damit
+  „Pflanzenanbau“ keine Pflanze macht); sonst Topf-Titel oder „Bepflanzung“ → Ort, reine Fotoreihe
+  unter datierten Überschriften → Ort, „Gattung art“ → Art; Datenbanken mit Status oder Fälligkeit
+  und andere Exporte → „Aus Notion“ ohne Haken; Vorlagen und „Unbenannt“ ohne Haken.
+- Fotos aus Notion bekommen ein geschätztes Datum (Überschrift darüber oder Anlegedatum) und
+  zeigen es als „ca. Juli 2024“.
 - Eigene Beobachtungen einer Art erscheinen auf ihrer Seite, sichtbar getrennt vom Gelesenen.

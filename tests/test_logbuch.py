@@ -845,3 +845,238 @@ def test_auszug_mit_seiten_ohne_orte(geraet, tmp_path):
     e = daten["eintraege"][0]
     assert "ort_seite" not in e and "ort_seite_name" not in e  # Ort war nicht gewählt
     assert not any(n.startswith("orte/") for n in z.namelist())
+
+
+# ---------------------------------------------------------------- Stufe 4: Notion-Import
+
+import pathlib
+import struct
+import zlib
+
+
+def kleines_png():
+    """4×4 Pixel, grün; reicht, damit der Browser es als Bild öffnen kann."""
+    roh = b"".join(b"\x00" + b"\x3c\x8c\x3c" * 4 for _ in range(4))
+    teil = lambda typ, daten: struct.pack(">I", len(daten)) + typ + daten + struct.pack(">I", zlib.crc32(typ + daten) & 0xFFFFFFFF)
+    return b"\x89PNG\r\n\x1a\n" + teil(b"IHDR", struct.pack(">IIBBBBB", 4, 4, 8, 2, 0, 0, 0)) + teil(b"IDAT", zlib.compress(roh)) + teil(b"IEND", b"")
+
+
+# Erfundene Seiten im Format eines Notion-Exports "Markdown & CSV" (Ordner ohne id, wie in neueren Exporten)
+UEB, CAL, KUE, FRA, OHR, KOMP, VORL, PROJ, DB, VERL = (c * 32 for c in "123456789a")
+
+
+def notion_export(pfad, verschachtelt=False):
+    g = "Privat und Geteilt/"
+    dateien = {
+        f"{g}Garten {UEB}.md": f"""# Garten
+
+# Pflanzen
+
+## Krautige Pflanzen
+
+[Calendula officinalis](Garten/Calendula%20officinalis%20{CAL}.md)
+
+# Töpfe
+
+[Kübel Süd](Garten/K%C3%BCbel%20S%C3%BCd%20{KUE}.md)
+
+[Topf Vorlage](Garten/Topf%20Vorlage%20{VORL}.md)
+
+# Insekten
+
+[Forficula auricularia](Garten/Forficula%20auricularia%20{OHR}.md)
+
+# Sonstiges
+
+[Wurmkompost](Garten/Wurmkompost%20{KOMP}.md)
+
+[Garten im Verlauf](Garten/Garten%20im%20Verlauf%20{VERL}.md)
+""",
+        f"{g}Garten/Calendula officinalis {CAL}.md": f"""# Calendula officinalis
+
+Verantwortliche/-r: Konto A
+Tags: Asteraceae, Begrenzt essbar, Heilpflanze
+Erstellt am: 2. August 2024 16:29
+Aussaat: April, März
+Blütezeit: Juni, Juli, Fruchtbarer Boden
+Topf (1): Kübel Süd, Indoor
+Indikator: Lehmig
+
+# Ringelblume
+
+# Essbarkeit
+
+Blüten essbar.
+
+![IMG_1.png](Calendula%20officinalis/IMG_1.png)
+
+# Quellen
+
+[Mischkultur.pdf](Calendula%20officinalis/Mischkultur.pdf)
+
+Verträgt sich mit [Forficula auricularia](https://app.notion.com/p/Forficula-auricularia-{OHR}?pvs=21) und steht im [Kübel Süd](K%C3%BCbel%20S%C3%BCd%20{KUE}.md).
+""",
+        f"{g}Garten/Calendula officinalis/IMG_1.png": kleines_png(),
+        f"{g}Garten/Calendula officinalis/Mischkultur.pdf": b"%PDF-1.4\n% erfundene Tabelle\n%%EOF\n",
+        f"{g}Garten/Kübel Süd {KUE}.md": f"""# Kübel Süd
+
+Erstellt am: 1. Mai 2024 10:00
+
+# Bepflanzung
+
+## 2024 Sommer
+
+[Calendula officinalis](Calendula%20officinalis%20{CAL}.md)
+
+## 2024/2025 Winter
+
+- Feldsalat
+
+# Substrat
+
+Kompost und Sand
+""",
+        f"{g}Garten/Kübel Süd/Fragaria vesca {FRA}.md": "# Fragaria vesca\n\nAussaat: März\n\n# Walderdbeere\n\n# Standort\n\nHalbschatten.\n",
+        f"{g}Garten/Forficula auricularia {OHR}.md": "# Forficula auricularia\n\nVerantwortliche/-r: Konto B\n\n# Gemeiner Ohrwurm\n\n# Lebensraum\n\nUnter Rinde.\n",
+        f"{g}Garten/Wurmkompost {KOMP}.md": "# Wurmkompost\n\nVerantwortliche/-r: Konto A\n\nWürmer mögen Kaffeesatz.\n",
+        f"{g}Garten/Topf Vorlage {VORL}.md": "# Topf Vorlage\n\n# Bepflanzung\n\n## Jahr Jahreszeit\n",
+        f"{g}Garten/Garten im Verlauf {VERL}.md": "# Garten im Verlauf\n\n# Mai 2024\n\n![a.png](Garten%20im%20Verlauf/a.png)\n\n# Juli 2024\n\n![b.png](Garten%20im%20Verlauf/b.png)\n\n# März 2025\n\n![c.png](Garten%20im%20Verlauf/c.png)\n",
+        f"{g}Garten/Garten im Verlauf/a.png": kleines_png(),
+        f"{g}Garten/Garten im Verlauf/b.png": kleines_png(),
+        f"{g}Garten/Garten im Verlauf/c.png": kleines_png(),
+        f"{g}Projekte {DB}.csv": "\ufeffProjektname,Status,Daten\nHochbeet bauen,Erledigt,\n",
+        f"{g}Projekte/Hochbeet bauen {PROJ}.md": "# Hochbeet bauen\n\nStatus: Erledigt\nFällig: 3. Mai 2024\n\n- [x] Holz kaufen\n- [ ] Erde holen\n",
+    }
+    puffer = pathlib.Path(pfad)
+    with zipfile.ZipFile(puffer, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, inhalt in dateien.items():
+            z.writestr(name, inhalt)
+    if verschachtelt:  # neuere Exporte: die eigentliche ZIP steckt in einer ZIP
+        innen = puffer.read_bytes()
+        with zipfile.ZipFile(puffer, "w") as z:
+            z.writestr("Export-Part-1.zip", innen)
+    return puffer
+
+
+def notion_laden(page, pfad):
+    page.click("#menue-archiv")
+    page.set_input_files("#notion-import", str(pfad))
+    expect(page.locator("#ni-uebernehmen")).to_be_visible(timeout=15000)
+
+
+def zeile(page, nid):
+    return page.locator(f'.ni-zeile[data-nid="{nid}"]')
+
+
+def seite_nach_titel(page, titel):
+    return page.evaluate("t => JSON.parse(JSON.stringify([...zustand.seiten.values()].find(s => s.titel === t) || null))", titel)
+
+
+def test_notion_import_vorschlag_und_uebernahme(geraet, tmp_path):
+    a = geraet("Ada")
+    p = a.page
+    notion_laden(p, notion_export(tmp_path / "export.zip"))
+    # Vorschläge: Gruppen aus den Überschriften der Übersicht, Töpfe als Orte, Vorlagen und Projekte ohne Haken
+    erwartet = {CAL: ("art:Pflanze", True), KUE: ("ort", True), FRA: ("art:Pflanze", True), OHR: ("art:Insekt", True),
+                KOMP: ("thema:Zusammenhänge", True), VERL: ("ort", True), VORL: ("ort", False), PROJ: ("notiz", False), UEB: ("thema:Zusammenhänge", False)}
+    for nid, (kat, an) in erwartet.items():
+        expect(zeile(p, nid).locator(".ni-kat")).to_have_value(kat)
+        assert zeile(p, nid).locator(".ni-haken").is_checked() == an, nid
+    expect(zeile(p, CAL)).to_contain_text("1 Foto · 1 Datei")
+    expect(p.locator("#ni-uebernehmen")).to_have_text("6 Seiten übernehmen")
+    p.fill('[data-konto="Konto A"]', "Ada")
+    p.click("#ni-uebernehmen")
+    bericht = p.locator("#ni-bericht")
+    expect(bericht).to_contain_text("4 Seiten in Gelesen, 2 bekannte Orte übernommen; 4 Fotos, 1 Datei.")
+    expect(bericht).to_contain_text("1 Hinweise")
+
+    cal = seite_nach_titel(p, "Calendula officinalis")
+    assert cal["typ"] == "art" and cal["gruppe"] == "Pflanze" and cal["name"] == "Ringelblume"
+    assert cal["id"] == "22222222-2222-2222-2222-222222222222"  # Notion-id bleibt die id
+    assert sorted(cal["tags"]) == ["begrenzt-essbar", "heilpflanze", "indoor"]
+    felder = {f["name"]: f["wert"] for f in cal["felder"]}
+    assert felder == {"Familie": "Asteraceae", "Blütezeit": "Fruchtbarer Boden", "Indikator": "Lehmig",
+                      "Wuchsform": "Krautige Pflanzen", "Orte": "[[Kübel Süd]]"}
+    assert {t["name"]: t["monate"] for t in cal["taetigkeiten"]} == {"Aussaat": [3, 4], "Blütezeit": [6, 7]}
+    assert cal["autor"] == "Ada" and cal["erstellt"].startswith("2024-08-02T16:29")
+    assert sorted(m["typ"] for m in cal["medien"]) == ["datei", "foto"]
+    assert next(m for m in cal["medien"] if m["typ"] == "datei")["name"] == "Mischkultur.pdf"
+    for stueck in ["[[Forficula auricularia]]", "[[Kübel Süd]]", "📎 Mischkultur.pdf", "# Essbarkeit"]:
+        assert stueck in cal["text"], stueck
+    assert "Ringelblume" not in cal["text"] and "IMG_1" not in cal["text"]
+    assert seite_nach_titel(p, "Forficula auricularia")["autor"] == "Konto B"
+    assert {f["name"]: f["wert"] for f in seite_nach_titel(p, "Fragaria vesca")["felder"]}["Orte"] == "[[Kübel Süd]]"
+
+    p.click("#ni-fertig")
+    # Der Kübel ist ein Ort mit Zeitleiste; die Erdbeere im Ordner des Kübels gehört dazu
+    p.evaluate(f"seiteOeffnen('{'33333333-3333-3333-3333-333333333333'}')")
+    expect(p.locator('#ort-zeitleiste [data-zeit="Sommer 2024"]')).to_contain_text("Calendula officinalis")
+    expect(p.locator("#ort-arten")).to_contain_text("Fragaria vesca")
+    tafel_schliessen(p)
+    # Die Fotoreihe kennt die Monate aus den Überschriften, als ungefähre Angabe
+    p.evaluate("seiteOeffnen('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')")
+    expect(p.locator("#ort-fotoreihe figcaption")).to_have_text(["ca. Mai 2024", "ca. Juli 2024", "ca. März 2025"])
+    tafel_schliessen(p)
+    # Projekte bleiben draußen, Orte stehen nicht in Gelesen
+    p.click("#reiter-gelesen")
+    expect(p.locator("#g-liste .seite-karte")).to_have_count(4)
+    expect(p.locator("#b-notion")).to_be_hidden()
+
+    # Ein zweiter Import doppelt nichts
+    notion_laden(p, notion_export(tmp_path / "export2.zip"))
+    expect(zeile(p, CAL)).to_contain_text("schon übernommen")
+    p.click("#ni-uebernehmen")
+    expect(p.locator("#ni-bericht")).to_contain_text("6 schon vorhanden")
+    assert p.evaluate("[...zustand.seiten.values()].filter(s => s.titel === 'Calendula officinalis').length") == 1
+
+
+def test_notion_projekte_als_eigener_bereich(geraet, tmp_path):
+    a = geraet("Ada")
+    p = a.page
+    notion_laden(p, notion_export(tmp_path / "export.zip", verschachtelt=True))
+    p.check("#ni-notizen")
+    expect(zeile(p, PROJ).locator(".ni-haken")).to_be_checked()
+    expect(zeile(p, PROJ)).to_contain_text("aus „Projekte“")
+    p.click("#ni-uebernehmen")
+    expect(p.locator("#ni-bericht")).to_contain_text("1 aus Notion")
+    p.click("#ni-fertig")
+    expect(p.locator("#b-notion")).to_be_visible()
+    p.locator("#b-notion > summary").click()
+    p.locator("#b-notion-inhalt .start-seite", has_text="Hochbeet bauen").click()
+    expect(p.locator(".herkunft")).to_contain_text("Aus Notion übernommen")
+    expect(p.locator(".felder")).to_contain_text("Erledigt")
+    tafel_schliessen(p)
+    p.click("#reiter-gelesen")
+    expect(p.locator("#g-liste")).not_to_contain_text("Hochbeet bauen")
+
+
+def test_datei_reist_im_archiv_mit(geraet, tmp_path):
+    a, b = geraet("Ada"), geraet("Mira")
+    notion_laden(a.page, notion_export(tmp_path / "export.zip"))
+    a.page.click("#ni-uebernehmen")
+    a.page.click("#ni-fertig")
+    pfad = archiv_speichern(a.page, tmp_path / "archiv.zip")
+    z = zipfile.ZipFile(pfad)
+    daten = json.loads(z.read("logbuch.json"))
+    cal = next(s for s in daten["seiten"] if s["titel"] == "Calendula officinalis")
+    datei = next(m for m in cal["medien"] if m["typ"] == "datei")
+    assert datei["name"] == "Mischkultur.pdf" and datei["datei"].endswith(".pdf")
+    assert z.read(datei["datei"]).startswith(b"%PDF")
+    archiv_laden(b.page, pfad)
+    b.page.evaluate("seiteOeffnen('22222222-2222-2222-2222-222222222222')")
+    link = b.page.locator("#seite-dateien a", has_text="Mischkultur.pdf")
+    expect(link).to_have_attribute("download", "Mischkultur.pdf")
+
+
+def test_notion_monate_und_daten(geraet):
+    a = geraet("Ada")
+    r = a.page.evaluate("""() => ({
+      m: notionMonate('Mai, Jan., Dezember, Halbschatten'),
+      d1: notionDatum('2. August 2024 16:29'), d2: notionDatum('August 2, 2024 4:29 PM'), d3: notionDatum('2024-08-02'),
+      leer: notionDatum('irgendwann'),
+      z: notionSeiteZerlegen('# Titel\\n\\nTags: a, b\\nAussaat: März\\n\\nText: kein Feld, weil im Rumpf') })""")
+    assert r["m"] == {"monate": [1, 5, 12], "rest": ["Halbschatten"]}
+    assert r["d1"].startswith("2024-08-02T16:29") and r["d2"].startswith("2024-08-02T16:29") and r["d3"].startswith("2024-08-02")
+    assert r["leer"] is None
+    assert r["z"]["titel"] == "Titel" and r["z"]["props"] == [["Tags", "a, b"], ["Aussaat", "März"]]
+    assert r["z"]["rumpf"].startswith("Text: kein Feld")
