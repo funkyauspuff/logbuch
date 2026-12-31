@@ -12,6 +12,7 @@ Alles darin sind offene, gewöhnliche Dateien: ZIP, JSON, Markdown, JPEG, WebM/M
 | `logbuch.json` | alle Einträge, maschinenlesbar. Diese Datei ist maßgeblich. |
 | `eintraege.md` | dieselben Einträge als lesbarer Text, chronologisch. Nur zum Lesen; beim Import wird sie ignoriert. |
 | `seiten/<gruppe>/<titel>.md` | jede Seite aus „Gelesen“ als lesbare Markdown-Datei (ähnlich einem Notion-Export). Nur zum Lesen. |
+| `orte/<titel>.md` | jeder bekannte Ort als lesbare Markdown-Datei. Nur zum Lesen. |
 | `medien/<eintrag-id>/<medien-id>.<endung>` | Fotos, Tonaufnahmen und Videos als normale Dateien |
 
 ## Grundsatz: Beobachtung und Deutung getrennt
@@ -33,7 +34,12 @@ sollte drei Dinge auseinanderhalten:
 
 1. **Beobachtung** (`eintraege[].beobachtung`): selbst wahrgenommen.
 2. **Deutung** (`eintraege[].deutung`): eigene Interpretation.
-3. **Gelesenes** (`seiten[]`): aus Quellen übernommen, mit `geprueft` als Stand.
+3. **Gelesenes** (`seiten[]` mit `typ` `art` oder `thema`): aus Quellen übernommen, mit `geprueft` als Stand.
+
+**Bekannte Orte** (`seiten[]` mit `typ: "ort"`) sind dagegen eigene Dokumentation: ein Topf,
+ein Beet, ein Totholzstamm, mit Notizen zu Bepflanzung, Substrat und Pflege. Sie stehen im selben
+Abschnitt `seiten`, damit Fassungen und Zusammenführen gleich funktionieren, gehören aber nicht
+zum Gelesenen.
 
 ## logbuch.json
 
@@ -83,7 +89,9 @@ bewusst Angaben entfernt wurden. Dann steht oben in `logbuch.json` zusätzlich:
 
 Mögliche Werte in `weggelassen`: `ort` (dann ist `ort` überall `null` und `zeitzone` fehlt),
 `autor` (dann fehlen `autor`, `bearbeitet_von` und `exportiert_von`), `wetter` (dann ist
-`wetter` `null`), `fotos`, `ton`, `videos`. Fehlende Angaben in einem Auszug bedeuten also
+`wetter` `null`; auch `ort_seite` fehlt), `fotos`, `ton`, `videos`. Ein Auszug kann die mit
+den Einträgen verknüpften Seiten aus Gelesen enthalten (ohne `verlauf` und `konflikt`, ohne
+Namen, wenn `autor` weggelassen ist); bekannte Orte enthält er nie. Fehlende Angaben in einem Auszug bedeuten also
 „absichtlich nicht weitergegeben“, nicht „unbekannt“. Fotos in Auszügen sind neu
 kodierte JPEGs ohne Metadaten; Ton ist WAV (mono, 32 kHz, 16 bit) ohne Metadaten.
 Videos werden nicht neu kodiert; in MP4/MOV/3GP werden Ortsangaben (`©xyz`, `loci`,
@@ -108,6 +116,8 @@ ISO-6709-Koordinaten) unkenntlich gemacht, WebM bleibt unverändert.
 | `arten` | Optional: ids von Seiten aus `seiten`, mit denen die Beobachtung verknüpft ist (z. B. die beobachtete Art). |
 | `markierung` | Optional `true`: Der Eintrag ist eine schnelle Markierung einer Art („hier gesehen“), oft ohne Text. |
 | `arten_namen` | Optional, nur zum Lesen: Namen der verknüpften Arten. Wird beim Import ignoriert. |
+| `ort_seite` | Optional: id des bekannten Ortes (eine Seite mit `typ: "ort"`), an dem beobachtet wurde. Unabhängig von `ort`, das die gemessenen Koordinaten enthält. |
+| `ort_seite_name` | Optional, nur zum Lesen: Name dieses Ortes. Wird beim Import ignoriert. |
 | `geloescht` | Nur vorhanden, wenn `true`: Der Eintrag wurde gelöscht. Er bleibt als „Grabstein“ mit `id`, `erstellt`, `geaendert` erhalten, damit sich das Löschen beim Zusammenführen auf andere Geräte überträgt. Grabsteine bei der Auswertung überspringen. |
 
 Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben möglichst erhalten werden.
@@ -117,7 +127,7 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | Feld | Bedeutung |
 |---|---|
 | `id` | UUID der Seite, über alle Geräte gleich. |
-| `typ` | `"art"` (Lebewesen) oder `"thema"` (z. B. Boden, Zusammenhänge). |
+| `typ` | `"art"` (Lebewesen), `"thema"` (z. B. Boden, Zusammenhänge) oder `"ort"` (bekannter Ort, eigene Dokumentation; `gruppe` ist dann `Ort`). |
 | `gruppe` | Gruppe, z. B. `Pflanze`, `Pilz`, `Insekt`, `Vogel`, `Tier`, `Fisch`, `Boden`; frei erweiterbar. |
 | `titel` | Meist der wissenschaftliche Name. |
 | `name` | Deutscher Name, darf leer sein. |
@@ -126,11 +136,14 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
 | `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. `[[Titel]]` verweist auf eine andere Seite. |
 | `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
-| `medien` | Fotos der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). |
+| `medien` | Fotos der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Bei Orten optional mit `datum` (Aufnahme- oder Hinzufügedatum) für die Fotoreihe. |
+| `lage` | Nur bei Orten: `"draussen"` oder `"drinnen"`. |
+| `koordinaten` | Nur bei Orten: `null` oder `{lat, lon, genauigkeit_m}`. Fehlen sie, gilt die Stelle des übergeordneten Ortes. |
+| `in` | Nur bei Orten: id des übergeordneten Ortes (z. B. ein Topf auf der Terrasse) oder `null`. |
 | `erstellt`, `geaendert`, `autor`, `bearbeitet_von` | wie bei Einträgen. |
 | `fassung` | UUID dieses Standes; jede Änderung bekommt eine neue. |
 | `vorfahren` | ids früherer Stände (die letzten 1000). |
-| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien`. |
+| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `koordinaten`, `in`. |
 | `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
 | `geloescht` | Grabstein wie bei Einträgen. |
 
@@ -146,13 +159,23 @@ Beim Zusammenführen gewinnt die neuere Zuordnung (`geaendert`). Das Feld ist op
 Die App filtert zusätzlich mit Tags, die sie beim Filtern selbst bildet und **nicht speichert**:
 `beobachtung` für jeden Eintrag, `markierung` für Markierungen, und für jede verknüpfte Art
 `art` (bzw. `thema`), ihre Gruppe in Kleinbuchstaben und die Tags ihrer Seite; Seiten tragen
-`gelesen`, `art`/`thema` und ihre Gruppe. Wer das Archiv auswertet, kann sie aus `arten` und
-`seiten` genauso bilden. In `tags` stehen nur selbst vergebene Tags.
+`gelesen`, `art`/`thema` und ihre Gruppe. Einträge an einem bekannten Ort tragen `ort`, den Namen
+des Ortes und die Namen der übergeordneten Orte (Kleinbuchstaben, Leerzeichen als `-`) sowie die
+Tags des Ortes. Orte selbst tragen `ort`, `draussen`/`drinnen`, ihren Namen, die Namen der
+übergeordneten Orte, ihre Tags sowie Gruppe und Tags der Arten, die dort stehen. Wer das Archiv
+auswertet, kann sie aus `arten`, `ort_seite` und `seiten` genauso bilden. In `tags` stehen nur
+selbst vergebene Tags.
+
+### Zeitleiste eines Ortes (nicht im Archiv)
+
+Überschriften im Text eines Ortes, die eine Jahreszahl und eine Jahreszeit nennen („2024 Sommer“,
+„2024/2025 Winter“, „Frühjahr 2025“), gelten als Durchgänge; die darin per `[[Titel]]` verlinkten
+Arten sind die Bepflanzung dieses Durchgangs. Der Winter gehört zum Jahr, in dem er beginnt.
 
 ### Vorlagen (`vorlagen[]`)
 
 `{id, gruppe, typ, ueberschriften: [{ebene, titel}], taetigkeiten, felder, erstellt, geaendert}`.
-Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …).
+Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …, `vorlage-ort`).
 
 ## Zusammenführen (Merge)
 
@@ -171,6 +194,8 @@ Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …).
    beide; beide Ausgangsfassungen bleiben im `verlauf`.
 8. Vorlagen: Die neuere (`geaendert`) gewinnt.
 9. Zuordnung der Tätigkeiten: Die neuere (`geaendert`) gewinnt als Ganzes.
+10. Bekannte Orte werden wie Seiten zusammengeführt (Regel 7); `lage`, `koordinaten` und `in`
+    sind Teil der Fassung. `ort_seite` eines Eintrags kommt mit der neueren Fassung des Eintrags.
 
 ## Hinweise für die Auswertung
 

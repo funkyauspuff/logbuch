@@ -623,3 +623,225 @@ def test_gelesen_suche_schlaegt_tags_vor(geraet):
     expect(p.locator('#g-tags .chip[aria-pressed="true"]')).to_contain_text("#totholz")
     expect(p.locator("#g-liste .seite-karte")).to_have_count(1)
     expect(p.locator("#g-liste")).to_contain_text("Pleurotus ostreatus")
+
+
+# ---------------------------------------------------------------- Stufe 3: bekannte Orte
+
+def ort_per_js(page, titel, lage="draussen", in_id=None, koord=(52.5163, 13.3777), text=None):
+    return page.evaluate("""async ([titel, lage, inId, koord, text]) => {
+      const o = seiteAusVorlage(vorlageFuer('Ort'), titel);
+      Object.assign(o, { typ: 'ort', gruppe: 'Ort', lage, in: inId,
+        koordinaten: koord ? { lat: koord[0], lon: koord[1], genauigkeit_m: 5 } : null });
+      if (text != null) o.text = text;
+      await seiteSpeichernRoh(o); allesZeichnen(); return o.id; }""",
+        [titel, lage, in_id, list(koord) if koord else None, text])
+
+
+def eintrag_am_ort(page, text, ort_id, arten=(), markierung=False, zeitpunkt=None, foto=False):
+    page.evaluate("""async ([text, ortId, arten, markierung, zeitpunkt, foto]) => {
+      const e = { id: neueId(), erstellt: isoLokal(), geaendert: isoLokal(), zeitpunkt: zeitpunkt || isoLokal(),
+        ort: { lat: 52.5163, lon: 13.3777, genauigkeit_m: 8, quelle: 'gps', name: '' },
+        beobachtung: text, deutung: '', tags: [], medien: [], arten, ort_seite: ortId };
+      if (markierung) e.markierung = true;
+      if (foto) {
+        const c = document.createElement('canvas'); c.width = c.height = 8;
+        const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+        const m = { id: neueId(), eintragId: e.id, typ: 'foto', mime: 'image/png', name: 'x.png', blob };
+        await db.setzen('medien', m); e.medien = [{ id: m.id, typ: 'foto', mime: 'image/png', bytes: blob.size }];
+      }
+      await db.setzen('eintraege', e); zustand.eintraege.set(e.id, e); allesZeichnen(); }""",
+        [text, ort_id, list(arten), markierung, zeitpunkt, foto])
+
+
+def jahreszeit_heute():
+    heute = datetime.date.today()
+    m, j = heute.month, heute.year
+    if 3 <= m <= 5:
+        return f"Frühling {j}"
+    if 6 <= m <= 8:
+        return f"Sommer {j}"
+    if 9 <= m <= 11:
+        return f"Herbst {j}"
+    start = j if m == 12 else j - 1
+    return f"Winter {start}/{str(start + 1)[2:]}"
+
+
+def test_ort_anlegen_steht_auf_start_und_nicht_in_gelesen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    p.click("#neu")
+    p.click("#neu-ort")
+    p.fill("#no-titel", "Hochbeet am Zaun")
+    p.click("#no-anlegen")
+    expect(p.locator(".seite-titel")).to_have_text("Hochbeet am Zaun")
+    expect(p.locator(".herkunft")).to_contain_text("Eigene Dokumentation")
+    expect(p.locator(".gelesen-label")).to_have_text("Notizen")
+    expect(p.locator("#ort-koord")).to_contain_text("52.51630")  # Standort übernommen
+    tafel_schliessen(p)
+    p.locator("#b-orte > summary").click()
+    expect(p.locator('#b-orte [data-lage="draussen"]')).to_contain_text("Hochbeet am Zaun")
+    p.click("#reiter-gelesen")
+    expect(p.locator("#g-liste")).not_to_contain_text("Hochbeet")
+    expect(p.locator("#g-gruppen .chip", has_text="Ort")).to_have_count(0)
+    # Auch die Artenauswahl kennt keine Orte
+    p.click("#neu")
+    p.click("#neu-markieren")
+    p.fill("#artwahl-suche", "Hochbeet")
+    expect(p.locator(".art-zeile")).to_have_count(0)
+
+
+def test_beobachtung_am_ort_mit_vorschlag_in_der_naehe(geraet):
+    a = geraet("Ada")
+    p = a.page
+    nah = ort_per_js(p, "Topf am Fenster", koord=(52.5164, 13.3778))
+    ort_per_js(p, "Teich im Park", koord=(52.60, 13.50))
+    p.click("#neu")
+    p.click("#neu-beobachtung")
+    expect(p.locator("#f-lat")).not_to_have_value("")
+    naehe = p.locator('#f-ortseite optgroup[label="In der Nähe"] option')
+    expect(naehe).to_have_count(1)
+    expect(naehe).to_contain_text("Topf am Fenster")
+    p.locator("#f-ortseite-nah .chip", has_text="Topf am Fenster").click()  # Vorschlag antippen
+    expect(p.locator("#f-ortseite")).to_have_value(nah)
+    expect(p.locator("#f-ortseite-nah .chip")).to_have_count(0)
+    p.fill("#f-beob", "Erste Keimblätter.")
+    p.click("#editor-speichern")
+    expect(p.locator("#liste .eintrag").first.locator(".eintrag-ortseite")).to_have_text("Topf am Fenster")
+    p.locator("#b-orte > summary").click()
+    p.locator(f'#b-orte [data-ort="{nah}"]').click()
+    zeit = p.locator(f'#ort-zeitleiste [data-zeit="{jahreszeit_heute()}"]')
+    expect(zeit).to_contain_text("Erste Keimblätter.")
+    # Von der Ortsseite aus: Beobachtung hier ist schon mit dem Ort verknüpft
+    p.click("#ort-beobachtung")
+    expect(p.locator("#f-ortseite")).to_have_value(nah)
+
+
+def test_durchgaenge_arten_und_moeglichkeiten_mit_ort(geraet):
+    a = geraet("Ada")
+    p = a.page
+    seite_per_js(p, "Pflanze", "Vaccinium myrtillus", "Heidelbeere", taetigkeiten=[("Ernte", [MONAT])])
+    seite_per_js(p, "Pflanze", "Atriplex patula", "Spreizende Melde")
+    text = ("# Bepflanzung und Bewohner\n\n## 2024 Sommer\n\n[[Vaccinium myrtillus]]\n\n[[Atriplex patula]]\n\n"
+            "### Ernte\n\nAb Mitte Juli täglich eine Handvoll.\n\n## 2024/2025 Winter\n\n- Feldsalat\n\n"
+            "# Substrat\n\n70 % saure Erde, 30 % Sand")
+    ort = ort_per_js(p, "Kübel mit Heidelbeere", text=text)
+    p.evaluate("id => seiteOeffnen(id)", ort)
+    zeit = p.locator("#ort-zeitleiste")
+    expect(zeit.locator('[data-zeit="Sommer 2024"]')).to_contain_text("Vaccinium myrtillus")
+    expect(zeit.locator('[data-zeit="Sommer 2024"]')).to_contain_text("Atriplex patula")
+    expect(zeit.locator('[data-zeit="Winter 2024/25"]')).to_contain_text("ohne verlinkte Arten")
+    expect(zeit.locator(".zeit-gruppe").first).to_have_attribute("data-zeit", "Winter 2024/25")  # neueste oben
+    expect(p.locator("#ort-arten")).to_contain_text("Vaccinium myrtillus")
+    zeit.locator("a", has_text="Vaccinium myrtillus").click()
+    expect(p.locator(".seite-titel")).to_have_text("Vaccinium myrtillus")
+    expect(p.locator("#art-orte")).to_contain_text("Kübel mit Heidelbeere")
+    tafel_schliessen(p)
+    expect(p.locator('#b-monat [data-kategorie="ernten"]')).to_contain_text("an Kübel mit Heidelbeere")
+
+
+def test_verschachtelte_orte_und_kartenebene(geraet):
+    a = geraet("Ada")
+    p = a.page
+    terrasse = ort_per_js(p, "Terrasse", koord=(52.5170, 13.3780))
+    kuebel = ort_per_js(p, "Kübel links", in_id=terrasse, koord=None)
+    ort_per_js(p, "Küchenfenster", lage="drinnen", koord=None)
+    p.locator("#b-orte > summary").click()
+    expect(p.locator(f'#b-orte [data-ort="{kuebel}"]')).to_have_attribute("style", "--tiefe:1")
+    expect(p.locator('#b-orte [data-lage="drinnen"]')).to_contain_text("Küchenfenster")
+    p.evaluate("id => seiteOeffnen(id)", terrasse)
+    expect(p.locator("#ort-enthaelt")).to_contain_text("Kübel links")
+    p.evaluate("id => seiteOeffnen(id)", kuebel)
+    expect(p.locator("#ort-in")).to_contain_text("Terrasse")
+    expect(p.locator("#ort-koord")).to_contain_text("vom übergeordneten Ort")
+    p.click("#ort-auf-karte")
+    expect(p.locator("#reiter-karte")).to_have_attribute("aria-selected", "true")
+    p.wait_for_timeout(300)
+    # Terrasse und Kübel teilen sich eine Stelle; das Küchenfenster hat keine Koordinaten
+    assert p.evaluate("karte.treffer.filter(t => t.ort).length") == 2
+    expect(p.locator("#karte-auswahl .ort-karte")).to_have_count(2)
+    expect(p.locator("#karte-auswahl")).to_contain_text("Terrasse › Kübel links")
+    p.uncheck("#ko-an")
+    p.wait_for_timeout(300)
+    assert p.evaluate("karte.treffer.filter(t => t.ort).length") == 0
+
+
+def test_orte_geben_abgeleitete_tags(geraet):
+    a = geraet("Ada")
+    p = a.page
+    minze = seite_per_js(p, "Pflanze", "Mentha spicata", "Grüne Minze", tags=["essbar"])
+    terrasse = ort_per_js(p, "Terrasse")
+    kuebel = ort_per_js(p, "Kübel links", in_id=terrasse, koord=None, text="## 2025 Sommer\n\n[[Mentha spicata]]")
+    eintrag_am_ort(p, "Blattläuse an der Minze.", kuebel, arten=[minze])
+    eintrag_per_js(p, "Amsel singt auf dem Dach.")
+    # Ein Eintrag im Kübel erbt den Namen des übergeordneten Ortes
+    p.fill("#suche", "terr")
+    p.locator("#suche-vorschlaege .vorschlag", has_text="#terrasse").click()
+    expect(p.locator("#liste .eintrag")).to_have_count(1)
+    expect(p.locator("#b-orte-zahl")).to_have_text("2")
+    p.locator("#tag-aktiv .chip", has_text="#terrasse").click()
+    # Orte mit essbaren Arten
+    p.fill("#suche", "essb")
+    p.locator("#suche-vorschlaege .vorschlag", has_text="#essbar").click()
+    expect(p.locator("#b-orte-zahl")).to_have_text("1 von 2")
+    expect(p.locator("#b-orte")).to_contain_text("Kübel links")
+
+
+def test_fotoreihe_und_ort_im_archiv(geraet, tmp_path):
+    a, b = geraet("Ada"), geraet("Mira")
+    ort = ort_per_js(a.page, "Totholzstamm am Bach", text="# Beschreibung\n\nLiegt seit Jahren quer.")
+    eintrag_am_ort(a.page, "Schwefelporling am Stamm.", ort, zeitpunkt="2025-10-04T11:00:00+02:00", foto=True)
+    eintrag_am_ort(a.page, "Moos bedeckt die Nordseite.", ort, zeitpunkt="2026-03-12T09:00:00+01:00", foto=True)
+    a.page.evaluate("id => seiteOeffnen(id)", ort)
+    reihe = a.page.locator("#ort-fotoreihe figcaption")
+    expect(reihe).to_have_count(2)
+    expect(reihe.first).to_contain_text("2025")  # älteste links
+    expect(a.page.locator('#ort-zeitleiste [data-zeit="Herbst 2025"]')).to_contain_text("Schwefelporling")
+    expect(a.page.locator('#ort-zeitleiste [data-zeit="Frühling 2026"]')).to_contain_text("Moos bedeckt")
+    tafel_schliessen(a.page)
+    pfad = archiv_speichern(a.page, tmp_path / "a.zip")
+    z = zipfile.ZipFile(pfad)
+    daten = json.loads(z.read("logbuch.json"))
+    assert daten["anzahl_orte"] == 1 and daten["anzahl_seiten"] == 0
+    ort_json = next(s for s in daten["seiten"] if s.get("typ") == "ort")
+    assert ort_json["koordinaten"]["lat"] == 52.5163 and ort_json["lage"] == "draussen"
+    e = next(e for e in daten["eintraege"] if e.get("ort_seite"))
+    assert e["ort_seite_name"] == "Totholzstamm am Bach"
+    assert "orte/Totholzstamm-am-Bach.md" in z.namelist()
+    assert "**Bekannter Ort:** Totholzstamm am Bach" in z.read("eintraege.md").decode()
+    archiv_laden(b.page, pfad)
+    b.page.locator("#b-orte > summary").click()
+    expect(b.page.locator("#b-orte")).to_contain_text("Totholzstamm am Bach")
+    expect(b.page.locator("#liste .eintrag").first.locator(".eintrag-ortseite")).to_have_text("Totholzstamm am Bach")
+    assert b.page.evaluate("Object.keys(zustand.eintraege.values().next().value).includes('ort_seite_name')") is False
+
+
+def test_zusammenfuehren_kennt_koordinaten_und_lage(geraet):
+    a = geraet("Ada")
+    teile = a.page.evaluate("""() => {
+      const A = { titel: 'Beet', text: '', lage: 'draussen', koordinaten: { lat: 52.5, lon: 13.3 }, in: null };
+      const B = { titel: 'Beet', text: '', lage: 'drinnen', koordinaten: { lat: 52.6, lon: 13.3 }, in: null };
+      return seitenVergleich(A, B).teile.map(t => t.key); }""")
+    assert "koordinaten" in teile and "lage" in teile
+
+
+def test_auszug_mit_seiten_ohne_orte(geraet, tmp_path):
+    a = geraet("Ada")
+    p = a.page
+    pilz = seite_per_js(p, "Pilz", "Laetiporus sulphureus", "Schwefelporling", tags=["essbar"])
+    ort = ort_per_js(p, "Totholzstamm am Bach")
+    eintrag_am_ort(p, "Schwefelporling am Stamm.", ort, arten=[pilz])
+    p.click("#menue-archiv")
+    p.click("#auszug-alle")
+    p.check("#a-seiten")
+    expect(p.locator("#auszug-zusammenfassung")).to_contain_text("Seiten aus Gelesen")
+    with p.expect_download() as dl:
+        p.click("#auszug-export")
+    pfad = tmp_path / "auszug.zip"
+    dl.value.save_as(pfad)
+    z = zipfile.ZipFile(pfad)
+    daten = json.loads(z.read("logbuch.json"))
+    assert [s["titel"] for s in daten["seiten"]] == ["Laetiporus sulphureus"]
+    assert "verlauf" not in daten["seiten"][0] and "autor" not in daten["seiten"][0]
+    e = daten["eintraege"][0]
+    assert "ort_seite" not in e and "ort_seite_name" not in e  # Ort war nicht gewählt
+    assert not any(n.startswith("orte/") for n in z.namelist())
