@@ -83,11 +83,12 @@ p { margin: 0; }
 
 /* ---------- Kopfzeile mit Reitern ---------- */
 .kopf { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papier); border-bottom: 1px solid var(--linie); }
-.kopf-innen { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 14px 0; }
+.kopf-innen { display: flex; align-items: flex-end; justify-content: space-between; gap: 0 12px; flex-wrap: wrap; padding-block: 14px 0; }
+.kopf-innen .reiter { flex: 1 1 100%; }
 .marke { display: flex; flex-direction: column; padding-bottom: 10px; }
 .marke-titel { font-family: var(--f-titel); font-style: italic; font-weight: 500; font-size: 1.9rem; line-height: 1; letter-spacing: -.01em; }
 .marke-zeile { color: var(--blass); font-size: .8rem; margin-top: 4px; }
-.reiter { display: flex; gap: 2px; }
+.reiter { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .reiter button {
   font: 500 .95rem var(--f-text); color: var(--blass); background: none; border: 0;
   padding: 10px 12px 12px; border-bottom: 3px solid transparent; cursor: pointer;
@@ -245,7 +246,10 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .medium { position: relative; background: var(--blatt); border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; display: grid; }
 .medium img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; max-width: 100%; }
 .medium.ton { grid-column: 1 / -1; padding: 8px; gap: 6px; }
-.medium audio { width: 100%; }
+.medium audio, .medium video { width: 100%; }
+.medium.video { grid-column: 1 / -1; padding: 8px; gap: 6px; }
+.medium video { max-height: 50vh; background: #000; border-radius: 6px; }
+.medium.video .weg { position: static; justify-self: end; }
 .medium .weg { position: absolute; top: 6px; right: 6px; border: 0; border-radius: 999px; background: var(--blatt); color: var(--warn); font: 700 .78rem var(--f-text); padding: 4px 9px; cursor: pointer; }
 .medium.ton .weg { position: static; justify-self: end; }
 .editor-fuss {
@@ -254,6 +258,123 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
   padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); margin-top: 6px;
 }
 .fuss-luecke { flex: 1; }
+
+/* ---------- Menü oben rechts ---------- */
+.kopf-menue { font: 500 .85rem var(--f-text); color: var(--blass); background: none; border: 1px solid var(--linie); border-radius: 999px; padding: 5px 12px; cursor: pointer; align-self: center; margin-bottom: 10px; }
+.kopf-menue[aria-current="page"] { color: var(--tinte); border-color: var(--moos); }
+.marke-zeile-reihe { display: flex; gap: 10px; align-items: flex-end; justify-content: space-between; flex: 1 1 100%; }
+
+/* ---------- Menü an der schwebenden Taste ---------- */
+.neu-menue { position: fixed; z-index: 7; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  display: grid; gap: 8px; justify-items: end; }
+.neu-menue .knopf { box-shadow: 0 4px 14px rgba(0, 0, 0, .18); min-height: 46px; font-size: 1rem; }
+
+/* ---------- Gelesen ---------- */
+.wiss { font-style: italic; }
+.haltung { font-size: .88rem; color: var(--blass); max-width: 60ch; }
+.tafel { z-index: 18; }
+.tafel-titel { flex: 1; text-align: center; font-size: .9rem; }
+.tafel-rechts { display: flex; gap: 6px; }
+.seite-titel { font-size: 1.8rem; overflow-wrap: anywhere; }
+.seite-name { font-family: var(--f-titel); font-size: 1.15rem; color: var(--blass); margin-top: -10px; }
+.herkunft { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: .86rem; color: var(--blass); border-left: 3px solid var(--bernstein); padding: 2px 0 2px 10px; }
+.seite-kopfdaten { display: grid; gap: 10px; }
+.kopf-zeile { display: grid; gap: 4px; }
+.kopf-label { font-size: .78rem; color: var(--blass); text-transform: uppercase; letter-spacing: .06em; }
+.felder { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: .95rem; }
+.felder dt { color: var(--blass); }
+.felder dd { margin: 0; overflow-wrap: anywhere; }
+.taetigkeit { display: grid; grid-template-columns: minmax(5.5rem, max-content) auto minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+@media (max-width: 420px) { .taetigkeit { grid-template-columns: 1fr auto; } .taetigkeit > .daten { grid-column: 1 / -1; } }
+.monate-leiste { display: inline-grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
+.monate-leiste .monat { width: 1.15rem; height: 1.15rem; border-radius: 3px; background: var(--kartengrund); color: var(--blass); font: 500 .62rem/1.15rem var(--f-daten); text-align: center; }
+.monate-leiste .monat.an { background: var(--bernstein); color: var(--auf-bernstein); }
+.monate-leiste .monat.jetzt { outline: 2px solid var(--moos); outline-offset: 1px; }
+.monatswahl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.monat-chip { padding: 4px 0; text-align: center; }
+.seite-text { display: grid; gap: 14px; }
+.abschnitt { display: grid; gap: 6px; }
+.abschnitt-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.abschnitt-kopf h3 { font-size: 1.3rem; }
+.abschnitt-kopf h4 { font-size: 1.1rem; }
+.abschnitt-kopf h5 { font-size: 1rem; margin: 0; font-family: var(--f-text); font-weight: 700; }
+.abschnitt-kopf.ebene-1 { border-top: 1px solid var(--linie); padding-top: 10px; }
+.abschnitt-formular, .kopf-formular { display: grid; gap: 10px; background: var(--blatt); border: 1px solid var(--linie); border-radius: var(--r); padding: 12px; }
+.abschnitt-werkzeug { display: grid; gap: 8px; }
+.md { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.md p, .md ul, .md ol, .md blockquote, .md pre { margin: 0; }
+.md ul, .md ol { padding-left: 1.3em; display: grid; gap: 2px; }
+.md blockquote { border-left: 3px solid var(--linie); padding-left: 10px; color: var(--blass); }
+.md pre { background: var(--kartengrund); padding: 8px; border-radius: 6px; overflow-x: auto; font-family: var(--f-daten); font-size: .8rem; }
+.md code { font-family: var(--f-daten); font-size: .85em; background: var(--kartengrund); padding: 0 3px; border-radius: 3px; }
+.md hr { border: 0; border-top: 1px solid var(--linie); width: 100%; }
+.md a { color: var(--moos); }
+.md .md-bild { max-width: 100%; border-radius: 6px; }
+.md-ueberschrift { margin: 6px 0 0; font-size: 1.05rem; }
+.md-tabelle { overflow-x: auto; }
+.md-tabelle table { border-collapse: collapse; font-size: .9rem; }
+.md-tabelle th, .md-tabelle td { border: 1px solid var(--linie); padding: 4px 8px; text-align: left; vertical-align: top; }
+.hinweiskasten { background: var(--bernstein-hell); border-radius: 8px; padding: 8px 12px; }
+.seitenlink { color: var(--moos); font-weight: 500; }
+.seitenlink.fehlt { color: var(--blass); text-decoration-style: dashed; }
+.seite-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.seite-fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.foto-hinzu { align-self: center; }
+.foto-hinzu input { display: none; }
+.begegnungen, .eigene { display: grid; gap: 6px; }
+.eigene { border: 1px solid var(--moos); border-radius: var(--r); padding: 12px; background: var(--blatt); }
+.eigene-liste { display: grid; gap: 6px; }
+.eigene-eintrag { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; text-align: left; font: inherit; color: inherit; background: none;
+  border: 0; border-top: 1px solid var(--linie); padding: 8px 0 2px; cursor: pointer; }
+.eigene-eintrag:first-child { border-top: 0; }
+.eigene-eintrag time { font-family: var(--f-daten); font-size: .78rem; color: var(--blass); }
+.eigene-beob { overflow-wrap: anywhere; }
+.gelesen-label { font-size: .78rem; font-family: var(--f-text); color: var(--blass); text-transform: uppercase; letter-spacing: .08em; border-top: 1px solid var(--linie); padding-top: 12px; }
+.begegnung-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.begegnung-liste .knopf-text { text-align: left; color: var(--tinte); font-weight: 400; }
+.verlauf ul { list-style: none; padding: 0 14px 12px; margin: 0; display: grid; gap: 2px; }
+.klein { font-size: .82rem; }
+.zeilen { display: grid; gap: 8px; }
+.feld-zeile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 6px; align-items: center; }
+.taet-zeile { display: grid; gap: 6px; border: 1px solid var(--linie); border-radius: 8px; padding: 8px; }
+.taet-kopf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.vorlage-zeile { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto auto auto; gap: 4px; align-items: center; }
+.vorlage-zeile.ebene-2 { padding-left: 14px; }
+.vorlage-zeile.ebene-3 { padding-left: 28px; }
+.seite-fuss { margin-top: 8px; }
+
+/* ---------- Artenauswahl ---------- */
+.artwahl { z-index: 25; }
+.artwahl-liste { display: grid; gap: 2px; }
+.art-zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "titel gruppe" "name gruppe"; text-align: left; gap: 0 10px;
+  background: var(--blatt); border: 1px solid var(--linie); border-radius: 8px; padding: 9px 12px; cursor: pointer; font: inherit; color: inherit; }
+.art-zeile > :first-child { grid-area: titel; font-weight: 500; }
+.art-zeile > .daten { grid-area: gruppe; align-self: center; }
+.art-zeile > span:nth-child(2):not(.daten) { grid-area: name; color: var(--blass); font-size: .9rem; }
+.artwahl-neu { display: grid; gap: 8px; background: var(--bernstein-hell); border-radius: var(--r); padding: 12px; }
+.art-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--moos-hell); border-color: var(--moos); }
+.chip-weg { border: 0; background: none; color: var(--tinte); font: 700 1rem var(--f-text); cursor: pointer; padding: 0 2px; }
+.eintrag-arten { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .9rem; }
+.eintrag-arten .wiss { color: var(--moos); }
+.editor.kompakt .nur-voll { display: none; }
+#editor-mehr { justify-self: start; }
+.editor:not(.kompakt) #editor-mehr { display: none; }
+
+/* ---------- Jahr ---------- */
+.jahr-kopf { display: grid; gap: 10px; padding-block: 14px 4px; }
+.jahr-kopf .kopf-label { margin-bottom: -4px; }
+.jahr-block { display: grid; gap: 8px; margin-top: 14px; }
+.jahr-zeile .monate-leiste { margin: 2px 0; }
+
+/* ---------- Zusammenführen ---------- */
+.zf-teil { display: grid; gap: 8px; border-top: 1px solid var(--linie); padding-top: 10px; }
+.diff { font-family: var(--f-daten); font-size: .8rem; border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; background: var(--blatt); }
+.diff-zeile { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); padding: 2px 8px 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-zeile.a { background: var(--moos-hell); }
+.diff-zeile.b { background: var(--bernstein-hell); }
+.diff-marke { text-align: center; color: var(--blass); font-weight: 700; }
+.diff-legende { display: grid; gap: 4px; font-size: .85rem; }
+.diff-legende .diff-zeile { border-radius: 6px; font-family: var(--f-text); }
 
 /* ---------- Meldung ---------- */
 .toast {
@@ -271,10 +392,12 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
       <span class="marke-titel">Logbuch</span>
       <span class="marke-zeile" id="kopf-zahl">Beobachtungen, privat auf diesem Gerät</span>
     </div>
+    <button type="button" class="kopf-menue" id="menue-archiv" aria-label="Archiv, Sichern und Einstellungen">Archiv</button>
     <nav class="reiter" role="tablist" aria-label="Ansicht">
       <button type="button" role="tab" id="reiter-liste" data-ansicht="liste" aria-selected="true">Einträge</button>
       <button type="button" role="tab" id="reiter-karte" data-ansicht="karte" aria-selected="false">Karte</button>
-      <button type="button" role="tab" id="reiter-archiv" data-ansicht="archiv" aria-selected="false">Archiv</button>
+      <button type="button" role="tab" id="reiter-gelesen" data-ansicht="gelesen" aria-selected="false">Gelesen</button>
+      <button type="button" role="tab" id="reiter-jahr" data-ansicht="jahr" aria-selected="false">Jahr</button>
     </nav>
   </div>
 </header>
@@ -291,8 +414,8 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
     <div id="liste" class="liste"></div>
     <div id="leer" class="leer" hidden>
       <h2>Noch keine Beobachtungen</h2>
-      <p>Tippe unten rechts auf <strong>Beobachtung</strong>. Zeit und Standort werden automatisch festgehalten; du schreibst auf, was du wahrnimmst, und hängst Fotos oder Tonaufnahmen an.</p>
-      <p>Hast du ein Archiv von einem anderen Gerät? Unter <strong>Archiv</strong> kannst du es laden.</p>
+      <p>Tippe unten rechts auf <strong>Neu</strong>: eine Beobachtung aufschreiben oder eine bekannte Art markieren. Zeit und Standort werden automatisch festgehalten.</p>
+      <p>Hast du ein Archiv von einem anderen Gerät? Oben rechts unter <strong>Archiv</strong> kannst du es laden.</p>
     </div>
     <div id="nichts-gefunden" class="leer" hidden>
       <p>Kein Eintrag passt zu diesem Filter.</p>
@@ -320,7 +443,41 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
     <div class="karte-auswahl" id="karte-auswahl"></div>
   </section>
 
-  <section id="ansicht-archiv" aria-labelledby="reiter-archiv" hidden>
+  <section id="ansicht-gelesen" aria-labelledby="reiter-gelesen" hidden>
+    <div class="filter">
+      <input type="search" id="g-suche" class="suche" placeholder="Suchen in Gelesenem …" aria-label="In Gelesenem suchen" autocomplete="off">
+      <div class="chips" id="g-gruppen" aria-label="Nach Gruppe filtern"></div>
+      <div class="chips" id="g-tags" aria-label="Nach Tags filtern"></div>
+    </div>
+    <p class="haltung">Gelesenes aus Quellen, mit Datum. Es kann unvollständig sein und sich ändern; was heute als essbar gilt, kann morgen anders bewertet werden.</p>
+    <div class="knoepfe" style="margin-top:10px">
+      <button type="button" class="knopf" id="g-neu">Neue Seite</button>
+      <button type="button" class="knopf" id="g-vorlagen">Vorlagen anpassen</button>
+    </div>
+    <div id="g-liste" class="liste"></div>
+    <div id="g-leer" class="leer" hidden>
+      <h2>Noch nichts gelesen</h2>
+      <p>Hier sammelt ihr, was ihr über Pflanzen, Pilze, Insekten, Vögel, Tiere, Fische, Boden und Zusammenhänge gelesen habt. Jede Seite beginnt mit der Vorlage ihrer Gruppe.</p>
+    </div>
+    <div id="g-nichts" class="leer" hidden><p>Keine Seite passt zu diesem Filter.</p></div>
+  </section>
+
+  <section id="ansicht-jahr" aria-labelledby="reiter-jahr" hidden>
+    <div class="jahr-kopf">
+      <span class="kopf-label">Monat</span>
+      <div class="chips" id="j-monate" aria-label="Monat wählen"></div>
+      <span class="kopf-label">Tätigkeiten</span>
+      <div class="chips" id="j-modi" aria-label="Tätigkeiten wählen"></div>
+      <span class="kopf-label">Gruppen und Tags</span>
+      <div class="chips" id="j-gruppen" aria-label="Nach Gruppe filtern"></div>
+      <div class="chips" id="j-tags" aria-label="Nach Tags filtern"></div>
+    </div>
+    <div id="j-liste"></div>
+    <h2 id="j-beobachtet-titel" style="margin-top:24px">Beobachtet</h2>
+    <div id="j-beobachtet"></div>
+  </section>
+
+  <section id="ansicht-archiv" aria-label="Archiv" hidden>
     <div class="archiv">
       <section>
         <h2>Sichern</h2>
@@ -352,6 +509,8 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
             <span>Fotos mitgeben</span></label>
           <label class="zeile-schalter"><input type="checkbox" id="a-ton" checked>
             <span>Tonaufnahmen mitgeben</span></label>
+          <label class="zeile-schalter"><input type="checkbox" id="a-video">
+            <span>Videos mitgeben. Ortsangaben in MP4- und MOV-Dateien werden entfernt; Videos werden nicht verkleinert und können groß sein.</span></label>
         </div>
         <p class="bericht" id="auszug-zusammenfassung" aria-live="polite"></p>
         <p class="hilfe">Was in deinen Texten steht, prüft die App nicht: Orte oder Namen in Beobachtung und Deutung bleiben drin. Auch was auf einem Foto zu sehen ist, bleibt zu sehen. Ein Auszug ist zum Weitergeben gedacht, nicht als Sicherung.</p>
@@ -377,6 +536,8 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
         </label>
         <label class="zeile-schalter"><input type="checkbox" id="e-fotos">
           <span>Fotos verkleinern (höchstens 2048 px, JPEG). Spart viel Speicher; für Bestimmung reicht es meist.</span></label>
+        <label class="zeile-schalter"><input type="checkbox" id="e-autowetter">
+          <span>Wetter bei neuen Einträgen automatisch vom Wetterdienst holen, sobald der Standort gemessen ist und Netz da ist. Es wird als Modellwert gekennzeichnet.</span></label>
         <label class="zeile-schalter"><input type="checkbox" id="e-kartenbild">
           <span>Kartenbild aus dem Internet laden (OpenStreetMap), wenn Netz da ist. Ohne Netz zeigt die Karte ein Gradnetz.</span></label>
         <div class="bericht" id="speicher-info"><p class="blass">Speicher wird geprüft …</p></div>
@@ -391,7 +552,29 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
   </section>
 </main>
 
-<button type="button" class="neu" id="neu"><span class="plus" aria-hidden="true">+</span> Beobachtung</button>
+<div class="neu-menue" id="neu-menue" hidden>
+  <button type="button" class="knopf knopf-haupt" id="neu-markieren">Art markieren</button>
+  <button type="button" class="knopf" id="neu-beobachtung">Beobachtung</button>
+  <button type="button" class="knopf" id="neu-seite">Seite in Gelesen</button>
+</div>
+<button type="button" class="neu" id="neu" aria-expanded="false" aria-controls="neu-menue"><span class="plus" aria-hidden="true">+</span> Neu</button>
+
+<section id="tafel" class="editor tafel" hidden role="dialog" aria-modal="true" aria-label="Gelesen">
+  <div class="editor-innen" id="tafel-inhalt"></div>
+</section>
+
+<section id="artwahl" class="editor artwahl" hidden role="dialog" aria-modal="true" aria-labelledby="artwahl-titel">
+  <div class="editor-innen">
+    <div class="editor-kopf">
+      <h2 id="artwahl-titel">Art wählen</h2>
+      <button type="button" class="knopf-text" id="artwahl-zu">Schließen</button>
+    </div>
+    <input type="search" id="artwahl-suche" class="suche" placeholder="Name suchen oder neu eingeben …" aria-label="Art suchen" autocomplete="off">
+    <div id="artwahl-neu" class="artwahl-neu" hidden></div>
+    <div id="artwahl-liste" class="artwahl-liste"></div>
+    <p id="artwahl-leer" class="blass" hidden>Noch keine Arten in Gelesen. Gib einen Namen ein, um die erste anzulegen.</p>
+  </div>
+</section>
 
 <section id="editor" class="editor" hidden aria-labelledby="editor-titel" role="dialog" aria-modal="true">
   <form id="editor-form" class="editor-innen" novalidate>
@@ -400,7 +583,13 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
       <button type="button" class="knopf-text" id="editor-zu">Schließen</button>
     </div>
 
-    <fieldset class="gruppe">
+    <fieldset class="gruppe" id="f-arten-gruppe">
+      <legend>Arten<span class="optional">optional</span></legend>
+      <div id="f-arten" class="chips"></div>
+      <div class="knoepfe"><button type="button" class="knopf" id="f-art-hinzu">Art hinzufügen</button></div>
+    </fieldset>
+
+    <fieldset class="gruppe nur-voll">
       <legend>Wann</legend>
       <input type="datetime-local" id="f-zeit" step="60" aria-label="Zeitpunkt der Beobachtung">
     </fieldset>
@@ -427,23 +616,25 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
     </fieldset>
 
     <fieldset class="gruppe">
-      <legend>Fotos und Ton</legend>
+      <legend>Fotos, Ton und Video</legend>
       <div class="medien-knoepfe">
         <label class="knopf">Foto aufnehmen<input type="file" id="f-kamera" accept="image/*" capture="environment"></label>
         <label class="knopf">Bilder wählen<input type="file" id="f-bilder" accept="image/*" multiple></label>
         <button type="button" class="knopf" id="ton-aufnahme">Ton aufnehmen</button>
         <label class="knopf">Tondatei wählen<input type="file" id="f-tondatei" accept="audio/*"></label>
+        <label class="knopf">Video aufnehmen<input type="file" id="f-videokamera" accept="video/*" capture="environment"></label>
+        <label class="knopf">Video wählen<input type="file" id="f-video" accept="video/*"></label>
       </div>
       <div id="medien-liste" class="medien-liste"></div>
     </fieldset>
 
-    <fieldset class="gruppe">
+    <fieldset class="gruppe nur-voll">
       <legend>Tags</legend>
       <input id="f-tags" placeholder="essbar, baum, vogel" autocomplete="off" aria-label="Tags, mit Komma getrennt">
       <div id="tag-vorschlaege" class="chips"></div>
     </fieldset>
 
-    <fieldset class="gruppe">
+    <fieldset class="gruppe nur-voll">
       <legend>Wetter<span class="optional">optional</span></legend>
       <div class="reihe2">
         <label>Beschreibung<input id="f-wetter" placeholder="bedeckt, leichter Westwind" autocomplete="off"></label>
@@ -458,12 +649,13 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
       </div>
     </fieldset>
 
-    <fieldset class="gruppe">
+    <fieldset class="gruppe nur-voll">
       <legend>Deutung<span class="optional">optional, auch später</span></legend>
       <p class="hilfe">Bestimmung, Vermutung, Erklärung. Getrennt von der Beobachtung, damit beides ehrlich bleibt.</p>
       <textarea id="f-deut" rows="3" aria-label="Deutung"></textarea>
     </fieldset>
 
+    <button type="button" class="knopf-text" id="editor-mehr">Alle Felder zeigen (Zeit, Tags, Wetter, Deutung)</button>
     <p class="daten blass" id="editor-meta"></p>
 
     <div class="editor-fuss">
@@ -491,7 +683,8 @@ Alles darin sind offene, gewöhnliche Dateien: ZIP, JSON, Markdown, JPEG, WebM/M
 | `LIESMICH.md` | diese Beschreibung |
 | `logbuch.json` | alle Einträge, maschinenlesbar. Diese Datei ist maßgeblich. |
 | `eintraege.md` | dieselben Einträge als lesbarer Text, chronologisch. Nur zum Lesen; beim Import wird sie ignoriert. |
-| `medien/<eintrag-id>/<medien-id>.<endung>` | Fotos und Tonaufnahmen als normale Dateien |
+| `seiten/<gruppe>/<titel>.md` | jede Seite aus „Gelesen“ als lesbare Markdown-Datei (ähnlich einem Notion-Export). Nur zum Lesen. |
+| `medien/<eintrag-id>/<medien-id>.<endung>` | Fotos, Tonaufnahmen und Videos als normale Dateien |
 
 ## Grundsatz: Beobachtung und Deutung getrennt
 
@@ -502,6 +695,18 @@ Wer das Archiv auswertet, sollte diese Trennung respektieren:
 Interpretation und kann falsch sein. Eine Auswertung sollte neue Deutungen
 als eigene Vorschläge kennzeichnen und die vorhandenen Texte nicht umschreiben.
 
+## Gelesen: Seiten über Lebewesen und Themen
+
+Neben den Beobachtungen enthält das Archiv Seiten aus „Gelesen“. **Gelesen ist kein
+gesichertes Wissen**, sondern das, was die Schreibenden aus Quellen gelesen haben, mit
+Datum der letzten Prüfung. Es kann unvollständig sein und sich ändern; eine heute als
+essbar beschriebene Art kann morgen anders bewertet werden. Wer das Archiv auswertet,
+sollte drei Dinge auseinanderhalten:
+
+1. **Beobachtung** (`eintraege[].beobachtung`): selbst wahrgenommen.
+2. **Deutung** (`eintraege[].deutung`): eigene Interpretation.
+3. **Gelesenes** (`seiten[]`): aus Quellen übernommen, mit `geprueft` als Stand.
+
 ## logbuch.json
 
 ```json
@@ -511,6 +716,7 @@ als eigene Vorschläge kennzeichnen und die vorhandenen Texte nicht umschreiben.
   "exportiert": "2026-10-17T19:54:00+02:00",
   "exportiert_von": "Mira",
   "anzahl_eintraege": 1,
+  "anzahl_seiten": 1,
   "eintraege": [
     {
       "id": "3f0c2a8e-5b1d-4c7e-9a10-2b6f1d0e7c55",
@@ -549,9 +755,11 @@ bewusst Angaben entfernt wurden. Dann steht oben in `logbuch.json` zusätzlich:
 
 Mögliche Werte in `weggelassen`: `ort` (dann ist `ort` überall `null` und `zeitzone` fehlt),
 `autor` (dann fehlen `autor`, `bearbeitet_von` und `exportiert_von`), `wetter` (dann ist
-`wetter` `null`), `fotos`, `ton`. Fehlende Angaben in einem Auszug bedeuten also
+`wetter` `null`), `fotos`, `ton`, `videos`. Fehlende Angaben in einem Auszug bedeuten also
 „absichtlich nicht weitergegeben“, nicht „unbekannt“. Fotos in Auszügen sind neu
 kodierte JPEGs ohne Metadaten; Ton ist WAV (mono, 32 kHz, 16 bit) ohne Metadaten.
+Videos werden nicht neu kodiert; in MP4/MOV/3GP werden Ortsangaben (`©xyz`, `loci`,
+ISO-6709-Koordinaten) unkenntlich gemacht, WebM bleibt unverändert.
 
 ### Felder eines Eintrags
 
@@ -568,10 +776,40 @@ kodierte JPEGs ohne Metadaten; Ton ist WAV (mono, 32 kHz, 16 bit) ohne Metadaten
 | `deutung` | Freitext, darf leer sein. Interpretation. |
 | `tags` | Liste von Schlagwörtern, klein geschrieben, ohne `#`, Leerzeichen als `-`. |
 | `wetter` | `null` oder `text`, `temperatur_c`, `quelle`. `quelle` ist `"selbst"` (selbst wahrgenommen) oder `"open-meteo"` (Modellwert eines Wetterdienstes für den Ort, nicht vor Ort gemessen). |
-| `medien` | Liste der angehängten Dateien: `id`, `typ` (`"foto"` oder `"ton"`), `mime`, `bytes`, `datei` (Pfad im Archiv). |
+| `medien` | Liste der angehängten Dateien: `id`, `typ` (`"foto"`, `"ton"` oder `"video"`), `mime`, `bytes`, `datei` (Pfad im Archiv). |
+| `arten` | Optional: ids von Seiten aus `seiten`, mit denen die Beobachtung verknüpft ist (z. B. die beobachtete Art). |
+| `markierung` | Optional `true`: Der Eintrag ist eine schnelle Markierung einer Art („hier gesehen“), oft ohne Text. |
+| `arten_namen` | Optional, nur zum Lesen: Namen der verknüpften Arten. Wird beim Import ignoriert. |
 | `geloescht` | Nur vorhanden, wenn `true`: Der Eintrag wurde gelöscht. Er bleibt als „Grabstein“ mit `id`, `erstellt`, `geaendert` erhalten, damit sich das Löschen beim Zusammenführen auf andere Geräte überträgt. Grabsteine bei der Auswertung überspringen. |
 
 Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben möglichst erhalten werden.
+
+### Felder einer Seite (`seiten[]`)
+
+| Feld | Bedeutung |
+|---|---|
+| `id` | UUID der Seite, über alle Geräte gleich. |
+| `typ` | `"art"` (Lebewesen) oder `"thema"` (z. B. Boden, Zusammenhänge). |
+| `gruppe` | Gruppe, z. B. `Pflanze`, `Pilz`, `Insekt`, `Vogel`, `Tier`, `Fisch`, `Boden`; frei erweiterbar. |
+| `titel` | Meist der wissenschaftliche Name. |
+| `name` | Deutscher Name, darf leer sein. |
+| `tags` | Schlagwörter (laut Quellen). |
+| `felder` | Liste `{name, wert}` freier Angaben, z. B. `Indikator`. |
+| `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
+| `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. `[[Titel]]` verweist auf eine andere Seite. |
+| `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
+| `medien` | Fotos der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). |
+| `erstellt`, `geaendert`, `autor`, `bearbeitet_von` | wie bei Einträgen. |
+| `fassung` | UUID dieses Standes; jede Änderung bekommt eine neue. |
+| `vorfahren` | ids früherer Stände (die letzten 1000). |
+| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien`. |
+| `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
+| `geloescht` | Grabstein wie bei Einträgen. |
+
+### Vorlagen (`vorlagen[]`)
+
+`{id, gruppe, typ, ueberschriften: [{ebene, titel}], taetigkeiten, felder, erstellt, geaendert}`.
+Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …).
 
 ## Zusammenführen (Merge)
 
@@ -581,12 +819,22 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
    Bei Gleichstand bleibt die vorhandene Fassung.
 4. Medien werden über ihre `id` erkannt und nur kopiert, wenn sie fehlen.
 5. Ein neuerer Grabstein (`geloescht: true`) löscht den Eintrag und seine Medien.
+6. Verknüpfte Arten (`arten`) werden als Menge zusammengeführt: Was ein Gerät verknüpft
+   hat, kommt dazu, auch wenn die Beobachtung sonst auf dem anderen Gerät neuer ist.
+7. Seiten: Gleiche `fassung` → nichts zu tun. Steht die `fassung` der einen Seite in den
+   `vorfahren` der anderen, ist die andere eine Weiterentwicklung und wird übernommen.
+   Sonst wurde gleichzeitig geändert: Die neuere Fassung wird angezeigt, die andere als
+   `konflikt` aufgehoben. Beim Zusammenführen wählt man je Abschnitt Fassung A, B oder
+   beide; beide Ausgangsfassungen bleiben im `verlauf`.
+8. Vorlagen: Die neuere (`geaendert`) gewinnt.
 
 ## Hinweise für die Auswertung
 
 - Fotos werden in der App standardmäßig auf höchstens 2048 Pixel Kantenlänge
   verkleinert und als JPEG gespeichert. Dabei gehen EXIF-Daten verloren.
   Ort und Zeit stehen deshalb immer in `logbuch.json`, nicht im Bild.
+- Videos liegen im vollständigen Archiv unverändert vor, so wie das Gerät sie
+  aufgenommen hat, also gegebenenfalls mit Ortsangaben in den Videometadaten.
 - Tonaufnahmen werden, soweit das Gerät es zulässt, ohne Rauschunterdrückung,
   Echounterdrückung und automatische Lautstärke aufgenommen, damit das
   Geräusch möglichst unverändert bleibt. Meist WebM/Opus oder MP4/AAC.
@@ -695,10 +943,10 @@ function zahl(wert) {
 const MIME_ENDUNG = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif',
   'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/flac': 'flac',
-  'video/webm': 'webm', 'video/mp4': 'mp4',
+  'video/webm': 'webm', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/3gpp': '3gp',
 };
 const ENDUNG_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif',
-  webm: 'audio/webm', ogg: 'audio/ogg', opus: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', mp4: 'video/mp4' };
+  webm: 'audio/webm', ogg: 'audio/ogg', opus: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', mp4: 'video/mp4', mov: 'video/quicktime', '3gp': 'video/3gpp' };
 const basisMime = m => String(m || '').split(';')[0].trim().toLowerCase();
 const endungFuer = mime => MIME_ENDUNG[basisMime(mime)] || 'bin';
 
@@ -715,14 +963,15 @@ const inClaude = () => !!(window.claude && typeof window.claude.use === 'functio
 
 /* ---------------------------------------------------------------------------
    2. Speicher (IndexedDB)
-   Drei Speicher: 'eintraege' (Schlüssel id), 'medien' (Schlüssel id, Index
-   eintragId; Felder: id, eintragId, typ, mime, name, blob, vorschau) und
-   'einstellungen' (Schlüssel = Name).
+   Speicher: 'eintraege' (Schlüssel id), 'medien' (Schlüssel id, Index
+   eintragId = id des Eintrags oder der Seite, zu der das Medium gehört;
+   Felder: id, eintragId, typ, mime, name, blob, vorschau), 'einstellungen'
+   (Schlüssel = Name), 'seiten' und 'vorlagen' (Gelesen, Schlüssel id).
    Wenn IndexedDB nicht verfügbar ist, läuft alles im Arbeitsspeicher und
    die App warnt, dass nichts dauerhaft gespeichert wird.
    --------------------------------------------------------------------------- */
 const DB_NAME = 'logbuch';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // 2: Speicher "seiten" und "vorlagen" für Gelesen
 
 function idbOeffnen() {
   return new Promise((ok, fehler) => {
@@ -733,6 +982,8 @@ function idbOeffnen() {
       if (!d.objectStoreNames.contains('eintraege')) d.createObjectStore('eintraege', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('medien')) d.createObjectStore('medien', { keyPath: 'id' }).createIndex('eintragId', 'eintragId');
       if (!d.objectStoreNames.contains('einstellungen')) d.createObjectStore('einstellungen');
+      if (!d.objectStoreNames.contains('seiten')) d.createObjectStore('seiten', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('vorlagen')) d.createObjectStore('vorlagen', { keyPath: 'id' });
     };
     req.onsuccess = () => ok(req.result);
     req.onerror = () => fehler(req.error);
@@ -762,7 +1013,7 @@ function idbSpeicher(idb) {
 }
 
 function speicherImArbeitsspeicher() {
-  const m = { eintraege: new Map(), medien: new Map(), einstellungen: new Map() };
+  const m = { eintraege: new Map(), medien: new Map(), einstellungen: new Map(), seiten: new Map(), vorlagen: new Map() };
   const keyVon = (name, wert, key) => (key !== undefined ? key : wert.id);
   return {
     dauerhaft: false,
@@ -779,13 +1030,18 @@ let db = null; // wird in start() gesetzt
 /* ---------------------------------------------------------------------------
    3. Zustand und Einstellungen
    --------------------------------------------------------------------------- */
-const STANDARD_EINSTELLUNGEN = { autor: '', fotoVerkleinern: true, kartenbild: true, letzterExport: null };
+const STANDARD_EINSTELLUNGEN = { autor: '', fotoVerkleinern: true, kartenbild: true, autoWetter: true, letzterExport: null };
 
 const zustand = {
   eintraege: new Map(),            // id -> Eintrag (inkl. Grabsteine)
   einstellungen: { ...STANDARD_EINSTELLUNGEN },
   filter: { tags: new Set(), text: '' },
   ansicht: 'liste',
+  seiten: new Map(),               // id -> Seite in Gelesen (inkl. Grabsteine)
+  vorlagen: new Map(),             // id -> Vorlage einer Gruppe
+  gelesenFilter: { text: '', gruppe: null, tags: new Set() },
+  jahr: { monat: new Date().getMonth() + 1, modi: new Set(), gruppe: null, tags: new Set() },
+  seiteAnsicht: null,
 };
 
 async function einstellungenLaden() {
@@ -808,7 +1064,7 @@ function gefilterteEintraege() {
   const tags = [...zustand.filter.tags];
   return sichtbare()
     .filter(e => tags.every(t => (e.tags || []).includes(t)))
-    .filter(e => !q || [e.beobachtung, e.deutung, e.ort?.name, (e.tags || []).join(' '), e.wetter?.text, e.autor]
+    .filter(e => !q || [e.beobachtung, e.deutung, e.ort?.name, (e.tags || []).join(' '), e.wetter?.text, e.autor, artenNamen(e.arten).join(' ')]
       .join(' ').toLowerCase().includes(q))
     .sort((a, b) => zeitWert(b.zeitpunkt) - zeitWert(a.zeitpunkt));
 }
@@ -860,13 +1116,18 @@ function urlsFreigeben(mediumId) {
 function eintragKarte(e) {
   const fotos = (e.medien || []).filter(m => m.typ === 'foto').length;
   const toene = (e.medien || []).filter(m => m.typ === 'ton').length;
-  const meta = [koordText(e.ort), fotos ? `${fotos} Foto${fotos > 1 ? 's' : ''}` : '', toene ? `${toene} Ton` : '', e.autor].filter(Boolean).join(' · ');
+  const videos = (e.medien || []).filter(m => m.typ === 'video').length;
+  const meta = [koordText(e.ort), fotos ? `${fotos} Foto${fotos > 1 ? 's' : ''}` : '', toene ? `${toene} Ton` : '', videos ? `${videos} Video${videos > 1 ? 's' : ''}` : '', e.autor].filter(Boolean).join(' · ');
   const bild = h('img', { class: 'vorschau', alt: '', loading: 'lazy', hidden: true });
   const karte = h('button', { type: 'button', class: 'eintrag', onclick: () => editorOeffnen(e.id) },
     h('div', { class: 'eintrag-text' },
       h('div', { class: 'eintrag-kopf' },
         e.ort?.name ? h('span', { class: 'eintrag-ort', text: e.ort.name }) : null,
         h('time', { datetime: e.zeitpunkt, text: datumText(e.zeitpunkt) })),
+      artenNamen(e.arten).length ? h('div', { class: 'eintrag-arten' },
+        e.markierung && !e.beobachtung ? h('span', { class: 'blass', text: 'Markiert:' }) : null,
+        (e.arten || []).map(id => zustand.seiten.get(id)).filter(x => x && !x.geloescht)
+          .map(x => h('span', {}, h('span', { class: x.typ === 'art' ? 'wiss' : '', text: x.titel }), x.name ? ' · ' + x.name : ''))) : null,
       e.beobachtung ? h('p', { class: 'eintrag-beob', text: e.beobachtung }) : null,
       e.deutung ? h('p', { class: 'eintrag-deut', text: 'Deutung: ' + e.deutung }) : null,
       (e.tags || []).length ? h('div', { class: 'eintrag-tags' }, e.tags.map(t => h('span', { text: '#' + t }))) : null,
@@ -917,17 +1178,23 @@ function allesZeichnen() {
   listeZeichnen();
   hinweiseZeichnen();
   if (zustand.ansicht === 'karte') { karteAuswahlZeichnen(); karteNeuZeichnen(); }
+  if (zustand.ansicht === 'gelesen') gelesenZeichnen();
+  if (zustand.ansicht === 'jahr') jahrZeichnen();
 }
+
+const ANSICHTEN = ['liste', 'karte', 'gelesen', 'jahr', 'archiv'];
 
 function ansichtWechseln(ansicht) {
   zustand.ansicht = ansicht;
   for (const b of document.querySelectorAll('.reiter button')) b.setAttribute('aria-selected', String(b.dataset.ansicht === ansicht));
-  $('#ansicht-liste').hidden = ansicht !== 'liste';
-  $('#ansicht-karte').hidden = ansicht !== 'karte';
-  $('#ansicht-archiv').hidden = ansicht !== 'archiv';
-  $('#filter').hidden = ansicht === 'archiv';
+  for (const a of ANSICHTEN) $('#ansicht-' + a).hidden = ansicht !== a;
+  $('#menue-archiv').toggleAttribute('aria-current', ansicht === 'archiv');
+  if (ansicht === 'archiv') $('#menue-archiv').setAttribute('aria-current', 'page');
+  $('#filter').hidden = !['liste', 'karte'].includes(ansicht);
   if (ansicht === 'karte') karteAnzeigen();
   if (ansicht === 'archiv') archivAnsichtZeichnen();
+  if (ansicht === 'gelesen') gelesenZeichnen();
+  if (ansicht === 'jahr') jahrZeichnen();
   try { localStorage.setItem('logbuch.ansicht', ansicht); } catch (_) { /* egal */ }
   window.scrollTo(0, 0);
 }
@@ -944,7 +1211,8 @@ let entwurf = null; // { id, neu, eintrag, medien: [{id, typ, mime, name, blob, 
  * vorgabeOrt = {lat, lon, genauigkeit_m}: Ort wurde auf der Karte gewählt;
  * dann wird nicht gemessen, und der Ort bekommt die Quelle "karte".
  */
-async function editorOeffnen(id = null, vorgabeOrt = null) {
+async function editorOeffnen(id = null, vorgabeOrt = null, optionen = {}) {
+  // optionen: arten (ids verknüpfter Seiten), kompakt (nur das Nötigste zeigen), markierung (Eintrag ist eine Markierung)
   const vorhanden = id ? zustand.eintraege.get(id) : null;
   entwurf = {
     id: vorhanden ? vorhanden.id : neueId(),
@@ -954,14 +1222,18 @@ async function editorOeffnen(id = null, vorgabeOrt = null) {
     entfernt: new Set(),
     ortQuelle: vorhanden?.ort?.quelle || 'gps',
     hoehe: vorhanden?.ort?.hoehe_m ?? null,
+    arten: [...(vorhanden?.arten || optionen.arten || [])],
+    markierung: vorhanden ? !!vorhanden.markierung : !!optionen.markierung,
   };
+  $('#editor').classList.toggle('kompakt', !vorhanden && !!optionen.kompakt);
+  $('#neu-menue').hidden = true;
   if (vorhanden) {
     const gespeichert = await db.medienVon(vorhanden.id).catch(() => []);
     const reihenfolge = (vorhanden.medien || []).map(m => m.id);
     entwurf.medien = gespeichert.sort((a, b) => reihenfolge.indexOf(a.id) - reihenfolge.indexOf(b.id));
   }
   const e = vorhanden || {};
-  $('#editor-titel').textContent = vorhanden ? 'Beobachtung' : 'Neue Beobachtung';
+  $('#editor-titel').textContent = vorhanden ? (entwurf.markierung && !vorhanden.beobachtung ? 'Markierung' : 'Beobachtung') : (entwurf.markierung ? 'Art markieren' : 'Neue Beobachtung');
   $('#f-zeit').value = zuEingabeZeit(e.zeitpunkt || isoLokal());
   $('#f-lat').value = hatOrt(e.ort) ? e.ort.lat.toFixed(6) : '';
   $('#f-lon').value = hatOrt(e.ort) ? e.ort.lon.toFixed(6) : '';
@@ -986,6 +1258,7 @@ async function editorOeffnen(id = null, vorgabeOrt = null) {
   ortsnamenVorschlagen();
   tagVorschlaegeZeichnen();
   medienListeZeichnen();
+  artenChipsZeichnen();
   $('#editor').hidden = false;
   document.body.style.overflow = 'hidden';
   $('#editor').scrollTop = 0;
@@ -1005,7 +1278,7 @@ function editorSchliessen() {
   for (const m of entwurf?.medien || []) if (m.neu) urlsFreigeben(m.id);
   entwurf = null;
   $('#editor').hidden = true;
-  document.body.style.overflow = '';
+  document.body.style.overflow = $('#tafel').hidden ? '' : 'hidden';
 }
 
 /* ---- Ort ---- */
@@ -1038,6 +1311,11 @@ function ortMessen() {
     entwurf.ortQuelle = 'gps';
     entwurf.hoehe = c.altitude != null ? Math.round(c.altitude) : null;
     zeigen(c, false);
+    // Erster Standort eines neuen Eintrags: Wetter automatisch holen (Einstellung, nur mit Netz)
+    if (entwurf.neu && !entwurf.wetterVersucht && zustand.einstellungen.autoWetter && navigator.onLine !== false && !inClaude()) {
+      entwurf.wetterVersucht = true;
+      wetterAbrufen(true);
+    }
     if (c.accuracy <= 8) { ortStopp(); zeigen(c, true); }
   };
   const fehler = err => {
@@ -1128,6 +1406,15 @@ function tonHinzufuegen(blob, name = '') {
   medienListeZeichnen();
 }
 
+/** Video unverändert übernehmen (Browser können Videos nicht sinnvoll verkleinern). */
+function videoHinzufuegen(datei) {
+  if (!entwurf || !datei) return;
+  const mime = basisMime(datei.type) || ENDUNG_MIME[String(datei.name).split('.').pop().toLowerCase()] || 'video/mp4';
+  entwurf.medien.push({ id: neueId(), eintragId: entwurf.id, typ: 'video', mime: mime.startsWith('audio/') ? mime.replace('audio/', 'video/') : mime, name: datei.name || '', blob: datei, vorschau: null, neu: true });
+  if (datei.size > 100 * 1024 ** 2) meldung(`Das Video ist ${groesseText(datei.size)} groß und belegt so viel Speicher auf dem Gerät. Kürzere Aufnahmen sparen Platz.`, 7000);
+  medienListeZeichnen();
+}
+
 function medienListeZeichnen() {
   const box = $('#medien-liste');
   if (!entwurf) return;
@@ -1140,6 +1427,12 @@ function medienListeZeichnen() {
     if (m.typ === 'foto') {
       return h('div', { class: 'medium' },
         h('a', { href: urlFuer(m, 'blob'), target: '_blank', rel: 'noopener' }, h('img', { src: urlFuer(m), alt: 'Foto' })),
+        weg);
+    }
+    if (m.typ === 'video') {
+      return h('div', { class: 'medium video' },
+        h('span', { class: 'daten blass', text: `Video · ${endungFuer(m.mime)} · ${groesseText(m.blob.size)}` }),
+        h('video', { controls: true, preload: 'metadata', playsinline: true, src: urlFuer(m, 'blob') }),
         weg);
     }
     return h('div', { class: 'medium ton' },
@@ -1199,9 +1492,15 @@ const WMO = { 0: 'klar', 1: 'überwiegend klar', 2: 'teils bewölkt', 3: 'bedeck
   80: 'leichte Regenschauer', 81: 'Regenschauer', 82: 'heftige Regenschauer', 85: 'Schneeschauer', 86: 'starke Schneeschauer',
   95: 'Gewitter', 96: 'Gewitter mit Hagel', 99: 'Gewitter mit starkem Hagel' };
 
-async function wetterAbrufen() {
+/**
+ * Aktuelles Wetter für den eingetragenen Ort holen (Open-Meteo, braucht Netz).
+ * still = true: automatischer Abruf bei neuen Einträgen; keine Meldungen,
+ * und nichts wird überschrieben, was schon im Wetterfeld steht.
+ */
+async function wetterAbrufen(still = false) {
   const lat = zahl($('#f-lat').value), lon = zahl($('#f-lon').value);
-  if (lat == null || lon == null) { meldung('Erst einen Ort messen oder eintragen.'); return; }
+  if (lat == null || lon == null) { if (!still) meldung('Erst einen Ort messen oder eintragen.'); return; }
+  const fuer = entwurf;
   const knopf = $('#wetter-holen');
   knopf.disabled = true; knopf.textContent = 'Wird abgerufen …';
   try {
@@ -1209,12 +1508,14 @@ async function wetterAbrufen() {
     const antwort = await fetch(url);
     if (!antwort.ok) throw new Error(String(antwort.status));
     const c = (await antwort.json()).current;
+    if (entwurf !== fuer) return; // Editor wurde inzwischen geschlossen oder gewechselt
+    if (still && ($('#f-wetter').value.trim() || $('#f-temp').value.trim())) return;
     $('#f-wetter').value = [WMO[c.weather_code] || `Wettercode ${c.weather_code}`, `Bewölkung ${c.cloud_cover} %`,
       `Wind ${Math.round(c.wind_speed_10m)} km/h`, `Luftfeuchte ${c.relative_humidity_2m} %`, `Niederschlag ${c.precipitation} mm`].join(', ');
     $('#f-temp').value = String(c.temperature_2m).replace('.', ',');
     $('#f-wquelle').value = 'open-meteo';
   } catch (_) {
-    meldung('Wetter ließ sich nicht abrufen, vermutlich kein Netz. Trag es einfach selbst ein.');
+    if (!still) meldung('Wetter ließ sich nicht abrufen, vermutlich kein Netz. Trag es einfach selbst ein.');
   } finally {
     knopf.disabled = false; knopf.textContent = 'Wetter abrufen';
   }
@@ -1226,8 +1527,9 @@ async function eintragSpeichern() {
   ortStopp();
   if (rekorder) { meldung('Beende zuerst die Tonaufnahme.'); return; }
   const beobachtung = $('#f-beob').value.trim();
-  if (!beobachtung && entwurf.medien.length === 0) {
-    meldung('Schreib eine Beobachtung oder füge ein Foto oder eine Tonaufnahme hinzu.');
+  const arten = entwurf.arten.filter(id => zustand.seiten.has(id));
+  if (!beobachtung && entwurf.medien.length === 0 && arten.length === 0) {
+    meldung('Schreib eine Beobachtung, wähle eine Art oder füge ein Foto oder eine Tonaufnahme hinzu.');
     $('#f-beob').focus();
     return;
   }
@@ -1263,8 +1565,12 @@ async function eintragSpeichern() {
     tags: tagsAusText($('#f-tags').value),
     wetter: (wetterText || temp != null) ? { text: wetterText, temperatur_c: temp, quelle: $('#f-wquelle').value } : null,
     medien: entwurf.medien.map(m => ({ id: m.id, typ: m.typ, mime: m.mime, bytes: m.blob.size })),
+    arten,
   };
   delete eintrag.geloescht;
+  delete eintrag.arten_namen;
+  if (!arten.length) delete eintrag.arten;
+  if (entwurf.markierung) eintrag.markierung = true; else delete eintrag.markierung;
   try {
     for (const m of entwurf.medien) if (m.neu) {
       const { neu, ...gespeichert } = m;
@@ -1282,7 +1588,8 @@ async function eintragSpeichern() {
   zustand.eintraege.set(eintrag.id, eintrag);
   editorSchliessen();
   allesZeichnen();
-  meldung('Gespeichert.');
+  if (!$('#tafel').hidden) tafelNeu();
+  meldung(entwurf === null && eintrag.markierung && !eintrag.beobachtung ? 'Markiert.' : 'Gespeichert.');
 }
 
 let loeschScharf = null;
@@ -1688,6 +1995,15 @@ const formatText = () => $('#archivformat').textContent.trim() + '\n';
 /** Archivpfad einer Mediendatei */
 const medienPfad = (eintragId, m) => `medien/${eintragId}/${m.id}.${endungFuer(m.mime)}`;
 
+/** Pfad der Markdown-Datei einer Seite im Archiv, eindeutig gemacht */
+function seitenPfad(s, benutzt) {
+  const teil = t => String(t || 'ohne').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'ohne';
+  let pfad = `seiten/${teil(s.gruppe)}/${teil(s.titel)}.md`;
+  if (benutzt.has(pfad)) pfad = `seiten/${teil(s.gruppe)}/${teil(s.titel)}-${s.id.slice(0, 8)}.md`;
+  benutzt.add(pfad);
+  return pfad;
+}
+
 /** Lesbare Fassung aller Einträge (eintraege.md) */
 function eintraegeAlsMarkdown(eintraege, kopf) {
   const z = [`# Logbuch`, '', kopf, '',
@@ -1698,6 +2014,7 @@ function eintraegeAlsMarkdown(eintraege, kopf) {
     if (hatOrt(e.ort)) z.push(`- **Ort:** ${e.ort.lat}, ${e.ort.lon}` + (e.ort.genauigkeit_m != null ? ` (±${e.ort.genauigkeit_m} m` : ' (') + `, ${{ hand: 'von Hand', karte: 'auf der Karte gewählt' }[e.ort.quelle] || 'GPS'})` + (e.ort.hoehe_m != null ? `, Höhe ${e.ort.hoehe_m} m` : ''));
     if (e.wetter) z.push(`- **Wetter:** ${[e.wetter.text, e.wetter.temperatur_c != null ? e.wetter.temperatur_c + ' °C' : ''].filter(Boolean).join(', ')} (${e.wetter.quelle === 'open-meteo' ? 'Wetterdienst, Modellwert' : 'selbst wahrgenommen'})`);
     if ((e.tags || []).length) z.push(`- **Tags:** ${e.tags.join(', ')}`);
+    if (artenNamen(e.arten).length) z.push(`- **${e.markierung ? 'Markiert' : 'Arten'}:** ${artenNamen(e.arten).join(', ')}`);
     if (e.autor) z.push(`- **Von:** ${e.autor}`);
     z.push('', `**Beobachtung:** ${e.beobachtung || '–'}`, '');
     if (e.deutung) z.push(`**Deutung:** ${e.deutung}`, '');
@@ -1721,17 +2038,37 @@ async function archivErstellen() {
       dateien.push({ name: pfad, daten: gespeichert.blob });
       medien.push({ id: m.id, typ: gespeichert.typ, mime: gespeichert.mime, bytes: gespeichert.blob.size, datei: pfad });
     }
-    ausgabe.push({ ...e, medien });
+    const aus = { ...e, medien };
+    if (artenNamen(e.arten).length) aus.arten_namen = artenNamen(e.arten); // nur zum Lesen, wird beim Import ignoriert
+    ausgabe.push(aus);
   }
   ausgabe.sort((a, b) => zeitWert(a.zeitpunkt || a.erstellt) - zeitWert(b.zeitpunkt || b.erstellt));
+  // Gelesen: Seiten mit ihren Fotos, und je Seite eine lesbare Markdown-Datei
+  const seiten = [], benutzt = new Set();
+  for (const s of zustand.seiten.values()) {
+    if (s.geloescht) { seiten.push({ id: s.id, erstellt: s.erstellt, geaendert: s.geaendert, geloescht: true, fassung: s.fassung, vorfahren: s.vorfahren || [] }); continue; }
+    const medien = [];
+    for (const m of s.medien || []) {
+      const g = await db.holen('medien', m.id).catch(() => null);
+      if (!g?.blob) { fehlend++; continue; }
+      const pfad = medienPfad(s.id, g);
+      dateien.push({ name: pfad, daten: g.blob });
+      medien.push({ id: m.id, typ: g.typ, mime: g.mime, bytes: g.blob.size, datei: pfad });
+    }
+    seiten.push({ ...s, medien });
+    dateien.push({ name: seitenPfad(s, benutzt), daten: seiteAlsMarkdown(s) });
+  }
   const jetzt = isoLokal();
   const name = zustand.einstellungen.autor || '';
   const json = {
     format: 'logbuch-archiv', version: 1, exportiert: jetzt, exportiert_von: name,
     anzahl_eintraege: ausgabe.filter(e => !e.geloescht).length,
+    anzahl_seiten: seiten.filter(s => !s.geloescht).length,
     eintraege: ausgabe,
+    seiten,
+    vorlagen: [...zustand.vorlagen.values()],
   };
-  const kopf = `Exportiert ${jetzt}${name ? ' von ' + name : ''}. ${json.anzahl_eintraege} Einträge.`;
+  const kopf = `Exportiert ${jetzt}${name ? ' von ' + name : ''}. ${json.anzahl_eintraege} Einträge, ${json.anzahl_seiten} Seiten in Gelesen.`;
   dateien.unshift(
     { name: 'LIESMICH.md', daten: formatText() },
     { name: 'logbuch.json', daten: JSON.stringify(json, null, 2) },
@@ -1784,7 +2121,8 @@ async function exportieren() {
  * Medien über id; neuerer Grabstein löscht.
  */
 async function importieren(datei) {
-  const bericht = { neu: 0, aktualisiert: 0, unveraendert: 0, geloescht: 0, medien: 0, fehlendeMedien: 0 };
+  const bericht = { neu: 0, aktualisiert: 0, unveraendert: 0, geloescht: 0, medien: 0, fehlendeMedien: 0,
+    seitenNeu: 0, seitenAktualisiert: 0, seitenKonflikt: 0, vorlagen: 0 };
   let json, zip = null, praefix = '';
   if (/\.json$/i.test(datei.name) || datei.type === 'application/json') {
     json = JSON.parse(await datei.text());
@@ -1799,18 +2137,10 @@ async function importieren(datei) {
   if (json?.format !== 'logbuch-archiv' || !Array.isArray(json.eintraege)) throw new Error('Das ist kein Logbuch-Archiv.');
   if (json.version > 1) meldung('Das Archiv stammt aus einer neueren Version. Unbekannte Felder werden übernommen.', 6000);
 
-  for (const neu of json.eintraege) {
-    if (!neu?.id) continue;
-    const alt = zustand.eintraege.get(neu.id);
-    if (alt && zeitWert(neu.geaendert) <= zeitWert(alt.geaendert)) { bericht.unveraendert++; continue; }
-    if (neu.geloescht) {
-      if (alt && !alt.geloescht) bericht.geloescht++; else bericht.unveraendert++;
-      await grabsteinSetzen(alt || neu, neu.geaendert);
-      continue;
-    }
-    // Medien übernehmen, die noch fehlen
+  /** Medien eines Eintrags oder einer Seite übernehmen, die hier noch fehlen */
+  const medienUebernehmen = async (besitzerId, liste) => {
     const medienListe = [];
-    for (const m of neu.medien || []) {
+    for (const m of liste || []) {
       const vorhanden = await db.holen('medien', m.id).catch(() => null);
       if (vorhanden) { medienListe.push({ id: m.id, typ: m.typ, mime: m.mime, bytes: m.bytes }); continue; }
       const eintragZip = zip && m.datei ? zip.get(praefix + m.datei) : null;
@@ -1819,16 +2149,58 @@ async function importieren(datei) {
       const blob = new Blob([await eintragZip.bytes()], { type: mime });
       let vorschau = null;
       if (m.typ === 'foto') { try { vorschau = await bildSkalieren(blob, 360, 0.72); } catch (_) { /* ohne */ } }
-      await db.setzen('medien', { id: m.id, eintragId: neu.id, typ: m.typ, mime, name: '', blob, vorschau });
+      await db.setzen('medien', { id: m.id, eintragId: besitzerId, typ: m.typ, mime, name: '', blob, vorschau });
       medienListe.push({ id: m.id, typ: m.typ, mime, bytes: blob.size });
       bericht.medien++;
     }
+    return medienListe;
+  };
+
+  // Vorlagen: neuere gewinnt
+  for (const v of Array.isArray(json.vorlagen) ? json.vorlagen : []) {
+    if (!v?.id) continue;
+    const alt = zustand.vorlagen.get(v.id);
+    if (alt && zeitWert(v.geaendert) <= zeitWert(alt.geaendert)) continue;
+    await db.setzen('vorlagen', v); zustand.vorlagen.set(v.id, v); bericht.vorlagen++;
+  }
+  // Seiten in Gelesen: über Fassungen zusammenführen
+  for (const f of Array.isArray(json.seiten) ? json.seiten : []) {
+    if (!f?.id) continue;
+    const fremd = f.geloescht ? f : { ...f, medien: await medienUebernehmen(f.id, f.medien) };
+    const { seite, art, speichern } = seiteZusammenfuehren(zustand.seiten.get(f.id), fremd);
+    if (speichern) await seiteSpeichernRoh(seite);
+    if (art === 'neu') bericht.seitenNeu++;
+    else if (art === 'aktualisiert' || art === 'geloescht') bericht.seitenAktualisiert++;
+    else if (art === 'konflikt') bericht.seitenKonflikt++;
+  }
+
+  for (const neu of json.eintraege) {
+    if (!neu?.id) continue;
+    const alt = zustand.eintraege.get(neu.id);
+    if (alt && zeitWert(neu.geaendert) <= zeitWert(alt.geaendert)) {
+      // Verknüpfte Arten werden als Menge zusammengeführt, auch wenn die hiesige Fassung neuer ist
+      const extra = (neu.arten || []).filter(a => !(alt.arten || []).includes(a));
+      if (!alt.geloescht && !neu.geloescht && extra.length) {
+        const ergaenzt = { ...alt, arten: [...(alt.arten || []), ...extra] };
+        await db.setzen('eintraege', ergaenzt); zustand.eintraege.set(ergaenzt.id, ergaenzt); bericht.aktualisiert++;
+      } else bericht.unveraendert++;
+      continue;
+    }
+    if (neu.geloescht) {
+      if (alt && !alt.geloescht) bericht.geloescht++; else bericht.unveraendert++;
+      await grabsteinSetzen(alt || neu, neu.geaendert);
+      continue;
+    }
+    // Medien übernehmen, die noch fehlen
+    const medienListe = await medienUebernehmen(neu.id, neu.medien);
     // Medien, die in der neueren Fassung entfernt wurden, auch hier entfernen
     if (alt && !alt.geloescht) {
       const behalten = new Set(medienListe.map(m => m.id));
       for (const m of alt.medien || []) if (!behalten.has(m.id)) { await db.loeschen('medien', m.id); urlsFreigeben(m.id); }
     }
     const eintrag = { ...neu, medien: medienListe };
+    delete eintrag.arten_namen;
+    if (alt && !alt.geloescht && (alt.arten || []).length) eintrag.arten = [...new Set([...(neu.arten || []), ...alt.arten])];
     await db.setzen('eintraege', eintrag);
     zustand.eintraege.set(eintrag.id, eintrag);
     alt && !alt.geloescht ? bericht.aktualisiert++ : bericht.neu++;
@@ -1842,6 +2214,8 @@ function berichtZeichnen({ bericht: b, quelle, exportiert }, dateiname) {
     `${b.neu} neu · ${b.aktualisiert} aktualisiert · ${b.unveraendert} schon vorhanden` + (b.geloescht ? ` · ${b.geloescht} gelöscht` : ''),
     `${b.medien} Mediendateien übernommen` + (b.fehlendeMedien ? ` · ${b.fehlendeMedien} fehlten im Archiv` : ''),
   ];
+  if (b.seitenNeu || b.seitenAktualisiert || b.seitenKonflikt || b.vorlagen) zeilen.push(`Gelesen: ${b.seitenNeu} neu · ${b.seitenAktualisiert} aktualisiert`
+    + (b.seitenKonflikt ? ` · ${b.seitenKonflikt} auf beiden Geräten geändert, bitte zusammenführen` : '') + (b.vorlagen ? ` · ${b.vorlagen} Vorlagen` : ''));
   $('#import-bericht').replaceChildren(h('div', { class: 'bericht' }, ...zeilen.map((t, i) => h('p', { class: i ? 'daten' : '', text: t }))));
 }
 
@@ -1869,7 +2243,7 @@ function auszugListeZeichnen() {
 }
 /** Klartext unter den Häkchen: was geht mit, was bleibt hier */
 function auszugZusammenfassen() {
-  const teile = [['a-ort', 'Ort'], ['a-autor', 'Namen'], ['a-wetter', 'Wetter'], ['a-fotos', 'Fotos'], ['a-ton', 'Ton']];
+  const teile = [['a-ort', 'Ort'], ['a-autor', 'Namen'], ['a-wetter', 'Wetter'], ['a-fotos', 'Fotos'], ['a-ton', 'Ton'], ['a-video', 'Videos']];
   const mit = ['Text', 'Tags', 'Zeit', ...teile.filter(([id]) => $('#' + id).checked).map(([, n]) => n)];
   const hier = teile.filter(([id]) => !$('#' + id).checked).map(([, n]) => n);
   $('#auszug-zusammenfassung').textContent = `Geht mit: ${mit.join(', ')}.` + (hier.length ? ` Bleibt hier: ${hier.join(', ')}.` : ' Nichts wird weggelassen.');
@@ -1901,6 +2275,64 @@ async function tonAlsWav(blob) {
   return new Blob([v.buffer], { type: 'audio/wav' });
 }
 
+/**
+ * Ortsangaben aus einem Video entfernen, ohne es neu zu kodieren.
+ * MP4/MOV/3GP: In der Metadaten-Box "moov" werden die Kästen ©xyz und loci
+ * (Android, ISO) in "free" umbenannt und ISO-6709-Koordinaten (Apple, z. B.
+ * "+52.5163+013.3777/") mit Nullen überschrieben. Die Dateigröße bleibt gleich,
+ * dadurch bleiben alle Verweise im Video gültig.
+ * WebM hat kein übliches Ortsfeld und bleibt unverändert. Andere Formate: Fehler,
+ * dann wird das Video im Auszug weggelassen.
+ */
+async function videoBereinigen(blob, mime) {
+  const typ = basisMime(mime);
+  if (typ === 'video/webm') return blob;
+  if (!['video/mp4', 'video/quicktime', 'video/3gpp'].includes(typ)) throw new Error('Format nicht prüfbar');
+  const b = new Uint8Array(await blob.arrayBuffer());
+  const dv = new DataView(b.buffer);
+  const art = o => String.fromCharCode(b[o + 4], b[o + 5], b[o + 6], b[o + 7]);
+  const groesse = (o, ende) => {
+    let g = dv.getUint32(o);
+    if (g === 1) g = Number(dv.getBigUint64(o + 8));
+    else if (g === 0) g = ende - o;
+    return g;
+  };
+  const BEHAELTER = new Set(['moov', 'trak', 'mdia', 'minf', 'udta', 'meta', 'ilst', 'edts', 'dinf']);
+  const ORT = new Set(['\u00a9xyz', 'loci']);
+  let moov = null;
+  const laufen = (start, ende, tiefe) => {
+    let o = start;
+    while (o + 8 <= ende) {
+      const g = groesse(o, ende), t = art(o);
+      if (g < 8 || o + g > ende) break;
+      const kopf = dv.getUint32(o) === 1 ? 16 : 8;
+      if (tiefe === 0 && t === 'moov') moov = [o, o + g];
+      if (ORT.has(t)) { b[o + 4] = 0x66; b[o + 5] = 0x72; b[o + 6] = 0x65; b[o + 7] = 0x65; } // -> 'free'
+      else if (BEHAELTER.has(t) && (tiefe > 0 || t === 'moov')) {
+        let innen = o + kopf;
+        // ISO-"meta" hat 4 Bytes Version/Flags vor den Kindern, QuickTime-"meta" nicht
+        if (t === 'meta' && dv.getUint32(innen) === 0) innen += 4;
+        laufen(innen, o + g, tiefe + 1);
+      }
+      o += g;
+    }
+  };
+  laufen(0, b.length, 0);
+  if (!moov) throw new Error('Keine moov-Box gefunden');
+  // ISO-6709-Koordinaten in moov überschreiben (Ziffern -> 0, Vorzeichen bleiben)
+  let text = '';
+  for (let i = moov[0]; i < moov[1]; i++) text += String.fromCharCode(b[i]);
+  const muster = /[+-]\d{1,2}(?:\.\d+)?[+-]\d{1,3}(?:\.\d+)?(?:[+-]\d+(?:\.\d+)?)?\//g;
+  let treffer;
+  while ((treffer = muster.exec(text))) {
+    for (let i = 0; i < treffer[0].length; i++) {
+      const k = moov[0] + treffer.index + i;
+      if (b[k] >= 0x30 && b[k] <= 0x39) b[k] = 0x30;
+    }
+  }
+  return new Blob([b], { type: typ });
+}
+
 async function auszugErstellen(o) {
   const dateien = [], ausgabe = [];
   let ausgelassen = 0;
@@ -1913,12 +2345,13 @@ async function auszugErstellen(o) {
     if (o.ohneWetter) k.wetter = null;
     const medien = [];
     for (const m of e.medien || []) {
-      if ((m.typ === 'foto' && !o.fotos) || (m.typ === 'ton' && !o.ton)) continue;
+      if ((m.typ === 'foto' && !o.fotos) || (m.typ === 'ton' && !o.ton) || (m.typ === 'video' && !o.videos)) continue;
       const g = await db.holen('medien', m.id).catch(() => null);
       if (!g?.blob) { ausgelassen++; continue; }
       let blob, mime;
       try {
         if (m.typ === 'foto') { blob = await bildSkalieren(g.blob, 2048, 0.85); mime = 'image/jpeg'; }
+        else if (m.typ === 'video') { blob = await videoBereinigen(g.blob, g.mime); mime = basisMime(g.mime); }
         else { blob = await tonAlsWav(g.blob); mime = 'audio/wav'; }
       } catch (_) { ausgelassen++; continue; } // lieber weglassen als ungeprüft mitgeben
       const neu = { id: m.id, typ: m.typ, mime, bytes: blob.size };
@@ -1927,17 +2360,19 @@ async function auszugErstellen(o) {
       medien.push(neu);
     }
     k.medien = medien;
+    delete k.arten_namen;
+    if (artenNamen(e.arten).length) k.arten_namen = artenNamen(e.arten);
     ausgabe.push(k);
   }
   ausgabe.sort((a, b) => zeitWert(a.zeitpunkt) - zeitWert(b.zeitpunkt));
-  const weggelassen = [o.ohneOrt && 'ort', o.ohneAutor && 'autor', o.ohneWetter && 'wetter', !o.fotos && 'fotos', !o.ton && 'ton'].filter(Boolean);
+  const weggelassen = [o.ohneOrt && 'ort', o.ohneAutor && 'autor', o.ohneWetter && 'wetter', !o.fotos && 'fotos', !o.ton && 'ton', !o.videos && 'videos'].filter(Boolean);
   const jetzt = isoLokal();
   const json = { format: 'logbuch-archiv', version: 1, exportiert: jetzt };
   if (!o.ohneAutor && zustand.einstellungen.autor) json.exportiert_von = zustand.einstellungen.autor;
   json.auszug = { weggelassen, hinweis: 'Ausgewählte Einträge. Die genannten Angaben wurden beim Export absichtlich entfernt; sie sind nicht unbekannt.' };
   json.anzahl_eintraege = ausgabe.length;
   json.eintraege = ausgabe;
-  const namen = { ort: 'Ort', autor: 'Namen', wetter: 'Wetter', fotos: 'Fotos', ton: 'Ton' };
+  const namen = { ort: 'Ort', autor: 'Namen', wetter: 'Wetter', fotos: 'Fotos', ton: 'Ton', videos: 'Videos' };
   const kopf = `Auszug, exportiert ${jetzt}. ${ausgabe.length} Einträge.` + (weggelassen.length ? ` Absichtlich weggelassen: ${weggelassen.map(w => namen[w]).join(', ')}.` : '');
   dateien.unshift(
     { name: 'LIESMICH.md', daten: formatText() },
@@ -1956,7 +2391,7 @@ async function auszugExportieren() {
   try {
     const { blob, dateiname, anzahl, ausgelassen } = await auszugErstellen({
       ohneOrt: !$('#a-ort').checked, ohneAutor: !$('#a-autor').checked, ohneWetter: !$('#a-wetter').checked,
-      fotos: $('#a-fotos').checked, ton: $('#a-ton').checked,
+      fotos: $('#a-fotos').checked, ton: $('#a-ton').checked, videos: $('#a-video').checked,
     });
     await dateiAnbieten(blob, dateiname);
     $('#auszug-info').textContent = `${dateiname} · ${anzahl} Einträge · ${groesseText(blob.size)}` + (ausgelassen ? ` · ${ausgelassen} Mediendateien ließen sich nicht bereinigen und wurden weggelassen` : '');
@@ -2000,6 +2435,7 @@ function archivAnsichtZeichnen() {
   $('#e-autor').value = zustand.einstellungen.autor || '';
   $('#e-fotos').checked = !!zustand.einstellungen.fotoVerkleinern;
   $('#e-kartenbild').checked = !!zustand.einstellungen.kartenbild;
+  $('#e-autowetter').checked = !!zustand.einstellungen.autoWetter;
   const l = zustand.einstellungen.letzterExport;
   if (!$('#export-info').textContent) $('#export-info').textContent = l ? `Letzte Sicherung: ${datumText(l)}` : 'Noch keine Sicherung auf diesem Gerät.';
   speicherInfoZeichnen();
@@ -2008,12 +2444,1231 @@ function archivAnsichtZeichnen() {
 }
 
 /* ---------------------------------------------------------------------------
+   11. Gelesen: Seiten über Lebewesen und Themen
+   Eine Seite ist Gelesenes aus Quellen, kein gesichertes Wissen. Sie hat
+   Kopfdaten (Titel, Name, Gruppe, Tags, Felder, Tätigkeiten mit Monaten,
+   Prüfdatum) und einen Markdown-Text, der über seine Überschriften in
+   Abschnitte zerfällt. Bearbeitet wird abschnittsweise.
+   Jede gespeicherte Änderung bekommt eine neue Fassungs-id ("fassung"); die
+   früheren ids stehen in "vorfahren" (daran erkennt das Zusammenführen, ob
+   zwei Geräte gleichzeitig geändert haben), ältere Stände in "verlauf".
+   --------------------------------------------------------------------------- */
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const MONATE_KURZ = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+/** Felder, die zum Inhalt einer Seite gehören (alles andere ist Verwaltung) */
+const INHALT_FELDER = ['typ', 'gruppe', 'titel', 'name', 'tags', 'felder', 'taetigkeiten', 'text', 'geprueft', 'medien'];
+const VERLAUF_MAX = 15;      // so viele ältere Stände bleiben je Seite erhalten
+const VORFAHREN_MAX = 1000;  // so viele frühere Fassungs-ids merkt sich eine Seite
+const VORLAGEN_STAND = '2026-12-31T00:00:00+01:00'; // fester Zeitstempel: Standardvorlagen sind auf allen Geräten gleich
+
+/* Standardvorlagen. Feste ids, damit zwei Geräte nicht zwei Kopien anlegen.
+   u = Überschriften als [Ebene, Titel]; t = vorgeschlagene Tätigkeiten; f = vorgeschlagene Felder. */
+const STANDARD_VORLAGEN = [
+  { id: 'vorlage-pflanze', gruppe: 'Pflanze', typ: 'art', t: ['Aussaat', 'Pflanzen', 'Blüte', 'Ernte', 'Rückschnitt'], f: ['Indikator'], u: [
+    [1, 'Essbarkeit'], [2, 'Essbare Pflanzenteile'], [2, 'Wirkstoffe'], [2, 'Heilwirkung'], [2, 'Zubereitung'],
+    [1, 'Standort'], [2, 'Bodenansprüche'], [2, 'Auswirkung auf den Boden und umliegende Pflanzen'], [2, 'Lichtbedarf'],
+    [2, 'Nährstoffbedarf'], [2, 'Wasserbedarf'], [2, 'Nachbarschaft'],
+    [1, 'Vermehrung'], [2, 'Aussaat'], [2, 'Ernte'], [1, 'Schnitt'], [1, 'Sonstiges'], [1, 'Quellen']] },
+  { id: 'vorlage-pilz', gruppe: 'Pilz', typ: 'art', t: ['Fruchtkörper', 'Ernte'], f: ['Familie'], u: [
+    [1, 'Aussehen'], [2, 'Hut'], [2, 'Stiel'], [2, 'Lamellen'], [2, 'Sporen'], [2, 'Fleisch'], [2, 'Sonstiges'],
+    [1, 'Lebensraum'], [2, 'Klima'], [2, 'Im Ökosystem'], [2, 'Kultursubstrat'],
+    [1, 'Mögliche Verwechslungen'], [1, 'Quellen']] },
+  { id: 'vorlage-insekt', gruppe: 'Insekt', typ: 'art', t: ['Aktiv', 'Flugzeit'], f: ['Familie'], u: [
+    [1, 'Aussehen'], [1, 'Lebensweise'], [2, 'Ei'], [2, 'Larve'], [3, 'Ernährung'], [3, 'Lebensraum'], [2, 'Puppe'],
+    [2, 'Imago'], [3, 'Ernährung'], [3, 'Lebensraum'], [1, 'Rolle im Ökosystem'], [1, 'Beziehungen zu anderen Arten'],
+    [1, 'Begegnungen bei uns'], [1, 'Mögliche Verwechslungen'], [1, 'Quellen']] },
+  { id: 'vorlage-vogel', gruppe: 'Vogel', typ: 'art', t: ['Anwesend', 'Brutzeit', 'Gesang'], f: ['Familie'], u: [
+    [1, 'Aussehen'], [2, 'Männchen'], [2, 'Weibchen'], [2, 'Jungvogel'], [1, 'Stimme und Rufe'], [1, 'Lebensraum'],
+    [1, 'Nahrung'], [1, 'Brut und Nest'], [1, 'Jahresverlauf'], [1, 'Verhalten'], [1, 'Rolle im Ökosystem'],
+    [1, 'Mögliche Verwechslungen'], [1, 'Quellen']] },
+  { id: 'vorlage-tier', gruppe: 'Tier', typ: 'art', t: ['Aktiv', 'Paarungszeit', 'Jungtiere'], f: ['Familie'], u: [
+    [1, 'Aussehen'], [1, 'Spuren und Zeichen'], [1, 'Lebensraum'], [1, 'Nahrung'], [1, 'Fortpflanzung'],
+    [1, 'Aktivität'], [1, 'Rolle im Ökosystem'], [1, 'Mögliche Verwechslungen'], [1, 'Quellen']] },
+  { id: 'vorlage-fisch', gruppe: 'Fisch', typ: 'art', t: ['Laichzeit', 'Schonzeit', 'Fangzeit'], f: ['Mindestmaß'], u: [
+    [1, 'Aussehen'], [1, 'Lebensraum'], [1, 'Nahrung'], [1, 'Laichzeit'], [1, 'Schonzeit und Mindestmaß'],
+    [1, 'Mögliche Verwechslungen'], [1, 'Quellen']] },
+  { id: 'vorlage-boden', gruppe: 'Boden', typ: 'thema', t: [], f: [], u: [[1, 'Quellen']] },
+  { id: 'vorlage-zusammenhaenge', gruppe: 'Zusammenhänge', typ: 'thema', t: [], f: [], u: [[1, 'Quellen']] },
+];
+
+function standardVorlage(roh) {
+  return {
+    id: roh.id, gruppe: roh.gruppe, typ: roh.typ,
+    ueberschriften: roh.u.map(([ebene, titel]) => ({ ebene, titel })),
+    taetigkeiten: roh.t, felder: roh.f, erstellt: VORLAGEN_STAND, geaendert: VORLAGEN_STAND,
+  };
+}
+
+/** Legt fehlende Standardvorlagen an (nur ids, die es noch nie gab; gelöschte bleiben gelöscht). */
+async function standardVorlagenAnlegen() {
+  for (const roh of STANDARD_VORLAGEN) {
+    if (zustand.vorlagen.has(roh.id)) continue;
+    const v = standardVorlage(roh);
+    zustand.vorlagen.set(v.id, v);
+    try { await db.setzen('vorlagen', v); } catch (_) { /* nur im Arbeitsspeicher */ }
+  }
+}
+
+const sichtbareSeiten = () => [...zustand.seiten.values()].filter(s => !s.geloescht);
+const vorlagenListe = () => [...zustand.vorlagen.values()].filter(v => !v.geloescht)
+  .sort((a, b) => (a.typ === b.typ ? 0 : a.typ === 'art' ? -1 : 1) || a.gruppe.localeCompare(b.gruppe, 'de'));
+const vorlageFuer = gruppe => vorlagenListe().find(v => v.gruppe === gruppe) || null;
+/** Alle Gruppen: aus Vorlagen und aus vorhandenen Seiten */
+const alleGruppen = () => [...new Set([...vorlagenListe().map(v => v.gruppe), ...sichtbareSeiten().map(s => s.gruppe)])].filter(Boolean);
+const seitenName = s => (s ? (s.name ? `${s.titel} (${s.name})` : s.titel) : '');
+/** Anzeigenamen der verknüpften Arten eines Eintrags (unbekannte ids werden übersprungen) */
+const artenNamen = ids => (ids || []).map(id => zustand.seiten.get(id)).filter(s => s && !s.geloescht).map(seitenName);
+const begegnungenVon = id => sichtbare().filter(e => (e.arten || []).includes(id)).sort((a, b) => zeitWert(b.zeitpunkt) - zeitWert(a.zeitpunkt));
+
+/** Monate als lesbarer Text mit Spannen, z. B. "März–April, Oktober–Februar" */
+function monateText(monate) {
+  const m = [...new Set(monate || [])].filter(x => x >= 1 && x <= 12).sort((a, b) => a - b);
+  if (!m.length) return '';
+  if (m.length === 12) return 'ganzjährig';
+  const laeufe = [];
+  for (const x of m) {
+    const letzter = laeufe[laeufe.length - 1];
+    if (letzter && x === letzter[1] + 1) letzter[1] = x; else laeufe.push([x, x]);
+  }
+  // Über den Jahreswechsel: Dezember und Januar verbinden
+  if (laeufe.length > 1 && laeufe[0][0] === 1 && laeufe[laeufe.length - 1][1] === 12) {
+    const erster = laeufe.shift();
+    laeufe[laeufe.length - 1][1] = erster[1];
+  }
+  return laeufe.map(([a, b]) => (a === b ? MONATE[a - 1] : `${MONATE[a - 1]}–${MONATE[b - 1]}`)).join(', ');
+}
+
+/** Zwölf kleine Kästchen; belegte Monate gefärbt, der hervorgehobene umrandet */
+function monatsLeiste(monate, hervor = null) {
+  const an = new Set(monate || []);
+  return h('div', { class: 'monate-leiste', role: 'img', 'aria-label': monateText(monate) || 'keine Monate' },
+    MONATE_KURZ.map((m, i) => h('span', { class: 'monat' + (an.has(i + 1) ? ' an' : '') + (hervor === i + 1 ? ' jetzt' : ''), title: MONATE[i], text: m[0] })));
+}
+
+/* ---- Text und Abschnitte ---- */
+
+/** Zerlegt Markdown in Einleitung und Abschnitte (an Überschriften, nicht in Codeblöcken). */
+function abschnitteAus(text) {
+  const zeilen = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  const einleitung = [], abschnitte = [];
+  let aktuell = null, imCode = false;
+  for (const z of zeilen) {
+    if (/^\s*```/.test(z)) imCode = !imCode;
+    const m = !imCode && /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(z);
+    if (m) { aktuell = { ebene: Math.min(m[1].length, 3), titel: m[2].trim(), zeilen: [] }; abschnitte.push(aktuell); continue; }
+    (aktuell ? aktuell.zeilen : einleitung).push(z);
+  }
+  const putzen = l => { const t = l.join('\n').replace(/^(?:[ \t]*\n)+/, '').replace(/(?:\n[ \t]*)+$/, ''); return t.trim() ? t : ''; };
+  return { einleitung: putzen(einleitung), abschnitte: abschnitte.map(a => ({ ebene: a.ebene, titel: a.titel, inhalt: putzen(a.zeilen) })) };
+}
+
+/** Setzt Einleitung und Abschnitte wieder zu Markdown zusammen. */
+function textAus({ einleitung, abschnitte }) {
+  const teile = [];
+  if (einleitung && einleitung.trim()) teile.push(einleitung);
+  for (const a of abschnitte) {
+    teile.push('#'.repeat(a.ebene) + ' ' + a.titel);
+    if (a.inhalt && a.inhalt.trim()) teile.push(a.inhalt);
+  }
+  return teile.length ? teile.join('\n\n') + '\n' : '';
+}
+
+/** Schlüssel je Abschnitt aus dem Pfad der Überschriften, z. B. "Lebensweise / Larve / Ernährung" */
+function abschnittSchluessel(abschnitte) {
+  const stapel = [], zaehler = new Map();
+  return abschnitte.map(a => {
+    stapel[a.ebene - 1] = a.titel;
+    stapel.length = a.ebene;
+    const pfad = stapel.filter(Boolean).join(' / ');
+    const n = (zaehler.get(pfad) || 0) + 1;
+    zaehler.set(pfad, n);
+    return n > 1 ? `${pfad} #${n}` : pfad;
+  });
+}
+
+/** Welche Abschnitte beim Lesen zu sehen sind: mit eigenem Text oder mit Text in einem Unterabschnitt */
+function sichtbareAbschnitte(abschnitte) {
+  const ergebnis = abschnitte.map(a => !!a.inhalt.trim());
+  for (let i = abschnitte.length - 1; i >= 0; i--) {
+    for (let j = i + 1; j < abschnitte.length && abschnitte[j].ebene > abschnitte[i].ebene; j++) {
+      if (ergebnis[j]) { ergebnis[i] = true; break; }
+    }
+  }
+  return ergebnis;
+}
+
+/* ---- Markdown sicher darstellen ----
+   Baut DOM-Knoten statt HTML-Text: nichts aus einer Seite kann Skripte oder
+   fremdes HTML einschleusen. Links nur http(s) und mailto. Bilder von fremden
+   Servern werden nicht geladen (offline, und es soll niemand mitlesen), sondern
+   als Link gezeigt. [[Titel]] verlinkt eine andere Seite. */
+const LINK_ERLAUBT = /^(https?:\/\/|mailto:)/i;
+
+function inlineKnoten(text, kontext, ohneLinks = false) {
+  // ohneLinks: innerhalb eines Links keine weiteren Links erkennen (sonst endlose Verschachtelung)
+  const knoten = [];
+  const alleMuster = [
+    { re: /`([^`]+)`/, bau: m => h('code', { text: m[1] }) },
+    { re: /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/, bau: m => bildKnoten(m[1], m[2], kontext) },
+    { re: /\[\[([^\]]+)\]\]\(([^)\s]+)\)/, link: true, bau: m => linkKnoten(`[${m[1]}]`, m[2], kontext) },
+    { re: /\[\[([^\]]+)\]\]/, link: true, bau: m => seitenLinkKnoten(m[1].trim()) },
+    { re: /\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/, link: true, bau: m => linkKnoten(m[1], m[2], kontext) },
+    { re: /\*\*([^*]+?)\*\*|__([^_]+?)__/, bau: m => h('strong', {}, inlineKnoten(m[1] || m[2], kontext, ohneLinks)) },
+    { re: /\*([^*\s][^*]*?)\*/, bau: m => h('em', {}, inlineKnoten(m[1], kontext, ohneLinks)) },
+    { re: /https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"]/, link: true, bau: m => h('a', { href: m[0], target: '_blank', rel: 'noopener noreferrer', text: m[0] }) },
+  ];
+  const muster = ohneLinks ? alleMuster.filter(mu => !mu.link) : alleMuster;
+  let rest = text;
+  while (rest) {
+    let bester = null;
+    for (const mu of muster) {
+      const m = mu.re.exec(rest);
+      if (m && (!bester || m.index < bester.m.index)) bester = { m, mu };
+    }
+    if (!bester) { knoten.push(rest); break; }
+    if (bester.m.index) knoten.push(rest.slice(0, bester.m.index));
+    knoten.push(bester.mu.bau(bester.m));
+    rest = rest.slice(bester.m.index + bester.m[0].length);
+  }
+  return knoten;
+}
+
+function linkKnoten(text, ziel, kontext) {
+  // Notion-Links auf andere Seiten: wenn eine Seite mit diesem Titel existiert, intern verlinken
+  if (/^https?:\/\/(?:app\.|www\.)?notion\.(?:so|com)\//i.test(ziel)) {
+    const s = seiteNachTitel(text.trim());
+    if (s) return seitenLinkKnoten(text.trim());
+  }
+  if (!LINK_ERLAUBT.test(ziel)) return h('span', {}, inlineKnoten(text, kontext, true));
+  return h('a', { href: ziel, target: '_blank', rel: 'noopener noreferrer' }, inlineKnoten(text, kontext, true));
+}
+
+function bildKnoten(alt, quelle, kontext) {
+  const medium = kontext?.medienNachPfad?.(quelle);
+  if (medium) {
+    const img = h('img', { alt: alt || 'Bild', class: 'md-bild', loading: 'lazy' });
+    medium.then(m => { const u = m && urlFuer(m, 'blob'); if (u) img.src = u; }).catch(() => {});
+    return img;
+  }
+  if (LINK_ERLAUBT.test(quelle)) return h('a', { href: quelle, target: '_blank', rel: 'noopener noreferrer', text: `Bild: ${alt || quelle}` });
+  return h('span', { class: 'blass', text: `[Bild: ${alt || quelle}]` });
+}
+
+/** Seite über Titel oder deutschen Namen finden (ohne Groß-/Kleinschreibung) */
+function seiteNachTitel(titel) {
+  const t = titel.toLowerCase();
+  return sichtbareSeiten().find(s => s.titel.toLowerCase() === t || (s.name || '').toLowerCase() === t) || null;
+}
+
+function seitenLinkKnoten(titel) {
+  const s = seiteNachTitel(titel);
+  if (s) return h('a', { href: '#', class: 'seitenlink', onclick: ev => { ev.preventDefault(); seiteOeffnen(s.id); } }, titel);
+  return h('a', { href: '#', class: 'seitenlink fehlt', title: 'Seite gibt es noch nicht: antippen zum Anlegen',
+    onclick: ev => { ev.preventDefault(); neueSeiteDialog(titel); } }, titel);
+}
+
+/** Markdown -> Knoten (Block-Ebene) */
+function markdownKnoten(text, kontext = {}) {
+  const zeilen = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  const aus = [];
+  let i = 0;
+  const istListe = z => /^(\s*)([-*+]|\d+[.)])\s+/.test(z);
+  const istLeer = z => !z.trim();
+  const istHr = z => /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(z);
+  const istTabelle = k => /^\s*\|/.test(zeilen[k] || '') && /^\s*\|?\s*:?-{3,}/.test(zeilen[k + 1] || '');
+  while (i < zeilen.length) {
+    const z = zeilen[i];
+    if (istLeer(z)) { i++; continue; }
+    if (/^\s*```/.test(z)) {
+      const code = []; i++;
+      while (i < zeilen.length && !/^\s*```/.test(zeilen[i])) code.push(zeilen[i++]);
+      i++;
+      aus.push(h('pre', {}, h('code', { text: code.join('\n') })));
+      continue;
+    }
+    if (/^\s*<aside>\s*$/i.test(z)) {
+      const innen = []; i++;
+      while (i < zeilen.length && !/^\s*<\/aside>\s*$/i.test(zeilen[i])) innen.push(zeilen[i++]);
+      i++;
+      aus.push(h('div', { class: 'hinweiskasten' }, markdownKnoten(innen.join('\n'), kontext)));
+      continue;
+    }
+    const ue = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(z);
+    if (ue) { aus.push(h('h' + Math.min(6, ue[1].length + 2), { class: 'md-ueberschrift' }, inlineKnoten(ue[2], kontext))); i++; continue; }
+    if (istHr(z)) { aus.push(h('hr')); i++; continue; }
+    if (istTabelle(i)) {
+      const zellen = s => s.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const kopf = zellen(zeilen[i]); i += 2;
+      const reihen = [];
+      while (i < zeilen.length && /^\s*\|/.test(zeilen[i])) reihen.push(zellen(zeilen[i++]));
+      aus.push(h('div', { class: 'md-tabelle' }, h('table', {},
+        h('thead', {}, h('tr', {}, kopf.map(c => h('th', {}, inlineKnoten(c, kontext))))),
+        h('tbody', {}, reihen.map(r => h('tr', {}, r.map(c => h('td', {}, inlineKnoten(c, kontext)))))))));
+      continue;
+    }
+    if (/^\s*>/.test(z)) {
+      const innen = [];
+      while (i < zeilen.length && /^\s*>/.test(zeilen[i])) innen.push(zeilen[i++].replace(/^\s*>\s?/, ''));
+      aus.push(h('blockquote', {}, markdownKnoten(innen.join('\n'), kontext)));
+      continue;
+    }
+    if (istListe(z)) {
+      const block = [];
+      while (i < zeilen.length) {
+        const y = zeilen[i];
+        if (istListe(y) || (/^\s+\S/.test(y) && block.length)) { block.push(y); i++; continue; }
+        if (istLeer(y)) {
+          // Leerzeilen innerhalb einer Liste: weiter, wenn danach eingerückt oder ein Listenpunkt folgt
+          let k = i; while (k < zeilen.length && istLeer(zeilen[k])) k++;
+          if (k < zeilen.length && (istListe(zeilen[k]) || /^\s{2,}\S/.test(zeilen[k]))) { i = k; continue; }
+        }
+        break;
+      }
+      aus.push(listeKnoten(block, kontext));
+      continue;
+    }
+    const absatz = [];
+    while (i < zeilen.length && !istLeer(zeilen[i]) && !istListe(zeilen[i]) && !istHr(zeilen[i]) && !/^(#{1,6})\s/.test(zeilen[i])
+      && !/^\s*>/.test(zeilen[i]) && !/^\s*```/.test(zeilen[i]) && !/^\s*<\/?aside>/i.test(zeilen[i]) && !istTabelle(i)) absatz.push(zeilen[i++]);
+    if (!absatz.length) { aus.push(h('p', {}, inlineKnoten(zeilen[i++], kontext))); continue; }
+    const p = h('p');
+    absatz.forEach((a, n) => { if (n) p.append(h('br')); p.append(...inlineKnoten(a.trim(), kontext)); });
+    aus.push(p);
+  }
+  return aus;
+}
+
+/** Verschachtelte Liste aus Zeilen (Einrückung bestimmt die Tiefe) */
+function listeKnoten(zeilen, kontext) {
+  const einzug = z => z.match(/^\s*/)[0].replace(/\t/g, '    ').length;
+  const erste = /^(\s*)([-*+]|\d+[.)])\s+/.exec(zeilen[0]);
+  const geordnet = /\d/.test(erste[2]);
+  const basis = einzug(zeilen[0]);
+  const liste = h(geordnet ? 'ol' : 'ul');
+  let punkt = null, innen = [];
+  const abschliessen = () => {
+    if (!punkt) return;
+    if (innen.length) {
+      const unterListe = innen.filter(z => z.trim());
+      if (unterListe.length && /^(\s*)([-*+]|\d+[.)])\s+/.test(unterListe[0])) punkt.append(listeKnoten(unterListe, kontext));
+      else if (unterListe.length) punkt.append(...markdownKnoten(unterListe.map(z => z.trim()).join('\n'), kontext));
+    }
+    liste.append(punkt);
+    punkt = null; innen = [];
+  };
+  for (const z of zeilen) {
+    const m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(z);
+    if (m && einzug(z) <= basis) {
+      abschliessen();
+      punkt = h('li', {}, inlineKnoten(m[3], kontext));
+    } else if (punkt) innen.push(z);
+  }
+  abschliessen();
+  return liste;
+}
+
+/* ---- Seiten anlegen, speichern, löschen ---- */
+const inhaltVon = s => Object.fromEntries(INHALT_FELDER.map(k => [k, s[k] ?? null]));
+const inhaltGleich = (a, b) => JSON.stringify(inhaltVon(a)) === JSON.stringify(inhaltVon(b));
+const schnappschuss = s => ({ fassung: s.fassung, geaendert: s.geaendert, bearbeitet_von: s.bearbeitet_von || '', inhalt: JSON.parse(JSON.stringify(inhaltVon(s))) });
+
+function seiteAusVorlage(vorlage, titel, name = '') {
+  const jetzt = isoLokal(), autor = zustand.einstellungen.autor || '';
+  return {
+    id: neueId(), typ: vorlage?.typ || 'thema', gruppe: vorlage?.gruppe || 'Zusammenhänge',
+    titel: titel.trim(), name: name.trim(), tags: [],
+    felder: (vorlage?.felder || []).map(n => ({ name: n, wert: '' })), taetigkeiten: [],
+    text: textAus({ einleitung: '', abschnitte: (vorlage?.ueberschriften || []).map(u => ({ ebene: u.ebene, titel: u.titel, inhalt: '' })) }),
+    geprueft: null, medien: [], erstellt: jetzt, geaendert: jetzt, autor, bearbeitet_von: autor,
+    fassung: neueId(), vorfahren: [], verlauf: [], konflikt: null,
+  };
+}
+
+async function seiteSpeichernRoh(s) {
+  await db.setzen('seiten', s);
+  zustand.seiten.set(s.id, s);
+}
+
+/**
+ * Ändert eine Seite über die Funktion aendern(kopie) und speichert sie als neue Fassung.
+ * Der vorige Stand kommt in den Verlauf, außer dieselbe Person hat ihn vor weniger als
+ * 30 Minuten gespeichert (dann wären es nur Zwischenstände). Die Fassungs-id kommt immer
+ * in "vorfahren", damit das Zusammenführen die Abstammung erkennt.
+ */
+async function seiteAendern(id, aendern, { immerSichern = false } = {}) {
+  const alt = zustand.seiten.get(id);
+  if (!alt || alt.geloescht) return null;
+  const neu = JSON.parse(JSON.stringify(alt));
+  aendern(neu);
+  if (!immerSichern && inhaltGleich(alt, neu)) return alt;
+  const jetzt = isoLokal(), name = zustand.einstellungen.autor || '';
+  const kurzZuvor = !immerSichern && (alt.bearbeitet_von || '') === name && zeitWert(jetzt) - zeitWert(alt.geaendert) < 30 * 60e3;
+  neu.vorfahren = [...(alt.vorfahren || []), alt.fassung].slice(-VORFAHREN_MAX);
+  if (!kurzZuvor) neu.verlauf = [...(alt.verlauf || []), schnappschuss(alt)].slice(-VERLAUF_MAX);
+  neu.fassung = neueId();
+  neu.geaendert = jetzt;
+  neu.bearbeitet_von = name;
+  await seiteSpeichernRoh(neu);
+  return neu;
+}
+
+async function seiteLoeschen(id) {
+  const s = zustand.seiten.get(id);
+  if (!s) return;
+  const stein = { id: s.id, erstellt: s.erstellt, geaendert: isoLokal(), geloescht: true, fassung: neueId(), vorfahren: [...(s.vorfahren || []), s.fassung].slice(-VORFAHREN_MAX) };
+  for (const m of await db.medienVon(s.id).catch(() => [])) { await db.loeschen('medien', m.id); urlsFreigeben(m.id); }
+  await seiteSpeichernRoh(stein);
+}
+
+/* ---- Übersicht "Gelesen" ---- */
+function gelesenGefiltert() {
+  const f = zustand.gelesenFilter;
+  const q = f.text.trim().toLowerCase();
+  return sichtbareSeiten()
+    .filter(s => !f.gruppe || s.gruppe === f.gruppe)
+    .filter(s => [...f.tags].every(t => (s.tags || []).includes(t)))
+    .filter(s => !q || [s.titel, s.name, s.gruppe, (s.tags || []).join(' '), s.text, (s.felder || []).map(x => `${x.name} ${x.wert}`).join(' ')]
+      .join(' ').toLowerCase().includes(q))
+    .sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
+}
+
+function seitenKarte(s) {
+  const n = begegnungenVon(s.id).length;
+  const bild = h('img', { class: 'vorschau', alt: '', loading: 'lazy', hidden: true });
+  const erstesFoto = (s.medien || []).find(m => m.typ === 'foto');
+  if (erstesFoto) db.holen('medien', erstesFoto.id).then(m => { const u = m && urlFuer(m); if (u) { bild.src = u; bild.hidden = false; } }).catch(() => {});
+  return h('button', { type: 'button', class: 'eintrag seite-karte', onclick: () => seiteOeffnen(s.id) },
+    h('div', { class: 'eintrag-text' },
+      h('div', { class: 'eintrag-kopf' },
+        h('span', { class: 'eintrag-ort' + (s.typ === 'art' ? ' wiss' : ''), text: s.titel }),
+        s.name ? h('span', { class: 'blass', text: s.name }) : null),
+      h('p', { class: 'eintrag-meta daten', text: [s.gruppe, n ? `${n}× begegnet` : '', s.konflikt ? 'zwei Fassungen' : ''].filter(Boolean).join(' · ') }),
+      (s.tags || []).length ? h('div', { class: 'eintrag-tags' }, s.tags.map(t => h('span', { text: '#' + t }))) : null),
+    bild);
+}
+
+function chipReihe(box, eintraege, istAn, umschalten) {
+  box.replaceChildren(...eintraege.map(([wert, beschriftung, anzahl]) => h('button', {
+    type: 'button', class: 'chip', 'aria-pressed': String(istAn(wert)), onclick: () => umschalten(wert),
+  }, beschriftung, anzahl != null ? h('span', { class: 'anzahl', text: String(anzahl) }) : null)));
+}
+
+function gelesenZeichnen() {
+  const f = zustand.gelesenFilter;
+  const seiten = sichtbareSeiten();
+  const gruppenZahl = new Map();
+  for (const s of seiten) gruppenZahl.set(s.gruppe, (gruppenZahl.get(s.gruppe) || 0) + 1);
+  chipReihe($('#g-gruppen'), alleGruppen().map(g => [g, g, gruppenZahl.get(g) || 0]), g => f.gruppe === g,
+    g => { f.gruppe = f.gruppe === g ? null : g; gelesenZeichnen(); });
+  const tagZahl = new Map();
+  for (const s of seiten) for (const t of s.tags || []) tagZahl.set(t, (tagZahl.get(t) || 0) + 1);
+  for (const t of [...f.tags]) if (!tagZahl.has(t)) f.tags.delete(t);
+  chipReihe($('#g-tags'), [...tagZahl.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de')).map(([t, n]) => [t, '#' + t, n]),
+    t => f.tags.has(t), t => { f.tags.has(t) ? f.tags.delete(t) : f.tags.add(t); gelesenZeichnen(); });
+  const treffer = gelesenGefiltert();
+  $('#g-liste').replaceChildren(...treffer.map(seitenKarte));
+  $('#g-leer').hidden = seiten.length > 0;
+  $('#g-nichts').hidden = !(seiten.length > 0 && treffer.length === 0);
+}
+
+/* ---- Vollbild-Tafel für Seiten, Vorlagen und Zusammenführen ----
+   Ein Stapel: jede Ansicht ist eine Funktion, die ihre Knoten baut.
+   "Zurück" nimmt die oberste Ansicht weg. */
+const tafel = { stapel: [] };
+function tafelZeigen(bauen) {
+  tafel.stapel.push(bauen);
+  tafelNeu();
+  $('#tafel').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('#tafel').scrollTop = 0;
+}
+function tafelNeu() {
+  const bauen = tafel.stapel[tafel.stapel.length - 1];
+  if (!bauen) return;
+  const y = $('#tafel').scrollTop;
+  $('#tafel-inhalt').replaceChildren(...[].concat(bauen()).filter(Boolean));
+  $('#tafel').scrollTop = y;
+}
+function tafelZurueck() {
+  tafel.stapel.pop();
+  if (tafel.stapel.length) { tafelNeu(); $('#tafel').scrollTop = 0; return; }
+  $('#tafel').hidden = true;
+  if ($('#editor').hidden) document.body.style.overflow = '';
+  allesZeichnen();
+}
+function tafelKopf(titel, ...rechts) {
+  return h('div', { class: 'editor-kopf' },
+    h('button', { type: 'button', class: 'knopf-text', id: 'tafel-zurueck', text: tafel.stapel.length > 1 ? '‹ Zurück' : 'Schließen', onclick: tafelZurueck }),
+    h('span', { class: 'tafel-titel blass', text: titel }),
+    h('span', { class: 'tafel-rechts' }, ...rechts));
+}
+
+/* ---- Eine Seite ansehen und bearbeiten ---- */
+function seiteOeffnen(id, { bearbeiten = false } = {}) {
+  zustand.seiteAnsicht = { id, bearbeiten, abschnitt: null, kopf: false, loeschScharf: false };
+  const ansicht = zustand.seiteAnsicht;
+  tafelZeigen(() => seiteAnsichtBauen(ansicht));
+}
+
+/** Liefert eine Funktion, die Bilder aus dem Text (medien/...) über die Medien der Seite findet */
+function medienKontext(s) {
+  return {
+    medienNachPfad: pfad => {
+      const m = /^medien\/(?:[^/]+\/)?([0-9a-f-]{36})(?:\.\w+)?$/i.exec(pfad);
+      if (!m || !(s.medien || []).some(x => x.id === m[1])) return null;
+      return db.holen('medien', m[1]);
+    },
+  };
+}
+
+function seiteAnsichtBauen(sa) {
+  const s = zustand.seiten.get(sa.id);
+  if (!s || s.geloescht) return [tafelKopf('Gelesen'), h('p', { class: 'blass', text: 'Diese Seite gibt es nicht mehr.' })];
+  const teile = [];
+  teile.push(tafelKopf(s.gruppe, h('button', {
+    type: 'button', class: 'knopf' + (sa.bearbeiten ? ' knopf-haupt' : ''), id: 'seite-bearbeiten', text: sa.bearbeiten ? 'Fertig' : 'Bearbeiten',
+    onclick: () => { sa.bearbeiten = !sa.bearbeiten; sa.abschnitt = null; sa.kopf = false; tafelNeu(); },
+  })));
+  teile.push(h('h2', { class: 'seite-titel' + (s.typ === 'art' ? ' wiss' : ''), text: s.titel }));
+  if (s.name) teile.push(h('p', { class: 'seite-name', text: s.name }));
+
+  if (s.konflikt) {
+    teile.push(h('div', { class: 'hinweis warnung', id: 'konflikt-hinweis' },
+      h('span', { text: `Diese Seite wurde auf zwei Geräten geändert. Angezeigt wird die neuere Fassung (${datumText(s.geaendert)}${s.bearbeitet_von ? ', ' + s.bearbeitet_von : ''}); die andere (${datumText(s.konflikt.geaendert)}${s.konflikt.bearbeitet_von ? ', ' + s.konflikt.bearbeitet_von : ''}) ist aufgehoben.` }),
+      h('button', { type: 'button', class: 'knopf', id: 'zusammenfuehren-oeffnen', text: 'Zusammenführen', onclick: () => zusammenfuehrenOeffnen(s.id) })));
+  }
+
+  // Herkunft: Gelesenes, mit Prüfdatum
+  teile.push(h('div', { class: 'herkunft' },
+    h('span', { text: 'Gelesen · ' + (s.geprueft ? `zuletzt geprüft am ${new Date(s.geprueft + 'T12:00').toLocaleDateString('de-DE')}` : 'noch nicht geprüft') }),
+    h('button', { type: 'button', class: 'knopf-text', id: 'heute-geprueft', text: 'Heute geprüft', onclick: async () => {
+      await seiteAendern(s.id, n => { n.geprueft = isoLokal().slice(0, 10); });
+      tafelNeu(); meldung('Prüfdatum gesetzt.');
+    } })));
+
+  teile.push(sa.kopf ? kopfFormular(s, sa) : kopfAnzeige(s, sa));
+
+  if (s.typ === 'art') teile.push(begegnungenBlock(s, sa));
+  teile.push(fotoBlock(s, sa));
+
+  // Text: Einleitung und Abschnitte
+  const t = abschnitteAus(s.text);
+  const kontext = medienKontext(s);
+  const textBox = h('div', { class: 'seite-text' }, h('h3', { class: 'gelesen-label', text: 'Gelesen' }));
+  if (sa.abschnitt === -1) textBox.append(abschnittFormular(s, sa, -1, { ebene: 1, titel: '', inhalt: t.einleitung }));
+  else if (t.einleitung) textBox.append(h('div', { class: 'md' }, markdownKnoten(t.einleitung, kontext)));
+  if (sa.bearbeiten && sa.abschnitt !== -1) textBox.append(h('button', { type: 'button', class: 'knopf-text klein', text: t.einleitung ? 'Einleitung bearbeiten' : 'Einleitung schreiben', onclick: () => { sa.abschnitt = -1; tafelNeu(); } }));
+  const sichtbar = sichtbareAbschnitte(t.abschnitte);
+  t.abschnitte.forEach((a, i) => {
+    if (!sa.bearbeiten && !sichtbar[i]) return;
+    if (sa.abschnitt === i) { textBox.append(abschnittFormular(s, sa, i, a)); return; }
+    const kopf = h('div', { class: 'abschnitt-kopf ebene-' + a.ebene },
+      h('h' + (a.ebene + 2), { text: a.titel }),
+      sa.bearbeiten ? h('button', { type: 'button', class: 'knopf-text klein', text: 'Bearbeiten', 'data-abschnitt': a.titel, onclick: () => { sa.abschnitt = i; tafelNeu(); } }) : null);
+    textBox.append(h('section', { class: 'abschnitt' }, kopf,
+      a.inhalt ? h('div', { class: 'md' }, markdownKnoten(a.inhalt, kontext)) : (sa.bearbeiten ? h('p', { class: 'blass klein', text: 'leer' }) : null)));
+  });
+  if (!t.abschnitte.length && !t.einleitung && !sa.bearbeiten) textBox.append(h('p', { class: 'blass', text: 'Noch kein Text. Tippe auf „Bearbeiten“.' }));
+  teile.push(textBox);
+
+  if (sa.bearbeiten) teile.push(abschnittWerkzeug(s, sa, t));
+  teile.push(verlaufBlock(s));
+  if (sa.bearbeiten) {
+    teile.push(h('div', { class: 'knoepfe seite-fuss' }, h('button', {
+      type: 'button', class: 'knopf knopf-gefahr' + (sa.loeschScharf ? ' scharf' : ''), id: 'seite-loeschen', text: sa.loeschScharf ? 'Wirklich löschen?' : 'Seite löschen',
+      onclick: async () => {
+        if (!sa.loeschScharf) { sa.loeschScharf = true; tafelNeu(); setTimeout(() => { sa.loeschScharf = false; if (zustand.seiteAnsicht === sa) tafelNeu(); }, 4000); return; }
+        await seiteLoeschen(s.id); tafelZurueck(); meldung('Seite gelöscht.');
+      },
+    })));
+  }
+  teile.push(h('p', { class: 'daten blass', text: `angelegt ${datumText(s.erstellt)}${s.autor ? ' von ' + s.autor : ''} · geändert ${datumText(s.geaendert)}${s.bearbeitet_von ? ' von ' + s.bearbeitet_von : ''}` }));
+  return teile;
+}
+
+function kopfAnzeige(s, sa) {
+  const box = h('div', { class: 'seite-kopfdaten' });
+  if ((s.tags || []).length) box.append(h('div', { class: 'kopf-zeile' }, h('span', { class: 'kopf-label', text: 'Tags laut Quellen' }),
+    h('div', { class: 'eintrag-tags' }, s.tags.map(t => h('span', { text: '#' + t })))));
+  const felder = (s.felder || []).filter(f => f.wert && f.wert.trim());
+  if (felder.length) box.append(h('dl', { class: 'felder' }, felder.flatMap(f => [h('dt', { text: f.name }), h('dd', {}, inlineKnoten(f.wert, {}))])));
+  const monat = new Date().getMonth() + 1;
+  for (const t of s.taetigkeiten || []) {
+    box.append(h('div', { class: 'taetigkeit' }, h('span', { class: 'kopf-label', text: t.name }), monatsLeiste(t.monate, monat), h('span', { class: 'daten blass', text: monateText(t.monate) })));
+  }
+  if (sa.bearbeiten) box.append(h('button', { type: 'button', class: 'knopf', id: 'kopf-bearbeiten', text: 'Kopf bearbeiten', onclick: () => { sa.kopf = true; tafelNeu(); } }));
+  return box;
+}
+
+/** Formular für Titel, Name, Gruppe, Tags, Felder, Tätigkeiten und Prüfdatum */
+function kopfFormular(s, sa) {
+  const vorlage = vorlageFuer(s.gruppe);
+  const felder = JSON.parse(JSON.stringify(s.felder || []));
+  const taetigkeiten = JSON.parse(JSON.stringify(s.taetigkeiten || []));
+  const titel = h('input', { id: 'k-titel', value: s.titel });
+  const name = h('input', { id: 'k-name', value: s.name || '' });
+  const gruppe = h('select', { id: 'k-gruppe' }, alleGruppen().map(g => h('option', { value: g, text: g, selected: g === s.gruppe })));
+  const tags = h('input', { id: 'k-tags', value: (s.tags || []).join(', '), placeholder: 'essbar, heilpflanze' });
+  const geprueft = h('input', { id: 'k-geprueft', type: 'date', value: s.geprueft || '' });
+  const felderBox = h('div', { class: 'zeilen' });
+  const taetBox = h('div', { class: 'zeilen' });
+  const vorschlagBox = h('div', { class: 'chips' });
+
+  const felderZeichnen = () => felderBox.replaceChildren(...felder.map((f, i) => h('div', { class: 'feld-zeile' },
+    h('input', { value: f.name, 'aria-label': 'Feldname', placeholder: 'Feld', oninput: ev => { f.name = ev.target.value; } }),
+    h('input', { value: f.wert, 'aria-label': 'Wert', placeholder: 'Wert', oninput: ev => { f.wert = ev.target.value; } }),
+    h('button', { type: 'button', class: 'knopf-text klein', text: 'Entfernen', onclick: () => { felder.splice(i, 1); felderZeichnen(); } }))));
+  const taetZeichnen = () => {
+    taetBox.replaceChildren(...taetigkeiten.map((t, i) => h('div', { class: 'taet-zeile' },
+      h('div', { class: 'taet-kopf' },
+        h('input', { value: t.name, 'aria-label': 'Tätigkeit', placeholder: 'Tätigkeit', oninput: ev => { t.name = ev.target.value; } }),
+        h('button', { type: 'button', class: 'knopf-text klein', text: 'Entfernen', onclick: () => { taetigkeiten.splice(i, 1); taetZeichnen(); } })),
+      h('div', { class: 'monatswahl' }, MONATE_KURZ.map((m, k) => h('button', {
+        type: 'button', class: 'chip monat-chip', 'aria-pressed': String(t.monate.includes(k + 1)), title: MONATE[k], text: m,
+        onclick: ev => {
+          const an = t.monate.includes(k + 1);
+          t.monate = an ? t.monate.filter(x => x !== k + 1) : [...t.monate, k + 1].sort((a, b) => a - b);
+          ev.currentTarget.setAttribute('aria-pressed', String(!an));
+        },
+      }))))));
+    const fehlend = (vorlage?.taetigkeiten || []).filter(n => !taetigkeiten.some(t => t.name === n));
+    vorschlagBox.replaceChildren(...fehlend.map(n => h('button', { type: 'button', class: 'chip', text: '+ ' + n, onclick: () => { taetigkeiten.push({ name: n, monate: [] }); taetZeichnen(); } })));
+  };
+  felderZeichnen(); taetZeichnen();
+
+  const speichern = async () => {
+    if (!titel.value.trim()) { meldung('Die Seite braucht einen Titel.'); titel.focus(); return; }
+    await seiteAendern(s.id, n => {
+      n.titel = titel.value.trim(); n.name = name.value.trim(); n.gruppe = gruppe.value;
+      n.typ = vorlageFuer(gruppe.value)?.typ || n.typ;
+      n.tags = tagsAusText(tags.value);
+      n.felder = felder.filter(f => f.name.trim()).map(f => ({ name: f.name.trim(), wert: f.wert.trim() }));
+      n.taetigkeiten = taetigkeiten.filter(t => t.name.trim()).map(t => ({ name: t.name.trim(), monate: t.monate }));
+      n.geprueft = geprueft.value || null;
+    });
+    sa.kopf = false; tafelNeu(); meldung('Gespeichert.');
+  };
+  return h('div', { class: 'kopf-formular', id: 'kopf-formular' },
+    h('label', {}, 'Titel (meist der wissenschaftliche Name)', titel),
+    h('label', {}, 'Deutscher Name', name),
+    h('label', {}, 'Gruppe', gruppe),
+    h('label', {}, 'Tags, mit Komma getrennt', tags),
+    h('label', {}, 'Zuletzt geprüft', geprueft),
+    h('h3', { text: 'Felder' }), felderBox,
+    h('button', { type: 'button', class: 'knopf', text: 'Feld hinzufügen', onclick: () => { felder.push({ name: '', wert: '' }); felderZeichnen(); } }),
+    h('h3', { text: 'Tätigkeiten im Jahr' }),
+    h('p', { class: 'hilfe', text: 'Frei benannt, z. B. Aussaat, Ernte, Blüte, Fruchtkörper. Monate antippen.' }),
+    taetBox, vorschlagBox,
+    h('button', { type: 'button', class: 'knopf', text: 'Tätigkeit hinzufügen', onclick: () => { taetigkeiten.push({ name: '', monate: [] }); taetZeichnen(); } }),
+    h('div', { class: 'knoepfe' },
+      h('button', { type: 'button', class: 'knopf', text: 'Abbrechen', onclick: () => { sa.kopf = false; tafelNeu(); } }),
+      h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'kopf-speichern', text: 'Speichern', onclick: speichern })));
+}
+
+/** Formular für einen Abschnitt (i = -1: Einleitung) */
+function abschnittFormular(s, sa, i, a) {
+  const titel = h('input', { id: 'a-titel', value: a.titel, 'aria-label': 'Überschrift' });
+  const ebene = h('select', { id: 'a-ebene', 'aria-label': 'Ebene' }, [1, 2, 3].map(n => h('option', { value: String(n), selected: a.ebene === n, text: ['Abschnitt', 'Unterabschnitt', 'Unter-Unterabschnitt'][n - 1] })));
+  const text = h('textarea', { id: 'a-text', rows: String(Math.max(5, Math.min(20, a.inhalt.split('\n').length + 2))), 'aria-label': 'Text des Abschnitts' });
+  text.value = a.inhalt;
+  let scharf = false;
+  const entfernen = h('button', { type: 'button', class: 'knopf knopf-gefahr', text: 'Abschnitt entfernen', onclick: async ev => {
+    if (!scharf) { scharf = true; ev.currentTarget.textContent = 'Wirklich entfernen?'; ev.currentTarget.classList.add('scharf'); return; }
+    await seiteAendern(s.id, n => { const t = abschnitteAus(n.text); t.abschnitte.splice(i, 1); n.text = textAus(t); });
+    sa.abschnitt = null; tafelNeu();
+  } });
+  const speichern = async () => {
+    await seiteAendern(s.id, n => {
+      const t = abschnitteAus(n.text);
+      if (i === -1) t.einleitung = text.value;
+      else t.abschnitte[i] = { ebene: Number(ebene.value), titel: titel.value.trim().replace(/^#+\s*/, '') || 'Ohne Titel', inhalt: text.value };
+      n.text = textAus(t);
+    });
+    sa.abschnitt = null; tafelNeu();
+  };
+  setTimeout(() => text.focus(), 50);
+  return h('div', { class: 'abschnitt-formular', id: 'abschnitt-formular' },
+    i === -1 ? h('p', { class: 'hilfe', text: 'Text vor dem ersten Abschnitt' }) : h('div', { class: 'reihe2b' }, titel, ebene),
+    text,
+    h('p', { class: 'hilfe', text: 'Markdown: **fett**, *kursiv*, - Liste, [Text](https://…), [[Name einer anderen Seite]].' }),
+    h('div', { class: 'knoepfe' },
+      i === -1 ? null : entfernen,
+      h('span', { class: 'fuss-luecke' }),
+      h('button', { type: 'button', class: 'knopf', text: 'Abbrechen', onclick: () => { sa.abschnitt = null; tafelNeu(); } }),
+      h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'abschnitt-speichern', text: 'Speichern', onclick: speichern })));
+}
+
+/** Fehlende Überschriften aus der Vorlage nachtragen, neuen Abschnitt anhängen */
+function abschnittWerkzeug(s, sa, t) {
+  const vorlage = vorlageFuer(s.gruppe);
+  const vorhanden = new Set(abschnittSchluessel(t.abschnitte));
+  const vorlageSchluessel = abschnittSchluessel(vorlage?.ueberschriften || []);
+  const fehlend = (vorlage?.ueberschriften || []).map((u, k) => ({ u, k, key: vorlageSchluessel[k] })).filter(x => !vorhanden.has(x.key));
+  const einfuegen = async x => {
+    await seiteAendern(s.id, n => {
+      const tt = abschnitteAus(n.text);
+      const keys = abschnittSchluessel(tt.abschnitte);
+      // Nach dem letzten vorhandenen Vorgänger aus der Vorlage einfügen, sonst ans Ende
+      let pos = tt.abschnitte.length;
+      for (let k = x.k - 1; k >= 0; k--) {
+        const idx = keys.lastIndexOf(vorlageSchluessel[k]);
+        if (idx >= 0) {
+          pos = idx + 1;
+          while (pos < tt.abschnitte.length && tt.abschnitte[pos].ebene > tt.abschnitte[idx].ebene && tt.abschnitte[idx].ebene < x.u.ebene) pos++;
+          break;
+        }
+      }
+      tt.abschnitte.splice(pos, 0, { ebene: x.u.ebene, titel: x.u.titel, inhalt: '' });
+      n.text = textAus(tt);
+    });
+    tafelNeu();
+  };
+  return h('div', { class: 'abschnitt-werkzeug' },
+    fehlend.length ? h('p', { class: 'hilfe', text: 'Aus der Vorlage nachtragen:' }) : null,
+    fehlend.length ? h('div', { class: 'chips' }, fehlend.map(x => h('button', { type: 'button', class: 'chip', text: '+ ' + x.u.titel, onclick: () => einfuegen(x) }))) : null,
+    h('button', { type: 'button', class: 'knopf', id: 'abschnitt-neu', text: 'Abschnitt hinzufügen', onclick: async () => {
+      let index = 0;
+      await seiteAendern(s.id, n => { const tt = abschnitteAus(n.text); tt.abschnitte.push({ ebene: 1, titel: 'Neuer Abschnitt', inhalt: '' }); index = tt.abschnitte.length - 1; n.text = textAus(tt); });
+      sa.abschnitt = index; tafelNeu();
+    } }));
+}
+
+/**
+ * Eigene Beobachtungen zu dieser Art, auf der Seite selbst: was ihr wahrgenommen
+ * habt (Beobachtung) und wie ihr es gedeutet habt (Deutung), klar getrennt vom
+ * Gelesenen. So muss man das selbst Gelernte nicht an mehreren Orten suchen.
+ */
+function begegnungenBlock(s, sa) {
+  const liste = begegnungenVon(s.id);
+  const alle = sa.alleBegegnungen;
+  const gezeigt = alle ? liste : liste.slice(0, 5);
+  return h('section', { class: 'eigene', id: 'eigene-beobachtungen' },
+    h('div', { class: 'abschnitt-kopf' },
+      h('h3', { text: `Eigene Beobachtungen${liste.length ? ' (' + liste.length + ')' : ''}` }),
+      h('button', { type: 'button', class: 'knopf', id: 'hier-markieren', text: 'Hier markieren', onclick: () => editorOeffnen(null, null, { arten: [s.id], kompakt: true, markierung: true }) })),
+    h('p', { class: 'hilfe', text: 'Von euch wahrgenommen, mit Zeit und Ort. Steht nicht im Gelesenen, sondern kommt aus euren Einträgen.' }),
+    liste.length ? h('div', { class: 'eigene-liste' }, gezeigt.map(e => {
+      const bild = h('img', { class: 'vorschau', alt: '', loading: 'lazy', hidden: true });
+      const foto = (e.medien || []).find(m => m.typ === 'foto');
+      if (foto) db.holen('medien', foto.id).then(m => { const u = m && urlFuer(m); if (u) { bild.src = u; bild.hidden = false; } }).catch(() => {});
+      return h('button', { type: 'button', class: 'eigene-eintrag', onclick: () => editorOeffnen(e.id) },
+        h('div', { class: 'eintrag-text' },
+          h('div', { class: 'eintrag-kopf' },
+            h('time', { datetime: e.zeitpunkt, text: datumText(e.zeitpunkt) }),
+            e.ort?.name ? h('span', { class: 'eintrag-ort klein', text: e.ort.name } ) : null),
+          e.beobachtung ? h('p', { class: 'eigene-beob' }, h('span', { class: 'kopf-label', text: 'Beobachtung ' }), e.beobachtung) :
+            h('p', { class: 'blass klein', text: e.markierung ? 'Markiert, ohne Notiz.' : '(ohne Text)' }),
+          e.deutung ? h('p', { class: 'eintrag-deut' }, h('span', { class: 'kopf-label', text: 'Deutung ' }), e.deutung) : null),
+        bild);
+    })) : h('p', { class: 'blass klein', text: 'Noch nicht markiert oder beobachtet.' }),
+    liste.length > 5 ? h('button', { type: 'button', class: 'knopf-text', text: alle ? 'Weniger zeigen' : `Alle ${liste.length} zeigen`, onclick: () => { sa.alleBegegnungen = !alle; tafelNeu(); } }) : null);
+}
+
+function fotoBlock(s, sa) {
+  const box = h('div', { class: 'seite-fotos' });
+  for (const m of s.medien || []) {
+    if (m.typ !== 'foto') continue;
+    const img = h('img', { alt: 'Foto', loading: 'lazy' });
+    db.holen('medien', m.id).then(g => { const u = g && urlFuer(g); if (u) img.src = u; }).catch(() => {});
+    box.append(h('div', { class: 'medium' }, img, sa.bearbeiten ? h('button', { type: 'button', class: 'weg', text: 'Entfernen', onclick: async () => {
+      await seiteAendern(s.id, n => { n.medien = n.medien.filter(x => x.id !== m.id); }); tafelNeu();
+    } }) : null));
+  }
+  if (sa.bearbeiten) {
+    const eingabe = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, id: 'seite-foto-eingabe', onchange: async ev => {
+      for (const datei of [...ev.target.files]) {
+        const { blob, vorschau } = await fotoAufbereiten(datei);
+        const m = { id: neueId(), eintragId: s.id, typ: 'foto', mime: basisMime(blob.type) || 'image/jpeg', name: datei.name || '', blob, vorschau };
+        await db.setzen('medien', m);
+        await seiteAendern(s.id, n => { n.medien = [...(n.medien || []), { id: m.id, typ: 'foto', mime: m.mime, bytes: blob.size }]; });
+      }
+      tafelNeu();
+    } });
+    box.append(h('label', { class: 'knopf foto-hinzu' }, 'Foto hinzufügen', eingabe));
+  }
+  return box.childNodes.length ? box : null;
+}
+
+function verlaufBlock(s) {
+  const v = [...(s.verlauf || [])].reverse();
+  if (!v.length) return null;
+  return h('details', { class: 'verlauf' }, h('summary', { text: `Verlauf: ${v.length} frühere Fassung${v.length > 1 ? 'en' : ''}` }),
+    h('ul', {}, v.map(f => h('li', {}, h('button', { type: 'button', class: 'knopf-text', onclick: () => tafelZeigen(() => fassungAnsicht(s.id, f)) },
+      `${datumText(f.geaendert)}${f.bearbeitet_von ? ' · ' + f.bearbeitet_von : ''}`)))));
+}
+
+/** Ältere Fassung lesen und auf Wunsch wiederherstellen */
+function fassungAnsicht(id, f) {
+  const s = zustand.seiten.get(id);
+  const inhalt = f.inhalt;
+  return [
+    tafelKopf('Ältere Fassung'),
+    h('p', { class: 'hinweis', text: `Fassung vom ${datumText(f.geaendert)}${f.bearbeitet_von ? ' von ' + f.bearbeitet_von : ''}. Nur zum Lesen.` }),
+    h('h2', { class: 'seite-titel' + (inhalt.typ === 'art' ? ' wiss' : ''), text: inhalt.titel }),
+    inhalt.name ? h('p', { class: 'seite-name', text: inhalt.name }) : null,
+    h('div', { class: 'md' }, markdownKnoten(inhalt.text || '', s ? medienKontext(s) : {})),
+    h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf', text: 'Diese Fassung wiederherstellen', onclick: async () => {
+      await seiteAendern(id, n => { Object.assign(n, JSON.parse(JSON.stringify(inhalt))); }, { immerSichern: true });
+      tafelZurueck(); meldung('Fassung wiederhergestellt. Die bisherige steht im Verlauf.');
+    } })),
+  ];
+}
+
+/* ---- Neue Seite ---- */
+function neueSeiteDialog(titelVorschlag = '', gruppeVorschlag = '') {
+  tafelZeigen(() => {
+    const gruppe = h('select', { id: 'n-gruppe' }, vorlagenListe().map(v => h('option', { value: v.gruppe, text: v.gruppe, selected: v.gruppe === gruppeVorschlag })));
+    const titel = h('input', { id: 'n-titel', value: titelVorschlag, placeholder: 'z. B. Urtica dioica' });
+    const name = h('input', { id: 'n-name', placeholder: 'z. B. Große Brennnessel' });
+    setTimeout(() => titel.focus(), 50);
+    return [tafelKopf('Neue Seite'),
+      h('h2', { text: 'Neue Seite in Gelesen' }),
+      h('p', { class: 'hilfe', text: 'Die Seite beginnt mit der Vorlage ihrer Gruppe. Leere Abschnitte sind erlaubt.' }),
+      h('label', {}, 'Gruppe', gruppe),
+      h('label', {}, 'Titel (meist der wissenschaftliche Name)', titel),
+      h('label', {}, 'Deutscher Name (optional)', name),
+      h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'n-anlegen', text: 'Anlegen', onclick: async () => {
+        if (!titel.value.trim()) { meldung('Die Seite braucht einen Titel.'); titel.focus(); return; }
+        const s = seiteAusVorlage(vorlageFuer(gruppe.value), titel.value, name.value);
+        await seiteSpeichernRoh(s);
+        tafel.stapel.pop();
+        seiteOeffnen(s.id, { bearbeiten: true });
+      } }))];
+  });
+}
+
+/* ---- Vorlagen anpassen ---- */
+function vorlagenUebersicht() {
+  return [tafelKopf('Vorlagen'),
+    h('h2', { text: 'Vorlagen anpassen' }),
+    h('p', { class: 'hilfe', text: 'Jede Gruppe hat eine Vorlage: Überschriften, mit denen neue Seiten beginnen, und vorgeschlagene Tätigkeiten und Felder. Änderungen wirken auf neue Seiten; bei bestehenden lassen sich fehlende Überschriften beim Bearbeiten nachtragen.' }),
+    h('div', { class: 'liste' }, vorlagenListe().map(v => h('button', { type: 'button', class: 'eintrag', onclick: () => tafelZeigen(() => vorlageFormular(v.id)) },
+      h('div', { class: 'eintrag-text' },
+        h('span', { class: 'eintrag-ort', text: v.gruppe }),
+        h('p', { class: 'eintrag-meta daten', text: `${v.typ === 'art' ? 'Lebewesen' : 'Thema'} · ${v.ueberschriften.length} Überschriften` }))))),
+    h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf', id: 'gruppe-neu', text: 'Neue Gruppe', onclick: () => tafelZeigen(() => vorlageFormular(null)) }))];
+}
+
+function vorlageFormular(id) {
+  const alt = id ? zustand.vorlagen.get(id) : null;
+  const v = alt ? JSON.parse(JSON.stringify(alt)) : { id: neueId(), gruppe: '', typ: 'art', ueberschriften: [{ ebene: 1, titel: 'Quellen' }], taetigkeiten: [], felder: [] };
+  const gruppe = h('input', { id: 'v-gruppe', value: v.gruppe, placeholder: 'z. B. Flechte' });
+  const typ = h('select', { id: 'v-typ' }, [['art', 'Lebewesen'], ['thema', 'Thema']].map(([w, t]) => h('option', { value: w, text: t, selected: v.typ === w })));
+  const taet = h('input', { id: 'v-taetigkeiten', value: v.taetigkeiten.join(', '), placeholder: 'Aussaat, Ernte' });
+  const felder = h('input', { id: 'v-felder', value: v.felder.join(', '), placeholder: 'Familie' });
+  const liste = h('div', { class: 'zeilen' });
+  const zeichnen = () => liste.replaceChildren(...v.ueberschriften.map((u, i) => h('div', { class: 'vorlage-zeile ebene-' + u.ebene },
+    h('select', { 'aria-label': 'Ebene', onchange: ev => { u.ebene = Number(ev.target.value); zeichnen(); } },
+      [1, 2, 3].map(n => h('option', { value: String(n), text: String(n), selected: u.ebene === n }))),
+    h('input', { value: u.titel, 'aria-label': 'Überschrift', oninput: ev => { u.titel = ev.target.value; } }),
+    h('button', { type: 'button', class: 'knopf-text klein', 'aria-label': 'nach oben', text: '↑', onclick: () => { if (i) { [v.ueberschriften[i - 1], v.ueberschriften[i]] = [v.ueberschriften[i], v.ueberschriften[i - 1]]; zeichnen(); } } }),
+    h('button', { type: 'button', class: 'knopf-text klein', 'aria-label': 'nach unten', text: '↓', onclick: () => { if (i < v.ueberschriften.length - 1) { [v.ueberschriften[i + 1], v.ueberschriften[i]] = [v.ueberschriften[i], v.ueberschriften[i + 1]]; zeichnen(); } } }),
+    h('button', { type: 'button', class: 'knopf-text klein', 'aria-label': 'entfernen', text: '✕', onclick: () => { v.ueberschriften.splice(i, 1); zeichnen(); } }))));
+  zeichnen();
+  const benutzt = alt ? sichtbareSeiten().filter(s => s.gruppe === alt.gruppe).length : 0;
+  return [tafelKopf(alt ? 'Vorlage' : 'Neue Gruppe'),
+    h('h2', { text: alt ? `Vorlage ${alt.gruppe}` : 'Neue Gruppe' }),
+    h('label', {}, 'Gruppe', gruppe),
+    h('label', {}, 'Art der Seiten', typ),
+    h('h3', { text: 'Überschriften' }),
+    h('p', { class: 'hilfe', text: 'Ebene 1 ist ein Abschnitt, 2 und 3 sind Unterabschnitte.' }),
+    liste,
+    h('button', { type: 'button', class: 'knopf', id: 'v-ueberschrift-neu', text: 'Überschrift hinzufügen', onclick: () => { v.ueberschriften.push({ ebene: 1, titel: '' }); zeichnen(); } }),
+    h('label', {}, 'Vorgeschlagene Tätigkeiten, mit Komma getrennt', taet),
+    h('label', {}, 'Vorgeschlagene Felder, mit Komma getrennt', felder),
+    h('div', { class: 'knoepfe' },
+      alt && !benutzt ? h('button', { type: 'button', class: 'knopf knopf-gefahr', text: 'Gruppe löschen', onclick: async () => {
+        const stein = { ...alt, geloescht: true, geaendert: isoLokal() };
+        await db.setzen('vorlagen', stein); zustand.vorlagen.set(stein.id, stein); tafelZurueck(); tafelNeu();
+      } }) : null,
+      h('span', { class: 'fuss-luecke' }),
+      h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'v-speichern', text: 'Speichern', onclick: async () => {
+        const neuerName = gruppe.value.trim();
+        if (!neuerName) { meldung('Die Gruppe braucht einen Namen.'); return; }
+        if (vorlagenListe().some(x => x.gruppe === neuerName && x.id !== v.id)) { meldung('Diese Gruppe gibt es schon.'); return; }
+        const neu = { ...v, gruppe: neuerName, typ: typ.value,
+          ueberschriften: v.ueberschriften.filter(u => u.titel.trim()).map(u => ({ ebene: u.ebene, titel: u.titel.trim() })),
+          taetigkeiten: taet.value.split(',').map(x => x.trim()).filter(Boolean),
+          felder: felder.value.split(',').map(x => x.trim()).filter(Boolean),
+          erstellt: alt?.erstellt || isoLokal(), geaendert: isoLokal() };
+        await db.setzen('vorlagen', neu); zustand.vorlagen.set(neu.id, neu);
+        // Umbenannte Gruppe: Seiten dieser Gruppe mitnehmen
+        if (alt && alt.gruppe !== neuerName) for (const s of sichtbareSeiten().filter(x => x.gruppe === alt.gruppe)) await seiteAendern(s.id, n => { n.gruppe = neuerName; });
+        tafelZurueck(); tafelNeu(); meldung('Vorlage gespeichert.');
+      } }))];
+}
+
+/* ---------------------------------------------------------------------------
+   12. Art markieren
+   Eine Markierung ist eine Beobachtung mit Verweis auf eine Seite ("arten").
+   Die Artenauswahl dient auch dem vollen Editor.
+   --------------------------------------------------------------------------- */
+let artWahlRueckruf = null;
+
+function artWahlOeffnen(rueckruf, titel = 'Art wählen') {
+  artWahlRueckruf = rueckruf;
+  $('#artwahl-titel').textContent = titel;
+  $('#artwahl-suche').value = '';
+  artWahlZeichnen();
+  $('#artwahl').hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#artwahl-suche').focus(), 50);
+}
+function artWahlSchliessen() {
+  $('#artwahl').hidden = true;
+  artWahlRueckruf = null;
+  if ($('#editor').hidden && $('#tafel').hidden) document.body.style.overflow = '';
+}
+function artGewaehlt(id) {
+  const r = artWahlRueckruf;
+  artWahlSchliessen();
+  if (r) r(id);
+}
+function artWahlZeichnen() {
+  const q = $('#artwahl-suche').value.trim().toLowerCase();
+  const zaehler = new Map();
+  for (const e of sichtbare()) for (const a of e.arten || []) zaehler.set(a, (zaehler.get(a) || 0) + 1);
+  const arten = sichtbareSeiten().filter(s => s.typ === 'art')
+    .filter(s => !q || [s.titel, s.name, s.gruppe, (s.tags || []).join(' ')].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (zaehler.get(b.id) || 0) - (zaehler.get(a.id) || 0) || a.titel.localeCompare(b.titel, 'de'))
+    .slice(0, 80);
+  $('#artwahl-liste').replaceChildren(...arten.map(s => h('button', { type: 'button', class: 'art-zeile', onclick: () => artGewaehlt(s.id) },
+    h('span', { class: 'wiss', text: s.titel }), s.name ? h('span', { text: s.name }) : null, h('span', { class: 'daten blass', text: s.gruppe }))));
+  const exakt = q && sichtbareSeiten().some(s => s.titel.toLowerCase() === q || (s.name || '').toLowerCase() === q);
+  const neuBox = $('#artwahl-neu');
+  neuBox.hidden = !q || exakt;
+  if (!neuBox.hidden) {
+    const roh = $('#artwahl-suche').value.trim();
+    let zuletzt = 'Pflanze';
+    try { zuletzt = localStorage.getItem('logbuch.letzteGruppe') || zuletzt; } catch (_) { /* Standard */ }
+    const gruppe = h('select', { id: 'artwahl-gruppe', 'aria-label': 'Gruppe' }, vorlagenListe().filter(v => v.typ === 'art').map(v => h('option', { value: v.gruppe, text: v.gruppe, selected: v.gruppe === zuletzt })));
+    neuBox.replaceChildren(
+      h('p', {}, `„${roh}“ gibt es noch nicht.`),
+      h('div', { class: 'reihe2b' }, gruppe, h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'artwahl-anlegen', text: 'Als neue Art anlegen', onclick: async () => {
+        const s = seiteAusVorlage(vorlageFuer(gruppe.value), roh);
+        await seiteSpeichernRoh(s);
+        try { localStorage.setItem('logbuch.letzteGruppe', gruppe.value); } catch (_) { /* egal */ }
+        artGewaehlt(s.id);
+      } })));
+  }
+  $('#artwahl-leer').hidden = arten.length > 0 || !!q;
+}
+
+/** Chips der verknüpften Arten im Editor */
+function artenChipsZeichnen() {
+  if (!entwurf) return;
+  $('#f-arten').replaceChildren(...entwurf.arten.map(id => {
+    const s = zustand.seiten.get(id);
+    if (!s || s.geloescht) return null;
+    return h('span', { class: 'chip art-chip' }, h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), s.name ? ' · ' + s.name : '',
+      h('button', { type: 'button', class: 'chip-weg', 'aria-label': `${s.titel} entfernen`, text: '×', onclick: () => { entwurf.arten = entwurf.arten.filter(x => x !== id); artenChipsZeichnen(); } }));
+  }).filter(Boolean));
+}
+
+/* ---------------------------------------------------------------------------
+   13. Jahr: was im gewählten Monat ansteht, und was in diesem Monat beobachtet wurde
+   --------------------------------------------------------------------------- */
+function jahrZeichnen() {
+  const j = zustand.jahr;
+  chipReihe($('#j-monate'), MONATE_KURZ.map((m, i) => [i + 1, m, null]), m => j.monat === m, m => { j.monat = m; jahrZeichnen(); });
+  const seiten = sichtbareSeiten();
+  const taetZahl = new Map();
+  for (const s of seiten) for (const t of s.taetigkeiten || []) if ((t.monate || []).length) taetZahl.set(t.name, (taetZahl.get(t.name) || 0) + 1);
+  for (const m of [...j.modi]) if (!taetZahl.has(m)) j.modi.delete(m);
+  const taetNamen = [...taetZahl.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'));
+  chipReihe($('#j-modi'), taetNamen.map(([n, z]) => [n, n, z]), n => j.modi.has(n), n => { j.modi.has(n) ? j.modi.delete(n) : j.modi.add(n); jahrZeichnen(); });
+  chipReihe($('#j-gruppen'), alleGruppen().map(g => [g, g, null]), g => j.gruppe === g, g => { j.gruppe = j.gruppe === g ? null : g; jahrZeichnen(); });
+  const tagZahl = new Map();
+  for (const s of seiten) for (const t of s.tags || []) tagZahl.set(t, (tagZahl.get(t) || 0) + 1);
+  for (const t of [...j.tags]) if (!tagZahl.has(t)) j.tags.delete(t);
+  chipReihe($('#j-tags'), [...tagZahl.entries()].sort((a, b) => b[1] - a[1]).map(([t, n]) => [t, '#' + t, n]), t => j.tags.has(t), t => { j.tags.has(t) ? j.tags.delete(t) : j.tags.add(t); jahrZeichnen(); });
+
+  const passend = seiten.filter(s => !j.gruppe || s.gruppe === j.gruppe).filter(s => [...j.tags].every(t => (s.tags || []).includes(t)));
+  const namen = (j.modi.size ? taetNamen.filter(([n]) => j.modi.has(n)) : taetNamen).map(([n]) => n);
+  const bloecke = [];
+  for (const name of namen) {
+    const treffer = passend.filter(s => (s.taetigkeiten || []).some(t => t.name === name && (t.monate || []).includes(j.monat)))
+      .sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
+    if (!treffer.length) continue;
+    bloecke.push(h('section', { class: 'jahr-block' }, h('h3', { text: `${name} (${treffer.length})` }),
+      h('div', { class: 'liste' }, treffer.map(s => {
+        const t = s.taetigkeiten.find(x => x.name === name);
+        return h('button', { type: 'button', class: 'eintrag jahr-zeile', onclick: () => seiteOeffnen(s.id) },
+          h('div', { class: 'eintrag-text' },
+            h('div', { class: 'eintrag-kopf' }, h('span', { class: 'eintrag-ort' + (s.typ === 'art' ? ' wiss' : ''), text: s.titel }), s.name ? h('span', { class: 'blass', text: s.name }) : null),
+            monatsLeiste(t.monate, j.monat),
+            h('p', { class: 'eintrag-meta daten', text: `${s.gruppe} · ${name}: ${monateText(t.monate)}` })));
+      }))));
+  }
+  $('#j-liste').replaceChildren(...(bloecke.length ? bloecke : [h('div', { class: 'leer' },
+    h('p', { text: taetNamen.length ? `Für ${MONATE[j.monat - 1]} passt nichts zu dieser Auswahl.` : 'Noch keine Tätigkeiten eingetragen.' }),
+    h('p', { class: 'blass', text: 'Tätigkeiten mit Monaten trägst du bei einer Seite in Gelesen unter „Bearbeiten“ → „Kopf bearbeiten“ ein, z. B. Aussaat März–April.' }))]));
+
+  // Beobachtet in diesem Monat, nach Jahren
+  const imMonat = sichtbare().filter(e => e.zeitpunkt && new Date(e.zeitpunkt).getMonth() + 1 === j.monat)
+    .sort((a, b) => zeitWert(b.zeitpunkt) - zeitWert(a.zeitpunkt));
+  $('#j-beobachtet-titel').textContent = `Im ${MONATE[j.monat - 1]} beobachtet`;
+  const jahre = new Map();
+  for (const e of imMonat) { const y = new Date(e.zeitpunkt).getFullYear(); if (!jahre.has(y)) jahre.set(y, []); jahre.get(y).push(e); }
+  $('#j-beobachtet').replaceChildren(...(imMonat.length ? [...jahre.entries()].map(([y, liste]) => h('section', { class: 'jahr-block' },
+    h('h4', { text: `${y} (${liste.length})` }),
+    h('ul', { class: 'begegnung-liste' }, liste.slice(0, 50).map(e => h('li', {}, h('button', { type: 'button', class: 'knopf-text', onclick: () => editorOeffnen(e.id) },
+      h('span', { class: 'daten', text: new Date(e.zeitpunkt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) }), ' ',
+      [artenNamen(e.arten).join(', '), (e.beobachtung || '').slice(0, 70)].filter(Boolean).join(' · ') || '(ohne Text)')))))) :
+    [h('p', { class: 'blass', text: 'In diesem Monat gibt es noch keine Einträge.' })]));
+}
+
+/* ---------------------------------------------------------------------------
+   14. Seiten zusammenführen
+   Regeln: gleiche Fassung -> nichts zu tun. Kennt die eine Seite die Fassung der
+   anderen als Vorfahren, ist sie eine Weiterentwicklung und gewinnt. Sonst wurde
+   gleichzeitig geändert: die neuere Fassung wird angezeigt, die andere als
+   "konflikt" aufgehoben, bis jemand sie abschnittsweise zusammenführt.
+   --------------------------------------------------------------------------- */
+function verlaufVereinen(a = [], b = []) {
+  const m = new Map();
+  for (const v of [...(a || []), ...(b || [])]) if (v?.fassung) m.set(v.fassung, v);
+  return [...m.values()].sort((x, y) => zeitWert(x.geaendert) - zeitWert(y.geaendert)).slice(-VERLAUF_MAX);
+}
+const vorfahrenVereinen = (...listen) => [...new Set(listen.flat().filter(Boolean))].slice(-VORFAHREN_MAX);
+
+function seiteZusammenfuehren(lokal, fremd) {
+  if (!lokal) return { seite: fremd, art: fremd.geloescht ? 'unveraendert' : 'neu', speichern: true };
+  if (lokal.geloescht || fremd.geloescht) {
+    if (zeitWert(fremd.geaendert) > zeitWert(lokal.geaendert)) return { seite: fremd, art: fremd.geloescht ? 'geloescht' : 'aktualisiert', speichern: true };
+    return { seite: lokal, art: 'unveraendert', speichern: false };
+  }
+  if (fremd.fassung === lokal.fassung) {
+    const verlauf = verlaufVereinen(lokal.verlauf, fremd.verlauf);
+    return { seite: { ...lokal, verlauf }, art: 'unveraendert', speichern: verlauf.length !== (lokal.verlauf || []).length };
+  }
+  const fremdKennt = new Set(fremd.vorfahren || []), lokalKennt = new Set(lokal.vorfahren || []);
+  if (fremdKennt.has(lokal.fassung)) {
+    const lokalerKonfliktOffen = lokal.konflikt && !fremdKennt.has(lokal.konflikt.fassung) && lokal.konflikt.fassung !== fremd.fassung;
+    return { seite: { ...fremd, verlauf: verlaufVereinen(lokal.verlauf, fremd.verlauf), vorfahren: vorfahrenVereinen(lokal.vorfahren, fremd.vorfahren),
+      konflikt: fremd.konflikt || (lokalerKonfliktOffen ? lokal.konflikt : null) }, art: 'aktualisiert', speichern: true };
+  }
+  if (lokalKennt.has(fremd.fassung)) {
+    const verlauf = verlaufVereinen(lokal.verlauf, fremd.verlauf);
+    return { seite: { ...lokal, verlauf }, art: 'unveraendert', speichern: verlauf.length !== (lokal.verlauf || []).length };
+  }
+  if (inhaltGleich(lokal, fremd)) {
+    return { seite: { ...lokal, vorfahren: vorfahrenVereinen(lokal.vorfahren, fremd.vorfahren, [fremd.fassung]), verlauf: verlaufVereinen(lokal.verlauf, fremd.verlauf) }, art: 'unveraendert', speichern: true };
+  }
+  const [vorne, hinten] = zeitWert(fremd.geaendert) > zeitWert(lokal.geaendert) ? [fremd, lokal] : [lokal, fremd];
+  const seite = { ...vorne, verlauf: verlaufVereinen(lokal.verlauf, fremd.verlauf), vorfahren: vorfahrenVereinen(lokal.vorfahren, fremd.vorfahren, [hinten.fassung]), konflikt: schnappschuss(hinten) };
+  // Gab es schon einen offenen Konflikt, bleibt dessen Stand wenigstens im Verlauf
+  for (const k of [lokal.konflikt, fremd.konflikt]) if (k && k.fassung !== hinten.fassung) seite.verlauf = verlaufVereinen(seite.verlauf, [k]);
+  return { seite, art: 'konflikt', speichern: true };
+}
+
+/** Zeilenweiser Vergleich (längste gemeinsame Teilfolge) -> [{art: 'gleich'|'a'|'b', zeile}] */
+function zeilenDiff(a, b) {
+  const A = String(a || '').split('\n'), B = String(b || '').split('\n');
+  if (!a) A.length = 0;
+  if (!b) B.length = 0;
+  const n = A.length, m = B.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const aus = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (A[i] === B[j]) { aus.push({ art: 'gleich', zeile: A[i] }); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) aus.push({ art: 'a', zeile: A[i++] });
+    else aus.push({ art: 'b', zeile: B[j++] });
+  }
+  while (i < n) aus.push({ art: 'a', zeile: A[i++] });
+  while (j < m) aus.push({ art: 'b', zeile: B[j++] });
+  return aus;
+}
+/** "Beide": alle Zeilen aus beiden Fassungen, in der Reihenfolge des Vergleichs */
+const zeilenVereinen = (a, b) => zeilenDiff(a, b).map(d => d.zeile).join('\n');
+
+function felderVereinen(a = [], b = []) {
+  const m = new Map((a || []).map(f => [f.name, { ...f }]));
+  for (const f of b || []) {
+    if (!m.has(f.name)) m.set(f.name, { ...f });
+    else if (f.wert && m.get(f.name).wert !== f.wert) m.get(f.name).wert = [m.get(f.name).wert, f.wert].filter(Boolean).join('; ');
+  }
+  return [...m.values()];
+}
+function taetigkeitenVereinen(a = [], b = []) {
+  const m = new Map((a || []).map(t => [t.name, { name: t.name, monate: [...t.monate] }]));
+  for (const t of b || []) {
+    if (!m.has(t.name)) m.set(t.name, { name: t.name, monate: [...t.monate] });
+    else m.get(t.name).monate = [...new Set([...m.get(t.name).monate, ...t.monate])].sort((x, y) => x - y);
+  }
+  return [...m.values()];
+}
+
+/** Stellt die Teile zusammen, die sich unterscheiden (A = angezeigte Fassung, B = aufgehobene) */
+function seitenVergleich(A, B) {
+  const teile = [];
+  const wert = (key, label) => { if ((A[key] ?? '') !== (B[key] ?? '')) teile.push({ key, label, art: 'wert', a: A[key] ?? '', b: B[key] ?? '' }); };
+  wert('titel', 'Titel'); wert('name', 'Deutscher Name'); wert('gruppe', 'Gruppe'); wert('geprueft', 'Zuletzt geprüft');
+  const felderText = f => (f || []).map(x => `${x.name}: ${x.wert}`).join('\n');
+  const taetText = t => (t || []).map(x => `${x.name}: ${monateText(x.monate)}`).join('\n');
+  if (felderText(A.felder) !== felderText(B.felder)) teile.push({ key: 'felder', label: 'Felder', art: 'text', a: felderText(A.felder), b: felderText(B.felder) });
+  if (taetText(A.taetigkeiten) !== taetText(B.taetigkeiten)) teile.push({ key: 'taetigkeiten', label: 'Tätigkeiten', art: 'text', a: taetText(A.taetigkeiten), b: taetText(B.taetigkeiten) });
+  const ta = abschnitteAus(A.text), tb = abschnitteAus(B.text);
+  if (ta.einleitung !== tb.einleitung) teile.push({ key: 'einleitung', label: 'Text vor dem ersten Abschnitt', art: 'text', a: ta.einleitung, b: tb.einleitung });
+  const ka = abschnittSchluessel(ta.abschnitte), kb = abschnittSchluessel(tb.abschnitte);
+  const mapA = new Map(ka.map((k, i) => [k, ta.abschnitte[i]])), mapB = new Map(kb.map((k, i) => [k, tb.abschnitte[i]]));
+  const reihenfolge = [...ka];
+  kb.forEach((k, i) => {
+    if (reihenfolge.includes(k)) return;
+    const vor = i ? kb[i - 1] : null;
+    const pos = vor && reihenfolge.includes(vor) ? reihenfolge.indexOf(vor) + 1 : (vor ? reihenfolge.length : 0);
+    reihenfolge.splice(pos, 0, k);
+  });
+  const abschnitte = reihenfolge.map(k => ({ key: 'abschnitt:' + k, label: k, art: 'abschnitt', a: mapA.get(k) || null, b: mapB.get(k) || null }));
+  for (const x of abschnitte) x.gleich = !!(x.a && x.b && x.a.inhalt === x.b.inhalt && x.a.ebene === x.b.ebene);
+  return { teile, abschnitte, einleitungA: ta.einleitung, einleitungB: tb.einleitung };
+}
+
+/** Baut aus der Auswahl je Teil den zusammengeführten Inhalt */
+function zusammengefuehrterInhalt(A, B, vergleich, wahl) {
+  const w = (key, standard = 'beide') => wahl.get(key) || standard;
+  const r = JSON.parse(JSON.stringify(A));
+  let einleitung = vergleich.einleitungA;
+  for (const t of vergleich.teile) {
+    const x = w(t.key, t.art === 'wert' ? 'a' : 'beide');
+    if (t.key === 'felder') r.felder = x === 'a' ? A.felder : x === 'b' ? B.felder : felderVereinen(A.felder, B.felder);
+    else if (t.key === 'taetigkeiten') r.taetigkeiten = x === 'a' ? A.taetigkeiten : x === 'b' ? B.taetigkeiten : taetigkeitenVereinen(A.taetigkeiten, B.taetigkeiten);
+    else if (t.key === 'einleitung') einleitung = x === 'a' ? t.a : x === 'b' ? t.b : zeilenVereinen(t.a, t.b);
+    else r[t.key] = x === 'b' ? B[t.key] : A[t.key];
+  }
+  r.tags = [...new Set([...(A.tags || []), ...(B.tags || [])])];
+  const medien = new Map([...(A.medien || []), ...(B.medien || [])].map(m => [m.id, m]));
+  r.medien = [...medien.values()];
+  const abschnitte = [];
+  for (const x of vergleich.abschnitte) {
+    if (x.gleich) { abschnitte.push(x.a); continue; }
+    const wahlX = w(x.key);
+    if (wahlX === 'a') { if (x.a) abschnitte.push(x.a); }
+    else if (wahlX === 'b') { if (x.b) abschnitte.push(x.b); }
+    else if (x.a && x.b) abschnitte.push({ ebene: x.a.ebene, titel: x.a.titel, inhalt: zeilenVereinen(x.a.inhalt, x.b.inhalt) });
+    else abschnitte.push(x.a || x.b);
+  }
+  r.text = textAus({ einleitung, abschnitte });
+  return r;
+}
+
+async function zusammenfuehrenSpeichern(id, inhalt) {
+  const s = zustand.seiten.get(id);
+  if (!s?.konflikt) return;
+  const neu = JSON.parse(JSON.stringify(s));
+  Object.assign(neu, JSON.parse(JSON.stringify(inhalt)));
+  neu.verlauf = verlaufVereinen(s.verlauf, [schnappschuss(s), s.konflikt]);
+  neu.vorfahren = vorfahrenVereinen(s.vorfahren, [s.fassung, s.konflikt.fassung]);
+  neu.konflikt = null;
+  neu.fassung = neueId();
+  neu.geaendert = isoLokal();
+  neu.bearbeitet_von = zustand.einstellungen.autor || '';
+  await seiteSpeichernRoh(neu);
+}
+
+function zusammenfuehrenOeffnen(id) {
+  const wahl = new Map();
+  tafelZeigen(() => zusammenfuehrenAnsicht(id, wahl));
+}
+
+function diffAnzeige(a, b) {
+  return h('div', { class: 'diff' }, zeilenDiff(a, b).map(d => h('div', { class: 'diff-zeile ' + d.art },
+    h('span', { class: 'diff-marke', text: d.art === 'a' ? 'A' : d.art === 'b' ? 'B' : '' }), h('span', { text: d.zeile || ' ' }))));
+}
+
+function zusammenfuehrenAnsicht(id, wahl) {
+  const s = zustand.seiten.get(id);
+  if (!s?.konflikt) return [tafelKopf('Zusammenführen'), h('p', { text: 'Hier gibt es nichts mehr zusammenzuführen.' })];
+  const A = inhaltVon(s), B = s.konflikt.inhalt;
+  const vergleich = seitenVergleich(A, B);
+  const nameA = `${datumText(s.geaendert)}${s.bearbeitet_von ? ', ' + s.bearbeitet_von : ''} (angezeigt)`;
+  const nameB = `${datumText(s.konflikt.geaendert)}${s.konflikt.bearbeitet_von ? ', ' + s.konflikt.bearbeitet_von : ''}`;
+  const auswahl = (key, standard, mitBeide = true) => {
+    const aktuell = wahl.get(key) || standard;
+    return h('div', { class: 'chips wahl', role: 'group', 'aria-label': 'Fassung wählen' },
+      [['a', 'Fassung A'], ['b', 'Fassung B'], ...(mitBeide ? [['beide', 'Beide']] : [])].map(([w, t]) => h('button', {
+        type: 'button', class: 'chip', 'aria-pressed': String(aktuell === w), 'data-wahl': w,
+        onclick: () => { wahl.set(key, w); tafelNeu(); },
+      }, t)));
+  };
+  const karten = [];
+  for (const t of vergleich.teile) {
+    karten.push(h('section', { class: 'zf-teil', 'data-teil': t.key }, h('h3', { text: t.label }),
+      t.art === 'wert' ? h('div', { class: 'diff' }, h('div', { class: 'diff-zeile a' }, h('span', { class: 'diff-marke', text: 'A' }), h('span', { text: String(t.a) || '(leer)' })),
+        h('div', { class: 'diff-zeile b' }, h('span', { class: 'diff-marke', text: 'B' }), h('span', { text: String(t.b) || '(leer)' }))) : diffAnzeige(t.a, t.b),
+      auswahl(t.key, t.art === 'wert' ? 'a' : 'beide', t.art !== 'wert')));
+  }
+  let gleich = 0;
+  for (const x of vergleich.abschnitte) {
+    if (x.gleich) { gleich++; continue; }
+    const nur = !x.a ? 'Nur in Fassung B' : !x.b ? 'Nur in Fassung A' : '';
+    karten.push(h('section', { class: 'zf-teil', 'data-teil': x.key }, h('h3', { text: x.label }),
+      nur ? h('p', { class: 'hilfe', text: nur }) : null,
+      diffAnzeige(x.a?.inhalt || '', x.b?.inhalt || ''),
+      auswahl(x.key, 'beide')));
+  }
+  return [tafelKopf('Zusammenführen'),
+    h('h2', { text: s.titel }),
+    h('p', { class: 'hilfe', text: 'Die Seite wurde auf zwei Geräten geändert. Wähle je Teil, was bleiben soll. „Beide“ behält alle Zeilen aus beiden Fassungen. Tags und Fotos werden zusammengelegt. Beide Ausgangsfassungen bleiben im Verlauf.' }),
+    h('div', { class: 'diff-legende' }, h('span', { class: 'diff-zeile a' }, h('span', { class: 'diff-marke', text: 'A' }), nameA),
+      h('span', { class: 'diff-zeile b' }, h('span', { class: 'diff-marke', text: 'B' }), nameB)),
+    ...karten,
+    gleich ? h('p', { class: 'blass klein', text: `${gleich} Abschnitt${gleich > 1 ? 'e sind' : ' ist'} in beiden Fassungen gleich.` }) : null,
+    h('div', { class: 'knoepfe' },
+      h('button', { type: 'button', class: 'knopf', text: 'Später', onclick: tafelZurueck }),
+      h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'zf-speichern', text: 'Zusammenführen', onclick: async () => {
+        await zusammenfuehrenSpeichern(id, zusammengefuehrterInhalt(A, B, vergleich, wahl));
+        tafelZurueck(); meldung('Zusammengeführt. Beide Fassungen stehen im Verlauf.');
+      } }))];
+}
+
+/** Lesbare Markdown-Fassung einer Seite für das Archiv (ähnlich einem Notion-Export) */
+function seiteAlsMarkdown(s) {
+  const z = [`# ${s.titel}`, ''];
+  if (s.name) z.push(`Name: ${s.name}`);
+  z.push(`Gruppe: ${s.gruppe}`);
+  if ((s.tags || []).length) z.push(`Tags: ${s.tags.join(', ')}`);
+  for (const t of s.taetigkeiten || []) if ((t.monate || []).length) z.push(`${t.name}: ${t.monate.map(m => MONATE[m - 1]).join(', ')}`);
+  for (const f of s.felder || []) if (f.wert) z.push(`${f.name}: ${f.wert}`);
+  z.push(`Zuletzt geprüft: ${s.geprueft || 'nicht angegeben'}`);
+  z.push(`id: ${s.id}`, '', '> Gelesenes aus Quellen, kein gesichertes Wissen.', '');
+  if (s.text) z.push(s.text.trim(), '');
+  return z.join('\n');
+}
+
+/* ---------------------------------------------------------------------------
    10. Start
    --------------------------------------------------------------------------- */
 function ereignisseVerbinden() {
   for (const b of document.querySelectorAll('.reiter button')) b.addEventListener('click', () => ansichtWechseln(b.dataset.ansicht));
   $('#suche').addEventListener('input', ev => { zustand.filter.text = ev.target.value; listeZeichnen(); if (zustand.ansicht === 'karte') karteNeuZeichnen(); });
-  $('#neu').addEventListener('click', () => editorOeffnen());
+  $('#neu').addEventListener('click', () => {
+    const offen = $('#neu-menue').hidden;
+    $('#neu-menue').hidden = !offen;
+    $('#neu').setAttribute('aria-expanded', String(offen));
+  });
+  document.addEventListener('click', ev => {
+    if (!$('#neu-menue').hidden && !ev.target.closest('#neu-menue, #neu')) { $('#neu-menue').hidden = true; $('#neu').setAttribute('aria-expanded', 'false'); }
+  });
+  $('#neu-markieren').addEventListener('click', () => { $('#neu-menue').hidden = true; artWahlOeffnen(id => editorOeffnen(null, null, { arten: [id], kompakt: true, markierung: true }), 'Art markieren'); });
+  $('#neu-beobachtung').addEventListener('click', () => { $('#neu-menue').hidden = true; editorOeffnen(); });
+  $('#neu-seite').addEventListener('click', () => { $('#neu-menue').hidden = true; neueSeiteDialog(); });
+  $('#menue-archiv').addEventListener('click', () => ansichtWechseln(zustand.ansicht === 'archiv' ? 'liste' : 'archiv'));
+  $('#g-suche').addEventListener('input', ev => { zustand.gelesenFilter.text = ev.target.value; gelesenZeichnen(); });
+  $('#g-neu').addEventListener('click', () => neueSeiteDialog('', zustand.gelesenFilter.gruppe || ''));
+  $('#g-vorlagen').addEventListener('click', () => tafelZeigen(vorlagenUebersicht));
+  $('#artwahl-zu').addEventListener('click', artWahlSchliessen);
+  $('#artwahl-suche').addEventListener('input', artWahlZeichnen);
+  $('#artwahl-suche').addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    const erste = $('#artwahl-liste .art-zeile');
+    if (erste) erste.click(); else $('#artwahl-anlegen')?.click();
+  });
+  $('#f-art-hinzu').addEventListener('click', () => artWahlOeffnen(id => { if (entwurf && !entwurf.arten.includes(id)) entwurf.arten.push(id); artenChipsZeichnen(); }));
+  $('#editor-mehr').addEventListener('click', () => $('#editor').classList.remove('kompakt'));
 
   $('#editor-form').addEventListener('submit', ev => { ev.preventDefault(); eintragSpeichern(); });
   $('#editor-zu').addEventListener('click', editorSchliessen);
@@ -2027,14 +3682,20 @@ function ereignisseVerbinden() {
   $('#ton-aufnahme').addEventListener('click', tonAufnahmeUmschalten);
   for (const id of ['#f-kamera', '#f-bilder']) $(id).addEventListener('change', ev => { fotosHinzufuegen([...ev.target.files]); ev.target.value = ''; });
   $('#f-tondatei').addEventListener('change', ev => { const f = ev.target.files[0]; if (f) tonHinzufuegen(f, f.name); ev.target.value = ''; });
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#editor').hidden) editorSchliessen(); });
+  for (const id of ['#f-videokamera', '#f-video']) $(id).addEventListener('change', ev => { videoHinzufuegen(ev.target.files[0]); ev.target.value = ''; });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape') return;
+    if (!$('#artwahl').hidden) artWahlSchliessen();
+    else if (!$('#editor').hidden) editorSchliessen();
+    else if (!$('#tafel').hidden) tafelZurueck();
+  });
 
   $('#export').addEventListener('click', exportieren);
   $('#auszug-alle').addEventListener('click', () => { sichtbare().forEach(e => auszugWahl.add(e.id)); auszugListeZeichnen(); });
   $('#auszug-filter').addEventListener('click', () => { auszugWahl.clear(); gefilterteEintraege().forEach(e => auszugWahl.add(e.id)); auszugListeZeichnen(); });
   $('#auszug-keine').addEventListener('click', () => { auszugWahl.clear(); auszugListeZeichnen(); });
   $('#auszug-export').addEventListener('click', auszugExportieren);
-  for (const id of ['#a-ort', '#a-autor', '#a-wetter', '#a-fotos', '#a-ton']) $(id).addEventListener('change', auszugZusammenfassen);
+  for (const id of ['#a-ort', '#a-autor', '#a-wetter', '#a-fotos', '#a-ton', '#a-video']) $(id).addEventListener('change', auszugZusammenfassen);
   $('#import').addEventListener('change', async ev => {
     const datei = ev.target.files[0];
     ev.target.value = '';
@@ -2053,6 +3714,7 @@ function ereignisseVerbinden() {
   $('#e-autor').addEventListener('change', ev => einstellungSetzen('autor', ev.target.value.trim()));
   $('#e-fotos').addEventListener('change', ev => einstellungSetzen('fotoVerkleinern', ev.target.checked));
   $('#e-kartenbild').addEventListener('change', ev => { einstellungSetzen('kartenbild', ev.target.checked); karteNeuZeichnen(); });
+  $('#e-autowetter').addEventListener('change', ev => einstellungSetzen('autoWetter', ev.target.checked));
 }
 
 async function start() {
@@ -2060,11 +3722,14 @@ async function start() {
   try { db = idbSpeicher(await idbOeffnen()); } catch (_) { db = speicherImArbeitsspeicher(); }
   await einstellungenLaden();
   try { for (const e of await db.alle('eintraege')) zustand.eintraege.set(e.id, e); } catch (_) { /* leer */ }
+  try { for (const x of await db.alle('seiten')) zustand.seiten.set(x.id, x); } catch (_) { /* leer */ }
+  try { for (const x of await db.alle('vorlagen')) zustand.vorlagen.set(x.id, x); } catch (_) { /* leer */ }
+  await standardVorlagenAnlegen();
   ereignisseVerbinden();
   let ansicht = 'liste';
   try { ansicht = localStorage.getItem('logbuch.ansicht') || 'liste'; } catch (_) { /* Standard */ }
   allesZeichnen();
-  ansichtWechseln(['liste', 'karte', 'archiv'].includes(ansicht) ? ansicht : 'liste');
+  ansichtWechseln(ANSICHTEN.includes(ansicht) ? ansicht : 'liste');
   // Offline-Fähigkeit: Service Worker nur in der installierten Fassung (https), nicht in der Vorschau
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !inClaude()) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Cache weiter */ });
