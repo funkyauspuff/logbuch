@@ -1,6 +1,6 @@
 # Logbuch – Anforderungen für die Wissensbasis
 
-Stand: 31. Dezember 2026, zweite Fassung. Grundlage: Gespräch und Notion-Exporte (Calendula officinalis,
+Stand: 31. Dezember 2026, dritte Fassung (nach dem ersten Ausprobieren von Stufe 1). Grundlage: Gespräch und Notion-Exporte (Calendula officinalis,
 Pleurotus ostreatus, Ocypus olens, Indikatorpflanzen und Seiten über Töpfe).
 
 ## Ziel
@@ -87,6 +87,44 @@ nicht bewertet.
   gruppiert, damit man z. B. verschiedene Sommer vergleichen kann.
 - D4. Bekannte Orte sind auf der Karte als eigene, filterbare Ebene sichtbar.
 
+### I. Startseite (ersetzt den Reiter „Einträge“)
+- I1. Die Startseite gibt einen geordneten, schnellen Überblick über alles und ist der Ankerpunkt
+  der App. Reiter: **Start**, Karte, Gelesen, Jahr; Archiv im Menü oben rechts.
+- I2. Oben eine Suchleiste über alles: Beobachtungen, Seiten in Gelesen (später Orte und Projekte).
+  Wer weiß, was er sucht, kommt von hier mit wenigen Tipps hin. Tags werden beim Tippen
+  vorgeschlagen (siehe K).
+- I3. Darunter aufklappbare Bereiche; welche offen sind, merkt sich das Gerät:
+  - **Möglichkeiten im <Monat>**, unterteilt in **Säen**, **Ernten** und **Beobachten**
+    (z. B. Blüte, Fruchtkörper, Brutzeit), mit Sprung zur Seite.
+  - **Beobachtungen**: alle Einträge, neueste zuerst, mit Filtern. Über die Startseite müssen
+    **alle** Einträge erreichbar sein (weiterblättern statt abschneiden).
+  - **Gelesen**: nach Gruppen geordnet (Pflanze, Pilz, Insekt …) mit Anzahl; aufklappbar bis zur Seite.
+  - später **Orte** und **Projekte**.
+- I4. Welche Tätigkeit zu Säen, Ernten oder Beobachten gehört, ist anpassbar
+  (Vorschlag: Aussaat und Pflanzen → Säen; Ernte → Ernten; alles andere → Beobachten).
+  Die Zuordnung reist im Archiv mit, damit beide Geräte dasselbe zeigen.
+
+### J. Karte als Ort der Orientierung
+- J1. Die Karte lässt sich über Tags und Kombinationen von Tags filtern (alle gewählten müssen
+  zutreffen).
+- J2. Zusätzlich zu den selbst vergebenen Tags gibt es **abgeleitete Tags**, die die App bei jedem
+  Filtern selbst bildet und nicht speichert (so veralten sie nie):
+  - für jede Beobachtung `beobachtung`, für Markierungen zusätzlich `markierung`;
+  - für verknüpfte Arten deren Gruppe (`pflanze`, `pilz`, `insekt` …), `art`, und die Tags der
+    Art-Seite (z. B. `essbar`). So zeigt „essbar + pilz“ auf der Karte, wo essbare Pilze gesehen
+    wurden;
+  - später `ort` und `projekt`.
+  Abgeleitete Tags sind in der Auswahl als solche erkennbar.
+- J3. Monatsmodus auf der Karte: wo Arten markiert oder beobachtet wurden, die im gewählten Monat
+  eine Tätigkeit haben (z. B. „Ernten im Oktober“). Entspricht C6.
+- J4. Punkte unterscheiden sich nach Art des Eintrags (Beobachtung, Markierung, später Ort).
+
+### K. Tags schneller eingeben
+- K1. In allen Suchleisten (Start, Karte, Gelesen) erscheinen beim Tippen passende Tags als
+  Vorschläge in einem Auswahlmenü; ein Tipp setzt den Tag als Filter.
+- K2. In Tag-Feldern (Beobachtung, Kopf einer Seite) werden vorhandene Tags beim Tippen
+  vorgeschlagen, damit keine Doppelungen durch Tippfehler entstehen (z. B. „growzellt“).
+
 ### H. Projekte
 - H1. Ein Projekt hat Titel, Text (abschnittsweise bearbeitbar), Tags und verknüpfte Orte, Arten
   und Seiten.
@@ -154,14 +192,21 @@ mit Stand) · Mögliche Verwechslungen · Quellen
 1. **Seiten, Vorlagen, erweiterte Beobachtung, Art markieren, Jahresliste, Zusammenführen mit
    Abschnittsvergleich** (A, B0, B, C1–C5, E1–E4, G) – *umgesetzt am 31. Dezember 2026*,
    dazu eigene Beobachtungen auf der Seite der Art (Wunsch vom selben Tag)
-2. **Bekannte Orte mit Zeitleiste, Karte mit Ebenen** (C6, D, E5)
-3. **Projekte** (H)
-4. **Notion-Import** (F)
+2. **Startseite, Karte mit Tag-Kombinationen und abgeleiteten Tags, Tag-Vorschläge, Monatsmodus
+   auf der Karte** (I, J, K, C6) – *umgesetzt am 31. Dezember 2026*; die Zuordnung der
+   Tätigkeiten (I4) steht im Reiter Jahr unter „Tätigkeiten zuordnen“
+3. **Bekannte Orte mit Zeitleiste und Kartenebene** (D, E5)
+4. **Projekte** (H)
+5. **Notion-Import** (F)
 
 ## Entscheidungen
 
 - Seiten werden abschnittsweise bearbeitet.
-- „Archiv“ wandert in ein Menü oben rechts; Reiter: Einträge, Karte, Seiten (Name offen), Jahr.
+- „Archiv“ wandert in ein Menü oben rechts; Reiter: Start, Karte, Gelesen, Jahr.
 
 - Der Reiter heißt **Gelesen**: ehrlich gegenüber dem, was selbst beobachtet und gedeutet ist.
+  Arten sind Seiten in Gelesen; es gibt keinen eigenen Bereich „Arten“.
+- Die Startseite ersetzt den Reiter „Einträge“; über sie sind alle Einträge erreichbar
+  (25 auf einmal, dann „Weitere zeigen“).
+- Abgeleitete Tags werden nie gespeichert und sind in der Auswahl gestrichelt umrandet.
 - Eigene Beobachtungen einer Art erscheinen auf ihrer Seite, sichtbar getrennt vom Gelesenen.

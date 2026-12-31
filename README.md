@@ -23,13 +23,22 @@ was selbst gedeutet und was von außen übernommen ist.
   Siehe [ARCHIVFORMAT.md](ARCHIVFORMAT.md).
 - **Zusammenführen**: Archive mehrerer Geräte oder Personen lassen sich laden.
   Einträge werden über ihre UUID erkannt; die neuere Fassung gewinnt; Löschungen übertragen sich.
+- **Start**: geordneter Überblick mit Suche über alles. Aufklappbare Bereiche: Möglichkeiten
+  des Monats (Säen, Ernten, Beobachten), alle Beobachtungen (seitenweise, keine geht verloren)
+  und Gelesen nach Gruppen. Das Gerät merkt sich, was offen ist.
+- **Tags mit Vorschlägen**: Beim Tippen in Suche und Tag-Feldern erscheinen vorhandene Tags.
+  Abgeleitete Tags (`beobachtung`, `markierung`, die Gruppe und die Tags einer verknüpften Art)
+  bildet die App beim Filtern selbst; so findet „pilz + essbar“ auch Beobachtungen ohne eigene Tags.
+- **Karte zur Orientierung**: Filter mit Tag-Kombinationen, Monatsmodus („Ernten im Oktober“),
+  Beobachtungen und Markierungen in unterschiedlichen Farben mit Legende.
 - **Gelesen**: Seiten aus anpassbaren Vorlagen je Gruppe, abschnittsweise bearbeitbar,
   mit Tags, Feldern, Tätigkeiten im Jahr (z. B. Aussaat März–April), Fotos, Verlauf und
   eigenen Beobachtungen der Art direkt auf der Seite.
 - **Art markieren**: bekannte Art wählen, Ort, Zeit und Wetter kommen automatisch. Neue Arten
   lassen sich direkt aus der Suche anlegen.
 - **Jahr**: Monat wählen und sehen, was ansteht (Aussaat, Ernte, Fruchtkörper …), gefiltert
-  nach Tätigkeit, Gruppe und Tags; dazu alles, was in diesem Monat beobachtet wurde.
+  nach Tätigkeit, Gruppe und Tags; dazu alles, was in diesem Monat beobachtet wurde. Hier wird
+  auch festgelegt, welche Tätigkeit auf der Startseite zu Säen, Ernten oder Beobachten gehört.
 - **Zusammenführen mit Vergleich**: Wurde dieselbe Seite auf zwei Geräten geändert, zeigt die
   App beide Fassungen Abschnitt für Abschnitt und man wählt A, B oder beide.
 - **Auszüge**: Ausgewählte Einträge lassen sich ohne Ort, Namen und Wetter weitergeben; Fotos und Ton werden dabei von Metadaten befreit.

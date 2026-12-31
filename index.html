@@ -376,6 +376,51 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .diff-legende { display: grid; gap: 4px; font-size: .85rem; }
 .diff-legende .diff-zeile { border-radius: 6px; font-family: var(--f-text); }
 
+/* ---------- Suche mit Vorschlägen ---------- */
+.suchfeld { position: relative; }
+.suche, #f-tags, #k-tags { scroll-margin-top: 150px; }
+.vorschlaege { position: absolute; z-index: 4; left: 0; right: 0; top: calc(100% + 4px); display: grid; background: var(--blatt);
+  border: 1px solid var(--linie); border-radius: var(--r); box-shadow: 0 8px 20px rgba(0, 0, 0, .16); overflow: hidden; }
+.vorschlag { display: flex; justify-content: space-between; gap: 10px; text-align: left; border: 0; background: none; color: var(--tinte);
+  font: 500 .95rem var(--f-text); padding: 10px 14px; cursor: pointer; }
+.vorschlag:hover, .vorschlag:focus-visible { background: var(--moos-hell); }
+.chip.abgeleitet { border-style: dashed; }
+.chip.aktiv { background: var(--moos-hell); border-color: var(--moos); display: inline-flex; align-items: center; gap: 4px; }
+.filter-hilfe { font-size: .8rem; color: var(--blass); }
+
+/* ---------- Startseite ---------- */
+.bereich { background: none; border: 0; border-top: 1px solid var(--linie); border-radius: 0; }
+.bereich > summary { list-style: none; cursor: pointer; padding: 14px 0; display: flex; align-items: baseline; gap: 10px; }
+.bereich > summary::-webkit-details-marker { display: none; }
+.bereich > summary::before { content: "▸"; color: var(--blass); transition: transform .15s; display: inline-block; width: 1em; }
+.bereich[open] > summary::before { transform: rotate(90deg); }
+.bereich-titel { font-family: var(--f-titel); font-weight: 700; font-size: 1.3rem; }
+.bereich-zahl { font-family: var(--f-daten); font-size: .8rem; color: var(--blass); }
+.bereich-inhalt { display: grid; gap: 10px; padding-bottom: 16px; }
+.gruppe-bereich { border: 1px solid var(--linie); border-radius: var(--r); background: var(--blatt); }
+.gruppe-bereich > summary { list-style: none; cursor: pointer; padding: 10px 14px; display: flex; justify-content: space-between; font-weight: 500; }
+.gruppe-bereich > summary::-webkit-details-marker { display: none; }
+.gruppe-bereich .start-liste { padding: 0 8px 8px; }
+.start-liste { display: grid; gap: 2px; }
+.start-seite { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; text-align: left; border: 0; background: none; color: var(--tinte);
+  font: inherit; padding: 7px 6px; border-radius: 6px; cursor: pointer; width: 100%; }
+.start-seite:hover { background: var(--kartengrund); }
+.start-seite .daten { margin-left: auto; }
+.monat-schalter { display: flex; align-items: center; gap: 8px; }
+.monat-schalter button { width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); font-size: 1.1rem; cursor: pointer; }
+.monat-schalter span { font-family: var(--f-titel); font-size: 1.1rem; min-width: 7em; text-align: center; }
+.kat-block { display: grid; gap: 4px; }
+.kat-block h3 { font-size: 1.05rem; font-family: var(--f-text); }
+.kat-block h3 .bereich-zahl { margin-left: 6px; }
+
+/* ---------- Karte: Monatsmodus und Legende ---------- */
+.karte-monat { display: grid; gap: 8px; padding-top: 12px; }
+.karte-legende { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: .82rem; color: var(--blass); margin-top: 6px; }
+.punkt { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.punkt.b { background: var(--bernstein); }
+.punkt.m { background: var(--moos); }
+.zuordnung-zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linie); }
+
 /* ---------- Meldung ---------- */
 .toast {
   position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
@@ -394,7 +439,7 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
     </div>
     <button type="button" class="kopf-menue" id="menue-archiv" aria-label="Archiv, Sichern und Einstellungen">Archiv</button>
     <nav class="reiter" role="tablist" aria-label="Ansicht">
-      <button type="button" role="tab" id="reiter-liste" data-ansicht="liste" aria-selected="true">Einträge</button>
+      <button type="button" role="tab" id="reiter-start" data-ansicht="start" aria-selected="true">Start</button>
       <button type="button" role="tab" id="reiter-karte" data-ansicht="karte" aria-selected="false">Karte</button>
       <button type="button" role="tab" id="reiter-gelesen" data-ansicht="gelesen" aria-selected="false">Gelesen</button>
       <button type="button" role="tab" id="reiter-jahr" data-ansicht="jahr" aria-selected="false">Jahr</button>
@@ -406,23 +451,62 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
   <div id="hinweise" class="liste" hidden></div>
 
   <div class="filter" id="filter">
-    <input type="search" id="suche" class="suche" placeholder="Suchen in Beobachtung, Deutung, Ort …" aria-label="Suchen" autocomplete="off">
-    <div class="chips" id="tag-filter" aria-label="Nach Tags filtern"></div>
+    <div class="suchfeld">
+      <input type="search" id="suche" class="suche" placeholder="Suchen in allem, Tags werden vorgeschlagen …" aria-label="Suchen" autocomplete="off" aria-controls="suche-vorschlaege">
+      <div class="vorschlaege" id="suche-vorschlaege" role="listbox" aria-label="Passende Tags" hidden></div>
+    </div>
+    <div class="chips" id="tag-aktiv" aria-label="Aktive Filter"></div>
+    <div class="chips" id="tag-filter" aria-label="Häufige Tags"></div>
+    <p class="filter-hilfe" id="filter-hilfe" hidden>Gestrichelt: abgeleitet aus der verknüpften Art oder der Art des Eintrags, nicht selbst vergeben.</p>
   </div>
 
-  <section id="ansicht-liste" aria-labelledby="reiter-liste">
-    <div id="liste" class="liste"></div>
-    <div id="leer" class="leer" hidden>
-      <h2>Noch keine Beobachtungen</h2>
-      <p>Tippe unten rechts auf <strong>Neu</strong>: eine Beobachtung aufschreiben oder eine bekannte Art markieren. Zeit und Standort werden automatisch festgehalten.</p>
-      <p>Hast du ein Archiv von einem anderen Gerät? Oben rechts unter <strong>Archiv</strong> kannst du es laden.</p>
-    </div>
-    <div id="nichts-gefunden" class="leer" hidden>
-      <p>Kein Eintrag passt zu diesem Filter.</p>
-    </div>
+  <section id="ansicht-start" aria-labelledby="reiter-start">
+    <details class="bereich" id="b-monat" open>
+      <summary><span class="bereich-titel" id="b-monat-titel">Möglichkeiten im Monat</span></summary>
+      <div class="bereich-inhalt">
+        <div class="monat-schalter">
+          <button type="button" id="m-zurueck" aria-label="Voriger Monat">‹</button>
+          <span id="m-name"></span>
+          <button type="button" id="m-vor" aria-label="Nächster Monat">›</button>
+        </div>
+        <div id="b-monat-inhalt" class="bereich-inhalt"></div>
+      </div>
+    </details>
+    <details class="bereich" id="b-beobachtungen" open>
+      <summary><span class="bereich-titel">Beobachtungen</span><span class="bereich-zahl" id="b-beob-zahl"></span></summary>
+      <div class="bereich-inhalt">
+        <div id="liste" class="liste"></div>
+        <button type="button" class="knopf" id="liste-mehr" hidden>Weitere zeigen</button>
+        <div id="leer" class="leer" hidden>
+          <h2>Noch keine Beobachtungen</h2>
+          <p>Tippe unten rechts auf <strong>Neu</strong>: eine Beobachtung aufschreiben oder eine bekannte Art markieren. Zeit und Standort werden automatisch festgehalten.</p>
+          <p>Hast du ein Archiv von einem anderen Gerät? Oben rechts unter <strong>Archiv</strong> kannst du es laden.</p>
+        </div>
+        <div id="nichts-gefunden" class="leer" hidden>
+          <p>Kein Eintrag passt zu diesem Filter.</p>
+        </div>
+      </div>
+    </details>
+    <details class="bereich" id="b-gelesen">
+      <summary><span class="bereich-titel">Gelesen</span><span class="bereich-zahl" id="b-gelesen-zahl"></span></summary>
+      <div class="bereich-inhalt" id="b-gelesen-inhalt"></div>
+    </details>
   </section>
 
   <section id="ansicht-karte" aria-labelledby="reiter-karte" hidden>
+    <div class="karte-monat">
+      <label class="zeile-schalter"><input type="checkbox" id="km-an">
+        <span>Nur Arten zeigen, die im gewählten Monat eine Tätigkeit haben</span></label>
+      <div class="reihe2b" id="km-wahl" hidden>
+        <select id="km-monat" aria-label="Monat"></select>
+        <select id="km-kat" aria-label="Art der Tätigkeit">
+          <option value="">alle Tätigkeiten</option>
+          <option value="saeen">Säen</option>
+          <option value="ernten">Ernten</option>
+          <option value="beobachten">Beobachten</option>
+        </select>
+      </div>
+    </div>
     <div class="karte-rahmen" id="karte-rahmen">
       <canvas id="karte" aria-label="Karte der Beobachtungsorte"></canvas>
       <p class="karte-hinweis" id="karte-hinweis"></p>
@@ -440,12 +524,16 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
       </div>
       <div class="karte-quelle" id="karte-quelle" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende</div>
     </div>
+    <p class="karte-legende"><span><span class="punkt b"></span>Beobachtung</span><span><span class="punkt m"></span>Markierung einer Art</span></p>
     <div class="karte-auswahl" id="karte-auswahl"></div>
   </section>
 
   <section id="ansicht-gelesen" aria-labelledby="reiter-gelesen" hidden>
     <div class="filter">
-      <input type="search" id="g-suche" class="suche" placeholder="Suchen in Gelesenem …" aria-label="In Gelesenem suchen" autocomplete="off">
+      <div class="suchfeld">
+        <input type="search" id="g-suche" class="suche" placeholder="Suchen in Gelesenem …" aria-label="In Gelesenem suchen" autocomplete="off" aria-controls="g-suche-vorschlaege">
+        <div class="vorschlaege" id="g-suche-vorschlaege" role="listbox" aria-label="Passende Tags" hidden></div>
+      </div>
       <div class="chips" id="g-gruppen" aria-label="Nach Gruppe filtern"></div>
       <div class="chips" id="g-tags" aria-label="Nach Tags filtern"></div>
     </div>
@@ -475,6 +563,13 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
     <div id="j-liste"></div>
     <h2 id="j-beobachtet-titel" style="margin-top:24px">Beobachtet</h2>
     <div id="j-beobachtet"></div>
+    <details class="bereich" id="j-zuordnung" style="margin-top:24px">
+      <summary><span class="bereich-titel">Tätigkeiten zuordnen</span></summary>
+      <div class="bereich-inhalt">
+        <p class="hilfe">Auf der Startseite stehen die Möglichkeiten des Monats unter Säen, Ernten und Beobachten. Hier legt ihr fest, welche Tätigkeit wohin gehört.</p>
+        <div id="j-zuordnung-inhalt"></div>
+      </div>
+    </details>
   </section>
 
   <section id="ansicht-archiv" aria-label="Archiv" hidden>
@@ -630,7 +725,10 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 
     <fieldset class="gruppe nur-voll">
       <legend>Tags</legend>
-      <input id="f-tags" placeholder="essbar, baum, vogel" autocomplete="off" aria-label="Tags, mit Komma getrennt">
+      <div class="suchfeld">
+        <input id="f-tags" placeholder="essbar, baum, vogel" autocomplete="off" aria-label="Tags, mit Komma getrennt" aria-controls="f-tags-vorschlaege">
+        <div class="vorschlaege" id="f-tags-vorschlaege" role="listbox" aria-label="Vorhandene Tags" hidden></div>
+      </div>
       <div id="tag-vorschlaege" class="chips"></div>
     </fieldset>
 
@@ -806,6 +904,21 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
 | `geloescht` | Grabstein wie bei Einträgen. |
 
+### Zuordnung der Tätigkeiten (`taetigkeits_kategorien`)
+
+`{geaendert, zuordnung: {"<Tätigkeit>": "saeen" | "ernten" | "beobachten"}}`. Legt fest, unter
+welcher Überschrift eine Tätigkeit auf der Startseite erscheint. Fehlt eine Tätigkeit, schlägt
+die App nach dem Namen vor (Aussaat, Pflanzen → Säen; Ernte, Sammeln → Ernten; sonst Beobachten).
+Beim Zusammenführen gewinnt die neuere Zuordnung (`geaendert`). Das Feld ist optional.
+
+### Abgeleitete Tags (nicht im Archiv)
+
+Die App filtert zusätzlich mit Tags, die sie beim Filtern selbst bildet und **nicht speichert**:
+`beobachtung` für jeden Eintrag, `markierung` für Markierungen, und für jede verknüpfte Art
+`art` (bzw. `thema`), ihre Gruppe in Kleinbuchstaben und die Tags ihrer Seite; Seiten tragen
+`gelesen`, `art`/`thema` und ihre Gruppe. Wer das Archiv auswertet, kann sie aus `arten` und
+`seiten` genauso bilden. In `tags` stehen nur selbst vergebene Tags.
+
 ### Vorlagen (`vorlagen[]`)
 
 `{id, gruppe, typ, ueberschriften: [{ebene, titel}], taetigkeiten, felder, erstellt, geaendert}`.
@@ -827,6 +940,7 @@ Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …).
    `konflikt` aufgehoben. Beim Zusammenführen wählt man je Abschnitt Fassung A, B oder
    beide; beide Ausgangsfassungen bleiben im `verlauf`.
 8. Vorlagen: Die neuere (`geaendert`) gewinnt.
+9. Zuordnung der Tätigkeiten: Die neuere (`geaendert`) gewinnt als Ganzes.
 
 ## Hinweise für die Auswertung
 
@@ -1030,18 +1144,23 @@ let db = null; // wird in start() gesetzt
 /* ---------------------------------------------------------------------------
    3. Zustand und Einstellungen
    --------------------------------------------------------------------------- */
-const STANDARD_EINSTELLUNGEN = { autor: '', fotoVerkleinern: true, kartenbild: true, autoWetter: true, letzterExport: null };
+const STANDARD_EINSTELLUNGEN = { autor: '', fotoVerkleinern: true, kartenbild: true, autoWetter: true, letzterExport: null,
+  // Welche Tätigkeit auf der Startseite zu Säen, Ernten oder Beobachten gehört; reist im Archiv mit
+  taetigkeitsKategorien: { geaendert: null, zuordnung: {} } };
 
 const zustand = {
   eintraege: new Map(),            // id -> Eintrag (inkl. Grabsteine)
   einstellungen: { ...STANDARD_EINSTELLUNGEN },
   filter: { tags: new Set(), text: '' },
-  ansicht: 'liste',
+  ansicht: 'start',
   seiten: new Map(),               // id -> Seite in Gelesen (inkl. Grabsteine)
   vorlagen: new Map(),             // id -> Vorlage einer Gruppe
   gelesenFilter: { text: '', gruppe: null, tags: new Set() },
   jahr: { monat: new Date().getMonth() + 1, modi: new Set(), gruppe: null, tags: new Set() },
   seiteAnsicht: null,
+  listeGrenze: 25,                 // so viele Beobachtungen zeigt die Startseite, dann "Weitere zeigen"
+  startMonat: new Date().getMonth() + 1,
+  karteMonat: { an: false, monat: new Date().getMonth() + 1, kat: '' },
 };
 
 async function einstellungenLaden() {
@@ -1059,11 +1178,65 @@ const sichtbare = () => [...zustand.eintraege.values()].filter(e => !e.geloescht
 /* ---------------------------------------------------------------------------
    4. Liste, Suche und Tag-Filter
    --------------------------------------------------------------------------- */
+/* Abgeleitete Tags: werden bei jedem Filtern gebildet, nicht gespeichert, und veralten deshalb nie.
+   Eine Beobachtung erbt Gruppe und Tags der verknüpften Arten: "pilz" + "essbar" findet so
+   auch Einträge, an die nie selbst ein Tag geschrieben wurde. */
+const tagNorm = t => String(t || '').trim().replace(/^#+/, '').toLowerCase().replace(/\s+/g, '-');
+function abgeleiteteTagsEintrag(e) {
+  const tags = new Set(['beobachtung']);
+  if (e.markierung) tags.add('markierung');
+  for (const id of e.arten || []) {
+    const s = zustand.seiten.get(id);
+    if (!s || s.geloescht) continue;
+    tags.add(s.typ === 'art' ? 'art' : 'thema');
+    tags.add(tagNorm(s.gruppe));
+    for (const t of s.tags || []) tags.add(tagNorm(t));
+  }
+  return tags;
+}
+function tagsEintrag(e) {
+  const tags = abgeleiteteTagsEintrag(e);
+  for (const t of e.tags || []) tags.add(t);
+  return tags;
+}
+const abgeleiteteTagsSeite = s => new Set(['gelesen', s.typ === 'art' ? 'art' : 'thema', tagNorm(s.gruppe)]);
+function tagsSeite(s) {
+  const tags = abgeleiteteTagsSeite(s);
+  for (const t of s.tags || []) tags.add(tagNorm(t));
+  return tags;
+}
+const filterAktiv = () => !!zustand.filter.text.trim() || zustand.filter.tags.size > 0;
+
+/** Seiten in Gelesen, gefiltert mit der Suche der Startseite */
+function startSeitenGefiltert() {
+  const q = zustand.filter.text.trim().toLowerCase();
+  const tags = [...zustand.filter.tags];
+  return sichtbareSeiten()
+    .filter(s => { const t = tagsSeite(s); return tags.every(x => t.has(x)); })
+    .filter(s => !q || [s.titel, s.name, s.gruppe, (s.tags || []).join(' '), s.text].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
+}
+
+/** Alle Tags mit Anzahl; "eigen", wenn er irgendwo selbst vergeben wurde, sonst abgeleitet */
+function tagUebersicht({ mitSeiten = true } = {}) {
+  const m = new Map();
+  const zaehlen = (t, eigen) => { const x = m.get(t) || { n: 0, eigen: false }; x.n++; x.eigen = x.eigen || eigen; m.set(t, x); };
+  for (const e of sichtbare()) {
+    const eigen = new Set(e.tags || []);
+    for (const t of tagsEintrag(e)) zaehlen(t, eigen.has(t));
+  }
+  if (mitSeiten) for (const s of sichtbareSeiten()) {
+    const eigen = new Set((s.tags || []).map(tagNorm));
+    for (const t of tagsSeite(s)) zaehlen(t, eigen.has(t));
+  }
+  return [...m.entries()];
+}
+
 function gefilterteEintraege() {
   const q = zustand.filter.text.trim().toLowerCase();
   const tags = [...zustand.filter.tags];
   return sichtbare()
-    .filter(e => tags.every(t => (e.tags || []).includes(t)))
+    .filter(e => { if (!tags.length) return true; const t = tagsEintrag(e); return tags.every(x => t.has(x)); })
     .filter(e => !q || [e.beobachtung, e.deutung, e.ort?.name, (e.tags || []).join(' '), e.wetter?.text, e.autor, artenNamen(e.arten).join(' ')]
       .join(' ').toLowerCase().includes(q))
     .sort((a, b) => zeitWert(b.zeitpunkt) - zeitWert(a.zeitpunkt));
@@ -1076,25 +1249,65 @@ function tagZaehlung() {
   return [...z.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'));
 }
 
+/** Filterleiste: aktive Tags als Chips (antippen entfernt), darunter die häufigsten Tags */
 function tagFilterZeichnen() {
-  const box = $('#tag-filter');
-  box.replaceChildren();
-  const alle = tagZaehlung();
-  // Gewählte Tags, die es nicht mehr gibt, entfernen
-  for (const t of [...zustand.filter.tags]) if (!alle.some(([n]) => n === t)) zustand.filter.tags.delete(t);
-  for (const [tag, anzahl] of alle) {
-    box.append(h('button', {
-      type: 'button', class: 'chip', 'aria-pressed': String(zustand.filter.tags.has(tag)),
-      onclick: () => {
-        zustand.filter.tags.has(tag) ? zustand.filter.tags.delete(tag) : zustand.filter.tags.add(tag);
-        allesZeichnen();
-      },
-    }, '#' + tag, h('span', { class: 'anzahl', text: String(anzahl) })));
-  }
-  if (zustand.filter.tags.size) {
-    box.append(h('button', { type: 'button', class: 'chip chip-zuruecksetzen', text: 'Filter aufheben',
-      onclick: () => { zustand.filter.tags.clear(); allesZeichnen(); } }));
-  }
+  const uebersicht = tagUebersicht({ mitSeiten: zustand.ansicht !== 'karte' });
+  const bekannt = new Map(uebersicht);
+  const aktiv = [...zustand.filter.tags];
+  $('#tag-aktiv').replaceChildren(...aktiv.map(t => h('button', {
+    type: 'button', class: 'chip aktiv' + (bekannt.get(t)?.eigen === false ? ' abgeleitet' : ''), 'aria-label': `Filter #${t} entfernen`,
+    onclick: () => { zustand.filter.tags.delete(t); zustand.listeGrenze = 25; allesZeichnen(); },
+  }, '#' + t, h('span', { 'aria-hidden': 'true', text: '×' }))),
+  aktiv.length > 1 ? h('button', { type: 'button', class: 'chip chip-zuruecksetzen', text: 'Alle aufheben', onclick: () => { zustand.filter.tags.clear(); allesZeichnen(); } }) : null);
+  $('#tag-aktiv').hidden = aktiv.length === 0;
+  // Häufige Tags: erst eigene, dann abgeleitete, je nach Anzahl
+  const haeufig = uebersicht.filter(([t]) => !zustand.filter.tags.has(t))
+    .sort((a, b) => (b[1].eigen - a[1].eigen) || b[1].n - a[1].n || a[0].localeCompare(b[0], 'de')).slice(0, 12);
+  $('#tag-filter').replaceChildren(...haeufig.map(([t, x]) => h('button', {
+    type: 'button', class: 'chip' + (x.eigen ? '' : ' abgeleitet'), title: x.eigen ? '' : 'abgeleitet: kommt aus Art oder Art des Eintrags',
+    onclick: () => {
+      if (!x.eigen) lokalSchreiben('logbuch.filterHilfeGesehen', String(Math.min(3, Number(lokalLesen('logbuch.filterHilfeGesehen') || 0) + 1)));
+      zustand.filter.tags.add(t); zustand.listeGrenze = 25; allesZeichnen();
+    },
+  }, '#' + t, h('span', { class: 'anzahl', text: String(x.n) }))));
+  $('#filter-hilfe').hidden = !haeufig.some(([, x]) => !x.eigen) || lokalLesen('logbuch.filterHilfeGesehen') === '3';
+}
+
+/* ---- Vorschläge beim Tippen ----
+   Zeigt passende Tags unter einem Eingabefeld. "wort" ist das, was gerade getippt wird. */
+function passendeTags(wort, liste, ohne = new Set()) {
+  const w = tagNorm(wort);
+  if (!w) return [];
+  return liste.filter(([t]) => tagNorm(t).includes(w) && !ohne.has(t))
+    .sort((a, b) => (tagNorm(b[0]).startsWith(w) - tagNorm(a[0]).startsWith(w)) || (b[1].eigen - a[1].eigen) || b[1].n - a[1].n)
+    .slice(0, 8);
+}
+function vorschlaegeZeigen(box, liste, waehlen) {
+  if (!liste.length) { box.hidden = true; box.replaceChildren(); return; }
+  box.replaceChildren(...liste.map(([t, x]) => h('button', {
+    type: 'button', role: 'option', class: 'vorschlag',
+    onmousedown: ev => ev.preventDefault(), // Fokus im Eingabefeld behalten
+    onclick: () => { box.hidden = true; waehlen(t); },
+  }, h('span', { text: '#' + t }), h('span', { class: 'blass klein', text: `${x.n}${x.eigen ? '' : ' · abgeleitet'}` }))));
+  box.hidden = false;
+}
+/** Vorschläge für ein Feld mit Komma-Liste (Tags eines Eintrags oder einer Seite) */
+function kommaVorschlaegeAnbinden(input, box, quelle, nachWahl = () => {}) {
+  const aktuellesWort = () => input.value.split(',').pop();
+  const zeigen = () => {
+    const vorhanden = new Set(tagsAusText(input.value.split(',').slice(0, -1).join(',')));
+    vorschlaegeZeigen(box, passendeTags(aktuellesWort(), quelle(), vorhanden), t => {
+      const teile = input.value.split(',');
+      teile[teile.length - 1] = (teile.length > 1 ? ' ' : '') + t;
+      input.value = teile.join(',') + ', ';
+      input.focus();
+      nachWahl();
+    });
+  };
+  input.addEventListener('input', zeigen);
+  input.addEventListener('focus', zeigen);
+  input.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 150));
+  input.addEventListener('keydown', ev => { if (ev.key === 'Escape') box.hidden = true; });
 }
 
 /* Vorschaubilder: Object-URLs werden pro Medien-id einmal erzeugt und wiederverwendet. */
@@ -1148,7 +1361,12 @@ function listeZeichnen() {
   const liste = $('#liste');
   const alle = sichtbare();
   const treffer = gefilterteEintraege();
-  liste.replaceChildren(...treffer.map(eintragKarte));
+  // Alle Einträge bleiben erreichbar: erst eine Seite voll, dann "Weitere zeigen"
+  liste.replaceChildren(...treffer.slice(0, zustand.listeGrenze).map(eintragKarte));
+  const rest = treffer.length - zustand.listeGrenze;
+  $('#liste-mehr').hidden = rest <= 0;
+  $('#liste-mehr').textContent = `Weitere ${Math.min(25, rest)} zeigen (noch ${rest})`;
+  $('#b-beob-zahl').textContent = treffer.length === alle.length ? String(alle.length) : `${treffer.length} von ${alle.length}`;
   $('#leer').hidden = alle.length > 0;
   $('#nichts-gefunden').hidden = !(alle.length > 0 && treffer.length === 0);
   const n = alle.length;
@@ -1164,7 +1382,7 @@ function hinweiseZeichnen() {
   if (inClaude()) teile.push(h('div', { class: 'hinweis' }, h('span', { text: 'Das ist die Vorschau in Claude. Standort, Mikrofon und Kartenbild sind hier gesperrt; trag den Ort selbst ein oder nutze die installierte Fassung.' })));
   const letzter = zustand.einstellungen.letzterExport;
   const tage = letzter ? (Date.now() - zeitWert(letzter)) / 864e5 : Infinity;
-  if (sichtbare().length >= 3 && tage > 14) {
+  if (sichtbare().length >= 3 && tage > 14 && zustand.ansicht !== 'archiv') {
     teile.push(h('div', { class: 'hinweis' },
       h('span', { text: letzter ? `Letzte Sicherung vor ${Math.floor(tage)} Tagen.` : 'Noch keine Sicherung gespeichert.' }),
       h('button', { type: 'button', class: 'knopf', text: 'Jetzt sichern', onclick: () => ansichtWechseln('archiv') })));
@@ -1173,16 +1391,92 @@ function hinweiseZeichnen() {
   box.hidden = teile.length === 0;
 }
 
+/* ---- Startseite: Möglichkeiten des Monats, Beobachtungen, Gelesen ---- */
+const KATEGORIEN = [['saeen', 'Säen'], ['ernten', 'Ernten'], ['beobachten', 'Beobachten']];
+/** Kategorie einer Tätigkeit: eigene Zuordnung, sonst ein Vorschlag nach dem Namen */
+function kategorieVon(name) {
+  const eigen = zustand.einstellungen.taetigkeitsKategorien?.zuordnung?.[name];
+  if (eigen) return eigen;
+  if (/aussaat|säen|saat|pflanz|vorzieh|setzen|stecken/i.test(name)) return 'saeen';
+  if (/ernte|ernten|sammel|pflück|fang/i.test(name)) return 'ernten';
+  return 'beobachten';
+}
+const alleTaetigkeiten = () => [...new Set(sichtbareSeiten().flatMap(s => (s.taetigkeiten || []).filter(t => (t.monate || []).length).map(t => t.name)))]
+  .sort((a, b) => a.localeCompare(b, 'de'));
+
+function startZeichnen() {
+  // Bei aktiver Suche: Bereiche mit Treffern öffnen
+  if (filterAktiv()) { $('#b-beobachtungen').open = true; $('#b-gelesen').open = true; }
+  // Möglichkeiten im Monat
+  const m = zustand.startMonat;
+  $('#b-monat-titel').textContent = `Möglichkeiten im ${MONATE[m - 1]}`;
+  $('#m-name').textContent = MONATE[m - 1];
+  const seiten = startSeitenGefiltert();
+  const bloecke = KATEGORIEN.map(([kat, titel]) => {
+    const treffer = seiten.map(s => ({ s, namen: (s.taetigkeiten || []).filter(t => kategorieVon(t.name) === kat && (t.monate || []).includes(m)).map(t => t.name) }))
+      .filter(x => x.namen.length);
+    return h('section', { class: 'kat-block', 'data-kategorie': kat },
+      h('h3', {}, titel, h('span', { class: 'bereich-zahl', text: String(treffer.length) })),
+      treffer.length ? h('div', { class: 'start-liste' }, treffer.map(({ s, namen }) => h('button', { type: 'button', class: 'start-seite', onclick: () => seiteOeffnen(s.id) },
+        h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), s.name ? h('span', { class: 'blass', text: s.name }) : null,
+        h('span', { class: 'daten blass', text: namen.join(', ') })))) : h('p', { class: 'blass klein', text: 'nichts eingetragen' }));
+  });
+  const leer = !sichtbareSeiten().some(s => (s.taetigkeiten || []).some(t => (t.monate || []).length));
+  $('#b-monat-inhalt').replaceChildren(...(leer ? [h('p', { class: 'blass', text: 'Noch keine Tätigkeiten mit Monaten. Bei einer Seite in Gelesen unter „Bearbeiten“ → „Kopf bearbeiten“ eintragen, z. B. Aussaat März–April.' })] : bloecke));
+
+  listeZeichnen();
+
+  // Gelesen nach Gruppen
+  const alleSeiten = sichtbareSeiten();
+  $('#b-gelesen-zahl').textContent = seiten.length === alleSeiten.length ? String(alleSeiten.length) : `${seiten.length} von ${alleSeiten.length}`;
+  const gruppen = alleGruppen().map(g => [g, seiten.filter(s => s.gruppe === g)]).filter(([, l]) => l.length);
+  const offen = new Set(JSON.parse(lokalLesen('logbuch.offeneGruppen') || '[]'));
+  $('#b-gelesen-inhalt').replaceChildren(...(gruppen.length ? gruppen.map(([g, liste]) => {
+    const d = h('details', { class: 'gruppe-bereich', 'data-gruppe': g, open: filterAktiv() || offen.has(g) },
+      h('summary', {}, h('span', { text: g }), h('span', { class: 'bereich-zahl', text: String(liste.length) })),
+      h('div', { class: 'start-liste' }, liste.map(s => h('button', { type: 'button', class: 'start-seite', onclick: () => seiteOeffnen(s.id) },
+        h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), s.name ? h('span', { class: 'blass', text: s.name }) : null,
+        begegnungenVon(s.id).length ? h('span', { class: 'daten blass', text: `${begegnungenVon(s.id).length}× begegnet` }) : null))));
+    d.addEventListener('toggle', () => {
+      if (filterAktiv()) return;
+      const o = new Set(JSON.parse(lokalLesen('logbuch.offeneGruppen') || '[]'));
+      d.open ? o.add(g) : o.delete(g);
+      lokalSchreiben('logbuch.offeneGruppen', JSON.stringify([...o]));
+    });
+    return d;
+  }) : [h('p', { class: 'blass', text: alleSeiten.length ? 'Keine Seite passt zum Filter.' : 'Noch keine Seiten. Unten rechts „Neu“ → „Seite in Gelesen“.' })]),
+  h('button', { type: 'button', class: 'knopf-text', text: 'Zu Gelesen wechseln', onclick: () => ansichtWechseln('gelesen') }));
+}
+
+/** localStorage kann fehlen oder werfen (privates Fenster): dann ohne Merken weiter */
+function lokalLesen(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+function lokalSchreiben(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* egal */ } }
+
+/** Zuordnung der Tätigkeiten zu Säen, Ernten, Beobachten (im Reiter Jahr) */
+function zuordnungZeichnen() {
+  const namen = alleTaetigkeiten();
+  $('#j-zuordnung-inhalt').replaceChildren(...(namen.length ? namen.map(name => h('div', { class: 'zuordnung-zeile', 'data-taetigkeit': name },
+    h('span', { text: name }),
+    h('div', { class: 'chips' }, KATEGORIEN.map(([kat, titel]) => h('button', {
+      type: 'button', class: 'chip', 'aria-pressed': String(kategorieVon(name) === kat), 'data-kategorie': kat,
+      onclick: async () => {
+        const alt = zustand.einstellungen.taetigkeitsKategorien || { zuordnung: {} };
+        await einstellungSetzen('taetigkeitsKategorien', { geaendert: isoLokal(), zuordnung: { ...alt.zuordnung, [name]: kat } });
+        zuordnungZeichnen(); startZeichnen();
+      },
+    }, titel))))) : [h('p', { class: 'blass', text: 'Noch keine Tätigkeiten mit Monaten.' })]));
+}
+
 function allesZeichnen() {
   tagFilterZeichnen();
-  listeZeichnen();
+  startZeichnen();
   hinweiseZeichnen();
   if (zustand.ansicht === 'karte') { karteAuswahlZeichnen(); karteNeuZeichnen(); }
   if (zustand.ansicht === 'gelesen') gelesenZeichnen();
   if (zustand.ansicht === 'jahr') jahrZeichnen();
 }
 
-const ANSICHTEN = ['liste', 'karte', 'gelesen', 'jahr', 'archiv'];
+const ANSICHTEN = ['start', 'karte', 'gelesen', 'jahr', 'archiv'];
 
 function ansichtWechseln(ansicht) {
   zustand.ansicht = ansicht;
@@ -1190,11 +1484,12 @@ function ansichtWechseln(ansicht) {
   for (const a of ANSICHTEN) $('#ansicht-' + a).hidden = ansicht !== a;
   $('#menue-archiv').toggleAttribute('aria-current', ansicht === 'archiv');
   if (ansicht === 'archiv') $('#menue-archiv').setAttribute('aria-current', 'page');
-  $('#filter').hidden = !['liste', 'karte'].includes(ansicht);
+  $('#filter').hidden = !['start', 'karte'].includes(ansicht);
+  tagFilterZeichnen();
   if (ansicht === 'karte') karteAnzeigen();
   if (ansicht === 'archiv') archivAnsichtZeichnen();
   if (ansicht === 'gelesen') gelesenZeichnen();
-  if (ansicht === 'jahr') jahrZeichnen();
+  if (ansicht === 'jahr') { jahrZeichnen(); zuordnungZeichnen(); }
   try { localStorage.setItem('logbuch.ansicht', ansicht); } catch (_) { /* egal */ }
   window.scrollTo(0, 0);
 }
@@ -1741,14 +2036,26 @@ function massstabZeichnen(ctx) {
   ctx.fillText(meter >= 1000 ? `${meter / 1000} km` : `${meter} m`, x + 4, y - 6);
 }
 
+/** Monatsmodus: Eintrag zeigt eine Art, die im gewählten Monat eine Tätigkeit (der gewählten Kategorie) hat */
+function eintragPasstMonat(e) {
+  const km = zustand.karteMonat;
+  return (e.arten || []).some(id => {
+    const s = zustand.seiten.get(id);
+    return s && !s.geloescht && (s.taetigkeiten || []).some(t => (t.monate || []).includes(km.monat) && (!km.kat || kategorieVon(t.name) === km.kat));
+  });
+}
+/** Einträge, die die Karte zeigt: Filterleiste und, falls an, Monatsmodus */
+const karteEintraege = () => gefilterteEintraege().filter(e => !zustand.karteMonat.an || eintragPasstMonat(e));
+
 function punkteZeichnen(ctx) {
   karte.treffer = [];
-  const rand = farbe('--blatt'), punkt = farbe('--bernstein'), wahl = farbe('--moos');
-  const liste = gefilterteEintraege().filter(e => hatOrt(e.ort));
+  const rand = farbe('--blatt'), punkt = farbe('--bernstein'), markiert = farbe('--moos'), tinte = farbe('--tinte');
+  const alleImFilter = karteEintraege();
+  const liste = alleImFilter.filter(e => hatOrt(e.ort));
   for (const e of liste) {
     const p = aufBildschirm(e.ort.lat, e.ort.lon);
     if (p.x < -20 || p.y < -20 || p.x > karte.breite + 20 || p.y > karte.hoehe + 20) continue;
-    karte.treffer.push({ id: e.id, x: p.x, y: p.y });
+    karte.treffer.push({ id: e.id, x: p.x, y: p.y, markierung: !!e.markierung });
     // Genauigkeitskreis, wenn er auf dem Bildschirm sichtbar groß ist
     const mProPx = 156543.03392 * Math.cos(e.ort.lat * Math.PI / 180) / 2 ** karte.z;
     const r = (e.ort.genauigkeit_m || 0) / mProPx;
@@ -1757,15 +2064,16 @@ function punkteZeichnen(ctx) {
       ctx.globalAlpha = .15; ctx.fillStyle = punkt; ctx.fill(); ctx.globalAlpha = 1;
     }
   }
+  // Beobachtungen in Bernstein, Markierungen in Moos und etwas kleiner; die gewählte mit dunklem Ring
   for (const t of karte.treffer) {
     const gewaehlt = t.id === karte.auswahl;
-    ctx.beginPath(); ctx.arc(t.x, t.y, gewaehlt ? 9 : 7, 0, Math.PI * 2);
-    ctx.fillStyle = gewaehlt ? wahl : punkt; ctx.fill();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = rand; ctx.stroke();
+    ctx.beginPath(); ctx.arc(t.x, t.y, gewaehlt ? 10 : (t.markierung ? 6 : 7), 0, Math.PI * 2);
+    ctx.fillStyle = t.markierung ? markiert : punkt; ctx.fill();
+    ctx.lineWidth = gewaehlt ? 3.5 : 2.5; ctx.strokeStyle = gewaehlt ? tinte : rand; ctx.stroke();
   }
-  const ohneOrt = gefilterteEintraege().length - liste.length;
+  const ohneOrt = alleImFilter.length - liste.length;
   $('#karte-hinweis').textContent = liste.length === 0
-    ? (sichtbare().length ? 'Kein Eintrag mit Ort passt zum Filter.' : 'Hier erscheinen deine Beobachtungsorte.')
+    ? (sichtbare().length ? (zustand.karteMonat.an ? `Im ${MONATE[zustand.karteMonat.monat - 1]} passt keine markierte Art.` : 'Kein Eintrag mit Ort passt zum Filter.') : 'Hier erscheinen deine Beobachtungsorte.')
     : (ohneOrt ? `${ohneOrt} Eintrag${ohneOrt > 1 ? 'e' : ''} ohne Ort nicht dargestellt.` : '');
 }
 
@@ -1797,7 +2105,7 @@ function karteGroesseAnpassen() {
 
 /** Ausschnitt so wählen, dass alle (gefilterten) Punkte sichtbar sind */
 function karteEinpassen() {
-  const pts = gefilterteEintraege().filter(e => hatOrt(e.ort)).map(e => e.ort);
+  const pts = karteEintraege().filter(e => hatOrt(e.ort)).map(e => e.ort);
   if (!pts.length || !karte.breite) { karteNeuZeichnen(); return; }
   const minLat = Math.min(...pts.map(p => p.lat)), maxLat = Math.max(...pts.map(p => p.lat));
   const minLon = Math.min(...pts.map(p => p.lon)), maxLon = Math.max(...pts.map(p => p.lon));
@@ -2067,6 +2375,7 @@ async function archivErstellen() {
     eintraege: ausgabe,
     seiten,
     vorlagen: [...zustand.vorlagen.values()],
+    taetigkeits_kategorien: zustand.einstellungen.taetigkeitsKategorien,
   };
   const kopf = `Exportiert ${jetzt}${name ? ' von ' + name : ''}. ${json.anzahl_eintraege} Einträge, ${json.anzahl_seiten} Seiten in Gelesen.`;
   dateien.unshift(
@@ -2155,6 +2464,10 @@ async function importieren(datei) {
     }
     return medienListe;
   };
+
+  // Zuordnung der Tätigkeiten: neuere gewinnt
+  const tk = json.taetigkeits_kategorien;
+  if (tk?.zuordnung && zeitWert(tk.geaendert) > zeitWert(zustand.einstellungen.taetigkeitsKategorien?.geaendert)) await einstellungSetzen('taetigkeitsKategorien', tk);
 
   // Vorlagen: neuere gewinnt
   for (const v of Array.isArray(json.vorlagen) ? json.vorlagen : []) {
@@ -3008,7 +3321,9 @@ function kopfFormular(s, sa) {
   const titel = h('input', { id: 'k-titel', value: s.titel });
   const name = h('input', { id: 'k-name', value: s.name || '' });
   const gruppe = h('select', { id: 'k-gruppe' }, alleGruppen().map(g => h('option', { value: g, text: g, selected: g === s.gruppe })));
-  const tags = h('input', { id: 'k-tags', value: (s.tags || []).join(', '), placeholder: 'essbar, heilpflanze' });
+  const tags = h('input', { id: 'k-tags', value: (s.tags || []).join(', '), placeholder: 'essbar, heilpflanze', autocomplete: 'off' });
+  const tagsBox = h('div', { class: 'vorschlaege', id: 'k-tags-vorschlaege', role: 'listbox', hidden: true });
+  kommaVorschlaegeAnbinden(tags, tagsBox, () => tagUebersicht().filter(([, x]) => x.eigen));
   const geprueft = h('input', { id: 'k-geprueft', type: 'date', value: s.geprueft || '' });
   const felderBox = h('div', { class: 'zeilen' });
   const taetBox = h('div', { class: 'zeilen' });
@@ -3052,7 +3367,7 @@ function kopfFormular(s, sa) {
     h('label', {}, 'Titel (meist der wissenschaftliche Name)', titel),
     h('label', {}, 'Deutscher Name', name),
     h('label', {}, 'Gruppe', gruppe),
-    h('label', {}, 'Tags, mit Komma getrennt', tags),
+    h('label', {}, 'Tags, mit Komma getrennt', h('div', { class: 'suchfeld' }, tags, tagsBox)),
     h('label', {}, 'Zuletzt geprüft', geprueft),
     h('h3', { text: 'Felder' }), felderBox,
     h('button', { type: 'button', class: 'knopf', text: 'Feld hinzufügen', onclick: () => { felder.push({ name: '', wert: '' }); felderZeichnen(); } }),
@@ -3643,7 +3958,47 @@ function seiteAlsMarkdown(s) {
    --------------------------------------------------------------------------- */
 function ereignisseVerbinden() {
   for (const b of document.querySelectorAll('.reiter button')) b.addEventListener('click', () => ansichtWechseln(b.dataset.ansicht));
-  $('#suche').addEventListener('input', ev => { zustand.filter.text = ev.target.value; listeZeichnen(); if (zustand.ansicht === 'karte') karteNeuZeichnen(); });
+  // Suche: Text filtert, das gerade getippte Wort schlägt Tags vor; ein gewählter Tag wird zum Filter
+  const suchVorschlaege = () => {
+    const wort = $('#suche').value.split(/\s+/).pop();
+    vorschlaegeZeigen($('#suche-vorschlaege'), passendeTags(wort, tagUebersicht({ mitSeiten: zustand.ansicht !== 'karte' }), zustand.filter.tags), t => {
+      zustand.filter.tags.add(t);
+      $('#suche').value = $('#suche').value.replace(/\S*$/, '').trimEnd();
+      zustand.filter.text = $('#suche').value;
+      zustand.listeGrenze = 25;
+      allesZeichnen();
+      $('#suche').focus();
+    });
+  };
+  $('#suche').addEventListener('input', ev => {
+    zustand.filter.text = ev.target.value;
+    zustand.listeGrenze = 25;
+    startZeichnen();
+    if (zustand.ansicht === 'karte') karteNeuZeichnen();
+    suchVorschlaege();
+  });
+  $('#suche').addEventListener('focus', () => {
+    // Weiter unten gescrollt: Suchfeld unter die feste Kopfzeile holen, damit Vorschläge sichtbar sind
+    if ($('#suche').getBoundingClientRect().top < $('.kopf').getBoundingClientRect().bottom) $('#suche').scrollIntoView({ block: 'start' });
+    suchVorschlaege();
+  });
+  $('#suche').addEventListener('blur', () => setTimeout(() => { $('#suche-vorschlaege').hidden = true; }, 150));
+  $('#suche').addEventListener('keydown', ev => { if (ev.key === 'Escape') $('#suche-vorschlaege').hidden = true; });
+  $('#liste-mehr').addEventListener('click', () => { zustand.listeGrenze += 25; listeZeichnen(); });
+  $('#m-zurueck').addEventListener('click', () => { zustand.startMonat = (zustand.startMonat + 10) % 12 + 1; startZeichnen(); });
+  $('#m-vor').addEventListener('click', () => { zustand.startMonat = zustand.startMonat % 12 + 1; startZeichnen(); });
+  for (const id of ['b-monat', 'b-beobachtungen', 'b-gelesen']) {
+    const d = $('#' + id);
+    const gemerkt = lokalLesen('logbuch.bereich.' + id);
+    if (gemerkt !== null) d.open = gemerkt === '1';
+    d.addEventListener('toggle', () => { if (!filterAktiv()) lokalSchreiben('logbuch.bereich.' + id, d.open ? '1' : '0'); });
+  }
+  kommaVorschlaegeAnbinden($('#f-tags'), $('#f-tags-vorschlaege'), () => tagUebersicht({ mitSeiten: false }).filter(([, x]) => x.eigen), () => tagVorschlaegeZeichnen());
+  // Karte: Monatsmodus
+  $('#km-monat').replaceChildren(...MONATE.map((m, i) => h('option', { value: String(i + 1), text: m, selected: i + 1 === zustand.karteMonat.monat })));
+  $('#km-an').addEventListener('change', ev => { zustand.karteMonat.an = ev.target.checked; $('#km-wahl').hidden = !ev.target.checked; karte.eingepasst = false; karteEinpassen(); });
+  $('#km-monat').addEventListener('change', ev => { zustand.karteMonat.monat = Number(ev.target.value); karteNeuZeichnen(); });
+  $('#km-kat').addEventListener('change', ev => { zustand.karteMonat.kat = ev.target.value; karteNeuZeichnen(); });
   $('#neu').addEventListener('click', () => {
     const offen = $('#neu-menue').hidden;
     $('#neu-menue').hidden = !offen;
@@ -3655,8 +4010,24 @@ function ereignisseVerbinden() {
   $('#neu-markieren').addEventListener('click', () => { $('#neu-menue').hidden = true; artWahlOeffnen(id => editorOeffnen(null, null, { arten: [id], kompakt: true, markierung: true }), 'Art markieren'); });
   $('#neu-beobachtung').addEventListener('click', () => { $('#neu-menue').hidden = true; editorOeffnen(); });
   $('#neu-seite').addEventListener('click', () => { $('#neu-menue').hidden = true; neueSeiteDialog(); });
-  $('#menue-archiv').addEventListener('click', () => ansichtWechseln(zustand.ansicht === 'archiv' ? 'liste' : 'archiv'));
-  $('#g-suche').addEventListener('input', ev => { zustand.gelesenFilter.text = ev.target.value; gelesenZeichnen(); });
+  $('#menue-archiv').addEventListener('click', () => ansichtWechseln(zustand.ansicht === 'archiv' ? 'start' : 'archiv'));
+  // Gelesen: dieselben Vorschläge, aus den Tags der Seiten
+  const gVorschlaege = () => {
+    const zahl = new Map();
+    for (const s of sichtbareSeiten()) for (const t of s.tags || []) zahl.set(t, { n: (zahl.get(t)?.n || 0) + 1, eigen: true });
+    const wort = $('#g-suche').value.split(/\s+/).pop();
+    vorschlaegeZeigen($('#g-suche-vorschlaege'), passendeTags(wort, [...zahl.entries()], zustand.gelesenFilter.tags), t => {
+      zustand.gelesenFilter.tags.add(t);
+      $('#g-suche').value = $('#g-suche').value.replace(/\S*$/, '').trimEnd();
+      zustand.gelesenFilter.text = $('#g-suche').value;
+      gelesenZeichnen();
+      $('#g-suche').focus();
+    });
+  };
+  $('#g-suche').addEventListener('input', ev => { zustand.gelesenFilter.text = ev.target.value; gelesenZeichnen(); gVorschlaege(); });
+  $('#g-suche').addEventListener('focus', gVorschlaege);
+  $('#g-suche').addEventListener('blur', () => setTimeout(() => { $('#g-suche-vorschlaege').hidden = true; }, 150));
+  $('#g-suche').addEventListener('keydown', ev => { if (ev.key === 'Escape') $('#g-suche-vorschlaege').hidden = true; });
   $('#g-neu').addEventListener('click', () => neueSeiteDialog('', zustand.gelesenFilter.gruppe || ''));
   $('#g-vorlagen').addEventListener('click', () => tafelZeigen(vorlagenUebersicht));
   $('#artwahl-zu').addEventListener('click', artWahlSchliessen);
@@ -3726,10 +4097,11 @@ async function start() {
   try { for (const x of await db.alle('vorlagen')) zustand.vorlagen.set(x.id, x); } catch (_) { /* leer */ }
   await standardVorlagenAnlegen();
   ereignisseVerbinden();
-  let ansicht = 'liste';
-  try { ansicht = localStorage.getItem('logbuch.ansicht') || 'liste'; } catch (_) { /* Standard */ }
+  let ansicht = 'start';
+  try { ansicht = localStorage.getItem('logbuch.ansicht') || 'start'; } catch (_) { /* Standard */ }
+  if (ansicht === 'liste') ansicht = 'start'; // früherer Name der Startseite
   allesZeichnen();
-  ansichtWechseln(ANSICHTEN.includes(ansicht) ? ansicht : 'liste');
+  ansichtWechseln(ANSICHTEN.includes(ansicht) ? ansicht : 'start');
   // Offline-Fähigkeit: Service Worker nur in der installierten Fassung (https), nicht in der Vorschau
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !inClaude()) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Cache weiter */ });
