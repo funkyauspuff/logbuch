@@ -441,6 +441,22 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .ort-karte { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--linie); border-radius: var(--r); background: var(--blatt); }
 .ort-karte + .ort-karte { margin-top: 8px; }
 
+/* ---------- Dateien und Notion-Import ---------- */
+.dateien { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.dateien li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.ni-gruppe { border: 1px solid var(--linie); border-radius: var(--r); background: var(--blatt); margin-top: 10px; }
+.ni-gruppe > summary { list-style: none; cursor: pointer; padding: 10px 14px; display: flex; justify-content: space-between; gap: 8px; font-weight: 500; }
+.ni-gruppe > summary::-webkit-details-marker { display: none; }
+.ni-werkzeug { display: flex; gap: 12px; padding: 0 14px 6px; }
+.ni-zeile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: start; padding: 8px 14px; border-top: 1px solid var(--linie); }
+.ni-zeile input[type=checkbox] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--moos); }
+.ni-zeile .ni-titel { font-weight: 500; overflow-wrap: anywhere; }
+.ni-zeile .ni-info { grid-column: 2; font-size: .8rem; color: var(--blass); }
+.ni-zeile select { grid-column: 2; width: 100%; font-size: .9rem; padding: 6px 8px; }
+.ni-zeile.aus .ni-titel { color: var(--blass); text-decoration: line-through; text-decoration-color: var(--linie); }
+.ni-autor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; align-items: center; }
+.ni-fortschritt { width: 100%; height: 8px; accent-color: var(--moos); }
+
 /* ---------- Meldung ---------- */
 .toast {
   position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
@@ -510,6 +526,13 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
     <details class="bereich" id="b-orte">
       <summary><span class="bereich-titel">Orte</span><span class="bereich-zahl" id="b-orte-zahl"></span></summary>
       <div class="bereich-inhalt" id="b-orte-inhalt"></div>
+    </details>
+    <details class="bereich" id="b-notion" hidden>
+      <summary><span class="bereich-titel">Aus Notion</span><span class="bereich-zahl" id="b-notion-zahl"></span></summary>
+      <div class="bereich-inhalt">
+        <p class="hilfe">Eure frühere Notion-Sammlung (Projekte, Aufgaben, Tagebuch), unverändert übernommen: kein Gelesenes und keine Beobachtung.</p>
+        <div id="b-notion-inhalt" class="start-liste"></div>
+      </div>
     </details>
     <details class="bereich" id="b-gelesen">
       <summary><span class="bereich-titel">Gelesen</span><span class="bereich-zahl" id="b-gelesen-zahl"></span></summary>
@@ -641,6 +664,15 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
           <button type="button" class="knopf knopf-haupt" id="auszug-export" disabled>Auszug speichern</button>
         </div>
         <p class="daten blass" id="auszug-info"></p>
+      </section>
+
+      <section>
+        <h2>Aus Notion übernehmen</h2>
+        <p>Lade einen Notion-Export („Markdown &amp; CSV“, als ZIP; mehrere auf einmal gehen auch). Vor dem Übernehmen zeigt die App alle gefundenen Seiten zur Auswahl: Arten, bekannte Orte, Themen. Der Export wird nur hier im Browser gelesen und verlässt das Gerät nicht.</p>
+        <div class="knoepfe">
+          <label class="knopf">Notion-Export laden …<input type="file" id="notion-import" accept=".zip,application/zip" multiple hidden></label>
+        </div>
+        <p class="status" id="notion-status" aria-live="polite"></p>
       </section>
 
       <section>
@@ -816,6 +848,7 @@ Alles darin sind offene, gewöhnliche Dateien: ZIP, JSON, Markdown, JPEG, WebM/M
 | `eintraege.md` | dieselben Einträge als lesbarer Text, chronologisch. Nur zum Lesen; beim Import wird sie ignoriert. |
 | `seiten/<gruppe>/<titel>.md` | jede Seite aus „Gelesen“ als lesbare Markdown-Datei (ähnlich einem Notion-Export). Nur zum Lesen. |
 | `orte/<titel>.md` | jeder bekannte Ort als lesbare Markdown-Datei. Nur zum Lesen. |
+| `aus-notion/<titel>.md` | Seiten, die aus einer früheren Notion-Sammlung übernommen wurden (Projekte, Aufgaben, Tagebuch). Nur zum Lesen. |
 | `medien/<eintrag-id>/<medien-id>.<endung>` | Fotos, Tonaufnahmen und Videos als normale Dateien |
 
 ## Grundsatz: Beobachtung und Deutung getrennt
@@ -843,6 +876,10 @@ sollte drei Dinge auseinanderhalten:
 ein Beet, ein Totholzstamm, mit Notizen zu Bepflanzung, Substrat und Pflege. Sie stehen im selben
 Abschnitt `seiten`, damit Fassungen und Zusammenführen gleich funktionieren, gehören aber nicht
 zum Gelesenen.
+
+**Aus Notion** (`seiten[]` mit `typ: "notiz"`, `gruppe: "Aus Notion"`) sind unverändert übernommene
+Seiten einer früheren Notion-Sammlung, etwa alte Projekte und Aufgaben: weder Gelesenes noch
+Beobachtung. Ihre Notion-Eigenschaften stehen in `felder`.
 
 ## logbuch.json
 
@@ -915,7 +952,7 @@ ISO-6709-Koordinaten) unkenntlich gemacht, WebM bleibt unverändert.
 | `deutung` | Freitext, darf leer sein. Interpretation. |
 | `tags` | Liste von Schlagwörtern, klein geschrieben, ohne `#`, Leerzeichen als `-`. |
 | `wetter` | `null` oder `text`, `temperatur_c`, `quelle`. `quelle` ist `"selbst"` (selbst wahrgenommen) oder `"open-meteo"` (Modellwert eines Wetterdienstes für den Ort, nicht vor Ort gemessen). |
-| `medien` | Liste der angehängten Dateien: `id`, `typ` (`"foto"`, `"ton"` oder `"video"`), `mime`, `bytes`, `datei` (Pfad im Archiv). |
+| `medien` | Liste der angehängten Dateien: `id`, `typ` (`"foto"`, `"ton"`, `"video"` oder bei Seiten auch `"datei"`), `mime`, `bytes`, `datei` (Pfad im Archiv). |
 | `arten` | Optional: ids von Seiten aus `seiten`, mit denen die Beobachtung verknüpft ist (z. B. die beobachtete Art). |
 | `markierung` | Optional `true`: Der Eintrag ist eine schnelle Markierung einer Art („hier gesehen“), oft ohne Text. |
 | `arten_namen` | Optional, nur zum Lesen: Namen der verknüpften Arten. Wird beim Import ignoriert. |
@@ -930,7 +967,7 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | Feld | Bedeutung |
 |---|---|
 | `id` | UUID der Seite, über alle Geräte gleich. |
-| `typ` | `"art"` (Lebewesen), `"thema"` (z. B. Boden, Zusammenhänge) oder `"ort"` (bekannter Ort, eigene Dokumentation; `gruppe` ist dann `Ort`). |
+| `typ` | `"art"` (Lebewesen), `"thema"` (z. B. Boden, Zusammenhänge), `"ort"` (bekannter Ort, eigene Dokumentation; `gruppe` ist dann `Ort`) oder `"notiz"` (aus Notion übernommen; `gruppe` ist `Aus Notion`). |
 | `gruppe` | Gruppe, z. B. `Pflanze`, `Pilz`, `Insekt`, `Vogel`, `Tier`, `Fisch`, `Boden`; frei erweiterbar. |
 | `titel` | Meist der wissenschaftliche Name. |
 | `name` | Deutscher Name, darf leer sein. |
@@ -939,7 +976,7 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
 | `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. `[[Titel]]` verweist auf eine andere Seite. |
 | `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
-| `medien` | Fotos der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Bei Orten optional mit `datum` (Aufnahme- oder Hinzufügedatum) für die Fotoreihe. |
+| `medien` | Fotos und Dateien der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Fotos optional mit `datum` (Aufnahme- oder Hinzufügedatum, für die Fotoreihe) und `ungefaehr: true`, wenn das Datum nur geschätzt ist (z. B. aus einer Überschrift „Mai 2024“ beim Notion-Import). Dateien (`typ: "datei"`, z. B. PDF) haben zusätzlich `name`, den ursprünglichen Dateinamen; im Archiv behalten sie dessen Endung. |
 | `lage` | Nur bei Orten: `"draussen"` oder `"drinnen"`. |
 | `koordinaten` | Nur bei Orten: `null` oder `{lat, lon, genauigkeit_m}`. Fehlen sie, gilt die Stelle des übergeordneten Ortes. |
 | `in` | Nur bei Orten: id des übergeordneten Ortes (z. B. ein Topf auf der Terrasse) oder `null`. |
@@ -979,6 +1016,18 @@ Arten sind die Bepflanzung dieses Durchgangs. Der Winter gehört zum Jahr, in de
 
 `{id, gruppe, typ, ueberschriften: [{ebene, titel}], taetigkeiten, felder, erstellt, geaendert}`.
 Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …, `vorlage-ort`).
+
+## Aus Notion übernommene Seiten
+
+Seiten aus einem Notion-Import haben als `id` die Notion-id (als UUID geschrieben). Ein zweiter
+Import erkennt sie daran und ändert nichts. `fassung` und die ids der Fotos und Dateien sind aus
+Notion-id und Inhalt berechnet: Zwei Geräte, die denselben Export laden, erzeugen dieselben Seiten.
+Texte sind unverändert bis auf Folgendes: Notion-Links zwischen übernommenen Seiten sind `[[Titel]]`,
+Bilder sind aus dem Text genommen und hängen an der Seite, Dateien stehen im Text als `📎 Name`.
+Bei Arten ist eine Überschrift direkt unter den Eigenschaften, die keine Vorlagenüberschrift ist,
+als deutscher Name (`name`) übernommen. `Aussaat`, `Ernte`, `Blütezeit` sind `taetigkeiten`;
+Pflanzenfamilien aus `Tags` stehen im Feld `Familie`, die Verknüpfung zu Töpfen im Feld `Orte`
+(als `[[Ort]]`).
 
 ## Zusammenführen (Merge)
 
@@ -1116,9 +1165,16 @@ const MIME_ENDUNG = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif',
   'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/flac': 'flac',
   'video/webm': 'webm', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/3gpp': '3gp',
+  'application/pdf': 'pdf', 'application/zip': 'zip', 'text/plain': 'txt', 'text/csv': 'csv', 'text/markdown': 'md',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'application/vnd.oasis.opendocument.text': 'odt', 'application/vnd.oasis.opendocument.spreadsheet': 'ods',
 };
 const ENDUNG_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif',
-  webm: 'audio/webm', ogg: 'audio/ogg', opus: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', mp4: 'video/mp4', mov: 'video/quicktime', '3gp': 'video/3gpp' };
+  webm: 'audio/webm', ogg: 'audio/ogg', opus: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', mp4: 'video/mp4', mov: 'video/quicktime', '3gp': 'video/3gpp',
+  pdf: 'application/pdf', zip: 'application/zip', txt: 'text/plain', csv: 'text/csv', md: 'text/markdown',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  odt: 'application/vnd.oasis.opendocument.text', ods: 'application/vnd.oasis.opendocument.spreadsheet' };
 const basisMime = m => String(m || '').split(';')[0].trim().toLowerCase();
 const endungFuer = mime => MIME_ENDUNG[basisMime(mime)] || 'bin';
 
@@ -1501,6 +1557,7 @@ function startZeichnen() {
 
   listeZeichnen();
   orteZeichnen();
+  notizenZeichnen();
 
   // Gelesen nach Gruppen
   const alleSeiten = sichtbareSeiten();
@@ -1555,6 +1612,20 @@ function orteZeichnen() {
   }).filter(Boolean);
   $('#b-orte-inhalt').replaceChildren(...(bloecke.length ? bloecke : [h('p', { class: 'blass', text: alle.length ? 'Kein Ort passt zum Filter.' : 'Noch keine bekannten Orte: ein Topf, ein Beet, ein Totholzstamm, ein Teich. Unten rechts „Neu“ → „Bekannter Ort“.' })]),
     h('button', { type: 'button', class: 'knopf-text', id: 'b-ort-neu', text: 'Ort anlegen', onclick: () => neuerOrtDialog() }));
+}
+
+function notizenZeichnen() {
+  const alle = sichtbareNotizen();
+  $('#b-notion').hidden = !alle.length;
+  if (!alle.length) return;
+  const q = zustand.filter.text.trim().toLowerCase(), tags = [...zustand.filter.tags];
+  const treffer = alle.filter(s => tags.every(t => t === 'notion' || (s.tags || []).map(tagNorm).includes(t)))
+    .filter(s => !q || [s.titel, s.text, (s.felder || []).map(f => f.wert).join(' ')].join(' ').toLowerCase().includes(q));
+  if (filterAktiv() && treffer.length) $('#b-notion').open = true;
+  $('#b-notion-zahl').textContent = treffer.length === alle.length ? String(alle.length) : `${treffer.length} von ${alle.length}`;
+  $('#b-notion-inhalt').replaceChildren(...(treffer.length ? treffer.map(s => h('button', { type: 'button', class: 'start-seite', onclick: () => seiteOeffnen(s.id) },
+    h('span', { text: s.titel }), (s.felder || []).find(f => f.name === 'Status' && f.wert) ? h('span', { class: 'daten blass', text: s.felder.find(f => f.name === 'Status').wert }) : null))
+    : [h('p', { class: 'blass klein', text: 'Nichts passt zum Filter.' })]));
 }
 
 /** localStorage kann fehlen oder werfen (privates Fenster): dann ohne Merken weiter */
@@ -2463,17 +2534,423 @@ async function zipLesen(blob) {
 }
 
 /* ---------------------------------------------------------------------------
+   7b. Notion-Import
+   Liest einen Notion-Export "Markdown & CSV" (ZIP) vollständig im Browser.
+   Ablauf: notionLesen() baut einen Plan (alle Seiten mit Vorschlag, was sie werden),
+   notionAuswahl() zeigt ihn zum Abhaken, notionUebernehmen() legt die Seiten an.
+   Ids folgen der Notion-id, deshalb doppelt ein zweiter Import nichts (F6), und
+   zwei Geräte, die denselben Export laden, erzeugen dieselben Seiten.
+   --------------------------------------------------------------------------- */
+const notionIdAus = t => (/([0-9a-f]{32})/.exec(t || '') || [])[1] || null;
+const uuidAusHex = x => `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20, 32)}`;
+/** Fester Prüfwert (FNV-1a, viermal mit anderem Startwert) für reproduzierbare ids */
+function hashHex(text) {
+  let aus = '';
+  for (let k = 0; k < 4; k++) {
+    let x = (0x811c9dc5 ^ Math.imul(k + 1, 0x9e3779b1)) >>> 0;
+    for (let i = 0; i < text.length; i++) { x ^= text.charCodeAt(i); x = Math.imul(x, 0x01000193); }
+    aus += (x >>> 0).toString(16).padStart(8, '0');
+  }
+  return aus;
+}
+const hashUuid = text => { const x = hashHex(text); return uuidAusHex(x.slice(0, 12) + '4' + x.slice(13, 16) + '8' + x.slice(17)); };
+
+const NOTION_MONATE = { jan: 1, januar: 1, jänner: 1, january: 1, feb: 2, februar: 2, february: 2, mär: 3, mrz: 3, märz: 3, maerz: 3, march: 3, mar: 3,
+  apr: 4, april: 4, mai: 5, may: 5, jun: 6, juni: 6, june: 6, jul: 7, juli: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+  okt: 10, oktober: 10, oct: 10, october: 10, nov: 11, november: 11, dez: 12, dezember: 12, dec: 12, december: 12 };
+/** "April, März" -> {monate: [3, 4], rest: []}; was kein Monat ist, landet in rest */
+function notionMonate(wert) {
+  const monate = new Set(), rest = [];
+  for (const teil of String(wert || '').split(',').map(x => x.trim()).filter(Boolean)) {
+    const m = NOTION_MONATE[teil.toLowerCase().replace(/\.$/, '')];
+    m ? monate.add(m) : rest.push(teil);
+  }
+  return { monate: [...monate].sort((a, b) => a - b), rest };
+}
+/** "2. August 2024 16:29", "August 2, 2024 4:29 PM" oder ISO -> ISO mit Versatz, sonst null */
+function notionDatum(wert) {
+  const t = String(wert || '').trim();
+  let m = /^(\d{1,2})\.\s*([A-Za-zÄÖÜäöü]+)\.?\s+(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(t);
+  let d = null;
+  if (m && NOTION_MONATE[m[2].toLowerCase()]) d = new Date(+m[3], NOTION_MONATE[m[2].toLowerCase()] - 1, +m[1], +(m[4] || 12), +(m[5] || 0));
+  if (!d && (m = /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*(AM|PM)?)?/.exec(t)) && NOTION_MONATE[m[1].toLowerCase()]) {
+    let std = +(m[4] || 12); if (m[6] === 'PM' && std < 12) std += 12; if (m[6] === 'AM' && std === 12) std = 0;
+    d = new Date(+m[3], NOTION_MONATE[m[1].toLowerCase()] - 1, +m[2], std, +(m[5] || 0));
+  }
+  if (!d && /^\d{4}-\d{2}-\d{2}/.test(t)) d = new Date(t.length === 10 ? t + 'T12:00' : t);
+  return d && !isNaN(d) ? isoLokal(d) : null;
+}
+/** Überschrift wie "Mai 2024" oder "Sommer 2024" -> Datum in der Mitte (für Fotos darunter) */
+function notionUeberschriftDatum(titel) {
+  const m = /([A-Za-zÄÖÜäöü]+)\s+((?:19|20)\d{2})/.exec(titel);
+  if (m && NOTION_MONATE[m[1].toLowerCase()]) return isoLokal(new Date(+m[2], NOTION_MONATE[m[1].toLowerCase()] - 1, 15, 12));
+  const js = jahreszeitAusTitel(titel);
+  if (js && js.zeit != null) return isoLokal(new Date(js.jahr + (js.zeit === 3 ? 1 : 0), [3, 6, 9, 0][js.zeit], 15, 12));
+  return null;
+}
+/** Seite eines Exports: Titel, Eigenschaften ("Schlüssel: Wert" unter dem Titel), Rumpf */
+function notionSeiteZerlegen(text) {
+  const z = text.replace(/\r\n?/g, '\n').split('\n');
+  let titel = '', i = 0;
+  if (z[0]?.startsWith('# ')) { titel = z[0].slice(2).trim(); i = 1; }
+  while (i < z.length && !z[i].trim()) i++;
+  const start = i, props = [];
+  while (i < z.length && /^[^#\s>*\-|<!\[`][^:\n]{0,48}: /.test(z[i])) { const k = z[i].indexOf(': '); props.push([z[i].slice(0, k).trim(), z[i].slice(k + 2).trim()]); i++; }
+  if (props.length && i < z.length && z[i].trim()) { i = start; props.length = 0; } // war doch Text
+  return { titel, props, rumpf: z.slice(i).join('\n').replace(/^\n+/, '') };
+}
+/** Markdown-Links und -Bilder; das Ziel darf eine Ebene Klammern enthalten ("Pisum sativum (Winter)") */
+const NOTION_LINK = /(!?)\[([^\]\n]*)\]\(((?:[^()\s]|\((?:[^()\s])*\))+)\)/g;
+const NOTION_BILD_ENDUNG = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
+const ordnerVon = pfad => pfad.slice(0, pfad.lastIndexOf('/') + 1);
+function pfadAufloesen(basis, ziel) {
+  let roh = ziel.split('#')[0].split('?')[0];
+  try { roh = decodeURIComponent(roh); } catch (_) { /* so lassen */ }
+  const teile = (basis + roh).split('/'), aus = [];
+  for (const t of teile) { if (t === '..') aus.pop(); else if (t !== '.' && t !== '') aus.push(t); }
+  return aus.join('/');
+}
+
+/* Überschriften der Übersichtsseite -> Gruppe (Wort für Wort, damit "Pflanzenanbau" nicht als Pflanze zählt) */
+const NOTION_GRUPPEN_WORTE = {
+  pflanzen: 'Pflanze', pflanze: 'Pflanze', bodendecker: 'Pflanze', krautige: 'Pflanze', kräuter: 'Pflanze', wurzelgemüse: 'Pflanze', gemüse: 'Pflanze',
+  gräser: 'Pflanze', sträucher: 'Pflanze', bäume: 'Pflanze', wasserpflanzen: 'Pflanze', stauden: 'Pflanze', blumen: 'Pflanze', kletterpflanzen: 'Pflanze',
+  tiere: 'Tier', tier: 'Tier', säugetiere: 'Tier', amphibien: 'Tier', reptilien: 'Tier', schnecken: 'Tier',
+  insekten: 'Insekt', käfer: 'Insekt', wanzen: 'Insekt', spinnen: 'Insekt', vögel: 'Vogel', pilze: 'Pilz', mykosen: 'Pilz', fische: 'Fisch',
+  töpfe: 'Ort', beete: 'Ort', orte: 'Ort', kübel: 'Ort', boden: 'Boden',
+};
+const gruppeAusUeberschrift = u => { for (const w of u.toLowerCase().split(/[^a-zäöüß]+/)) if (NOTION_GRUPPEN_WORTE[w]) return NOTION_GRUPPEN_WORTE[w]; return null; };
+const siehtWieArtAus = t => !/[&:?!]/.test(t) && /^\*?[A-ZÄÖÜ][a-zäöüß]+([ \u00a0]|$)/.test(t) && t.split(/\s+/).length <= 8;
+const streng = t => /^\*?[A-Z][a-z]+[ \u00a0]+(x[ \u00a0]+|×[ \u00a0]*)?[a-z][a-z-]+/.test(t); // Gattung art
+const ARTEN_GRUPPEN = ['Pflanze', 'Pilz', 'Insekt', 'Vogel', 'Tier', 'Fisch'];
+/** Mindestens drei Fotos unter datierten Überschriften ("Mai 2024") und kaum Text: ein Ort im Verlauf */
+function istFotoreihe(rumpf) {
+  let datiert = false, fotos = 0, text = 0;
+  for (const zeile of rumpf.split('\n')) {
+    const u = /^#{1,6}\s+(.*)$/.exec(zeile);
+    if (u) { datiert = !!notionUeberschriftDatum(u[1]); continue; }
+    const ohneBilder = zeile.replace(NOTION_LINK, (g, bang) => { if (bang && datiert) fotos++; return ''; });
+    text += ohneBilder.trim().length;
+  }
+  return fotos >= 3 && text < 300;
+}
+
+/** Liest einen oder mehrere Exporte und schlägt für jede Seite vor, was sie wird */
+async function notionLesen(dateien, status = () => {}) {
+  const eintraege = new Map();
+  for (const [n, datei] of [...dateien].entries()) {
+    status(`Lese ${datei.name} …`);
+    const zip = await zipLesen(datei);
+    const namen = [...zip.keys()];
+    // Neuere Exporte stecken die eigentlichen Teile als ZIP in die ZIP
+    const innere = namen.filter(k => /\.zip$/i.test(k) && !k.includes('/'));
+    if (!namen.some(k => k.endsWith('.md')) && innere.length) {
+      for (const [i, k] of innere.entries()) for (const [pf, e] of await zipLesen(new Blob([await zip.get(k).bytes()]))) eintraege.set(`z${n}-${i}/${pf}`, e);
+    } else for (const [pf, e] of zip) eintraege.set(`z${n}/${pf}`, e);
+  }
+  // Ordnernamen tragen je nach Export-Version die id oder nicht ("Kübel/" neben "Kübel <id>.md"):
+  // beide Schreibweisen auf die Seite bzw. Datenbank abbilden
+  const ohneId = pf => pf.replace(/\s+[0-9a-f]{32}(?=(_all)?\.(md|csv)$|$)/i, '');
+  // Datenbanken (CSV neben einem Ordner gleichen Namens): Spalten verraten Projekte und Aufgaben
+  const datenbanken = new Map();
+  for (const [pf, e] of [...eintraege].sort((a, b) => /_all\.csv$/i.test(a[0]) - /_all\.csv$/i.test(b[0]))) if (/\.csv$/i.test(pf)) {
+    const ordnerName = ohneId(pf).replace(/(_all)?\.csv$/i, '');
+    if (datenbanken.has(ordnerName)) continue;
+    const kopf = (await e.text()).replace(/^\ufeff/, '').split('\n')[0] || '';
+    const db = { name: ordnerName.split('/').pop(), spalten: kopf.split(',').map(x => x.replace(/^"|"$/g, '').trim()) };
+    datenbanken.set(ordnerName, db);
+    datenbanken.set(pf.replace(/(_all)?\.csv$/i, ''), db);
+  }
+  const ordnerSeite = new Map(); // Ordner (mit und ohne id) -> Notion-id der Seite, zu der er gehört
+  for (const pf of eintraege.keys()) if (pf.endsWith('.md')) {
+    const id = notionIdAus(pf.split('/').pop()) || hashHex(pf);
+    ordnerSeite.set(pf.replace(/\.md$/i, ''), id);
+    ordnerSeite.set(ohneId(pf).replace(/\.md$/i, ''), id);
+  }
+  /** Datenbank, in der eine Seite liegt (auch als Unterseite eines Datenbank-Eintrags) */
+  const datenbankVon = ordner => { for (let o = ordner.replace(/\/$/, ''); o.includes('/'); o = o.slice(0, o.lastIndexOf('/'))) if (datenbanken.has(o)) return datenbanken.get(o); return null; };
+  const seiten = new Map();
+  for (const [pf, e] of eintraege) {
+    if (!pf.endsWith('.md')) continue;
+    const dateiname = pf.split('/').pop();
+    const nid = notionIdAus(dateiname) || hashHex(pf);
+    if (seiten.has(nid)) continue; // dieselbe Seite aus zwei Exporten
+    const { titel, props, rumpf } = notionSeiteZerlegen(await e.text());
+    const ordner = ordnerVon(pf);
+    const elternOrdner = ordner.slice(0, -1);
+    const links = [];
+    for (const m of rumpf.matchAll(NOTION_LINK)) {
+      const ziel = m[3];
+      if (/^https?:/i.test(ziel)) { const id = /notion\.(?:so|com)\//i.test(ziel) ? notionIdAus(ziel.split('?')[0]) : null; if (id) links.push({ art: 'seite', nid: id }); continue; }
+      const pfad = pfadAufloesen(ordner, ziel);
+      if (/\.md$/i.test(pfad)) links.push({ art: 'seite', nid: notionIdAus(pfad.split('/').pop()) || hashHex(pfad) });
+      else if (/\.csv$/i.test(pfad)) continue;
+      else if (eintraege.has(pfad)) links.push({ art: m[1] || NOTION_BILD_ENDUNG.test(pfad) ? 'bild' : 'datei', pfad });
+    }
+    seiten.set(nid, {
+      nid, pfad: pf, ordner, titel: titel || dateiname.replace(/\s*[0-9a-f]{32}\.md$|\.md$/i, ''), props, rumpf, links,
+      eltern: ordnerSeite.get(elternOrdner) || notionIdAus(elternOrdner.split('/').pop() || ''), datenbank: datenbankVon(elternOrdner),
+      zip: pf.split('/')[0],
+    });
+  }
+  // Die Seite mit den meisten Links ist die Übersicht; ihre Überschriften geben Gruppen vor
+  const uebersicht = [...seiten.values()].sort((a, b) => b.links.filter(l => l.art === 'seite').length - a.links.filter(l => l.art === 'seite').length)[0];
+  const ueberschriftVon = new Map();
+  if (uebersicht && uebersicht.links.length >= 5) {
+    let pfadU = [];
+    for (const zeile of uebersicht.rumpf.split('\n')) {
+      const u = /^(#{1,6})\s+(.*)$/.exec(zeile);
+      if (u) { pfadU = [...pfadU.slice(0, u[1].length - 1), u[2].trim()]; continue; }
+      for (const m of zeile.matchAll(NOTION_LINK)) {
+        const ziel = m[3];
+        const id = /^https?:/i.test(ziel) ? notionIdAus(ziel) : notionIdAus(pfadAufloesen(uebersicht.ordner, ziel).split('/').pop());
+        if (id && !ueberschriftVon.has(id)) ueberschriftVon.set(id, [...pfadU]);
+      }
+    }
+  }
+  // Vorschlag je Seite
+  const plan = [];
+  for (const sx of seiten.values()) {
+    const pfadU = ueberschriftVon.get(sx.nid) || [];
+    let gruppe = null, wuchsform = '';
+    for (let i = pfadU.length - 1; i >= 0 && !gruppe; i--) { gruppe = gruppeAusUeberschrift(pfadU[i]); if (gruppe === 'Pflanze' && !/^pflanzen$/i.test(pfadU[i])) wuchsform = pfadU[i]; }
+    const titel = sx.titel.replace(/^\*+|\*+$/g, '').trim();
+    // Nur Überschriften und Eigenschaften zählen; im Fließtext kommen Insekten auch bei Pflanzen vor
+    const merkmale = (sx.rumpf.match(/^#{1,6}\s+.*$/gm) || []).join(' ') + ' ' + sx.props.map(([k]) => k).join(' ');
+    const imWissen = uebersicht && sx.zip === uebersicht.zip;
+    const istDb = sx.datenbank && sx.datenbank.spalten.some(sp => /^(status|fällig|priorität|fertigstellung|projekt|zuständig)/i.test(sp));
+    let kategorie;
+    if (sx === uebersicht && uebersicht.links.length >= 5) kategorie = 'thema:Zusammenhänge';
+    else if (istDb) kategorie = 'notiz';
+    else if (gruppe === 'Ort' || /^topf\b/i.test(titel) || /^#{1,3}\s*bepflanzung/im.test(sx.rumpf) || istFotoreihe(sx.rumpf)) kategorie = 'ort';
+    else if (gruppe && ARTEN_GRUPPEN.includes(gruppe) && siehtWieArtAus(titel)) kategorie = 'art:' + gruppe;
+    else if (gruppe === 'Boden') kategorie = 'thema:Boden';
+    else if (streng(titel) && (imWissen || !uebersicht)) {
+      const g = /aussaat|blütezeit|ernte|indikator/i.test(merkmale) ? 'Pflanze' : /fruchtkörper|lamellen|sporen|myzel/i.test(merkmale) ? 'Pilz' : /larve|imago/i.test(merkmale) ? 'Insekt' : 'Pflanze';
+      kategorie = 'art:' + g;
+    } else if (uebersicht && !imWissen) kategorie = 'notiz'; // andere Exporte: Projekte, Aufgaben, Tagebuch
+    else kategorie = 'thema:Zusammenhänge';
+    const aus = /^(unbenannt|untitled|new page|neue seite)$/i.test(titel) || /vorlage|template/i.test(titel) || kategorie === 'notiz' || (sx === uebersicht && uebersicht.links.length >= 5);
+    plan.push({ ...sx, titel, kategorie, haken: !aus, wuchsform, uebersicht: sx === uebersicht && uebersicht.links.length >= 5,
+      id: uuidAusHex(/^[0-9a-f]{32}$/.test(sx.nid) ? sx.nid : hashHex('notion:' + sx.nid)),
+      bilder: sx.links.filter(l => l.art === 'bild').length, dateien: sx.links.filter(l => l.art === 'datei').length });
+  }
+  const reihenfolge = k => k.startsWith('art:') ? 0 : k === 'ort' ? 1 : k.startsWith('thema:') ? 2 : 3;
+  plan.sort((a, b) => reihenfolge(a.kategorie) - reihenfolge(b.kategorie) || a.titel.localeCompare(b.titel, 'de', { numeric: true }));
+  const autoren = [...new Set(plan.flatMap(x => x.props.filter(([k]) => /^(verantwortliche|erstellt von|created by|autor|owner)/i.test(k)).flatMap(([, v]) => v.split(',').map(t => t.trim()))).filter(Boolean))];
+  return { eintraege, plan, autoren, dateien: [...dateien].map(d => d.name) };
+}
+
+const NOTION_KATEGORIEN = [
+  ...ARTEN_GRUPPEN.map(g => ['art:' + g, g]), ['ort', 'Bekannter Ort'], ['thema:Zusammenhänge', 'Thema: Zusammenhänge'], ['thema:Boden', 'Thema: Boden'], ['notiz', 'Aus Notion (keine Gelesen-Seite)'],
+];
+const notionKategorieText = k => (NOTION_KATEGORIEN.find(([w]) => w === k) || [k, k])[1];
+const notionBereich = k => k.startsWith('art:') ? 'Arten' : k === 'ort' ? 'Bekannte Orte' : k.startsWith('thema:') ? 'Themen' : 'Aus Notion';
+
+/** Auswahl: alle Seiten nach Bereichen, mit Haken (= wird übernommen) und änderbarem Vorschlag */
+function notionAuswahl(lauf) {
+  tafelZeigen(() => {
+    const plan = lauf.plan, autorFelder = new Map();
+    const zahl = () => plan.filter(x => x.haken).length;
+    const knopf = h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'ni-uebernehmen' });
+    const knopfText = () => { knopf.textContent = `${zahl()} Seiten übernehmen`; knopf.disabled = !zahl(); };
+    knopfText();
+    const zeile = x => {
+      const haken = h('input', { type: 'checkbox', class: 'ni-haken', checked: x.haken, 'aria-label': `${x.titel} übernehmen` });
+      const wahl = h('select', { class: 'ni-kat', 'aria-label': `Was ${x.titel} wird` }, NOTION_KATEGORIEN.map(([w, t]) => h('option', { value: w, text: t, selected: w === x.kategorie })));
+      const vorhanden = zustand.seiten.has(x.id);
+      const info = [x.uebersicht ? 'Übersichtsseite' : '', x.wuchsform, x.bilder ? `${x.bilder} Foto${x.bilder > 1 ? 's' : ''}` : '', x.dateien ? `${x.dateien} Datei${x.dateien > 1 ? 'en' : ''}` : '',
+        x.datenbank && x.kategorie === 'notiz' ? `aus „${x.datenbank.name}“` : '', vorhanden ? 'schon übernommen' : ''].filter(Boolean).join(' · ');
+      const el = h('div', { class: 'ni-zeile' + (x.haken ? '' : ' aus'), 'data-nid': x.nid }, haken, h('span', { class: 'ni-titel' + (x.kategorie.startsWith('art:') ? ' wiss' : ''), text: x.titel }),
+        info ? h('span', { class: 'ni-info', text: info }) : null, wahl);
+      haken.addEventListener('change', () => { x.haken = haken.checked; el.classList.toggle('aus', !x.haken); knopfText(); });
+      wahl.addEventListener('change', () => { x.kategorie = wahl.value; });
+      x.setzen = an => { haken.checked = x.haken = an; el.classList.toggle('aus', !an); };
+      return el;
+    };
+    const bereiche = ['Arten', 'Bekannte Orte', 'Themen', 'Aus Notion'].map(name => {
+      const liste = plan.filter(x => notionBereich(x.kategorie) === name);
+      if (!liste.length) return null;
+      return h('details', { class: 'ni-gruppe', 'data-bereich': name, open: liste.length <= 25 },
+        h('summary', {}, h('span', { text: name }), h('span', { class: 'bereich-zahl', text: String(liste.length) })),
+        h('div', { class: 'ni-werkzeug' },
+          h('button', { type: 'button', class: 'knopf-text', text: 'alle', onclick: () => { liste.forEach(x => x.setzen(true)); knopfText(); } }),
+          h('button', { type: 'button', class: 'knopf-text', text: 'keine', onclick: () => { liste.forEach(x => x.setzen(false)); knopfText(); } })),
+        liste.map(zeile));
+    });
+    const notizenSchalter = h('input', { type: 'checkbox', id: 'ni-notizen' });
+    notizenSchalter.addEventListener('change', () => { for (const x of plan) if (x.kategorie === 'notiz') x.setzen(notizenSchalter.checked); knopfText(); });
+    const fortschritt = h('progress', { class: 'ni-fortschritt', id: 'ni-fortschritt', max: '1', value: '0', hidden: true });
+    const bericht = h('div', { id: 'ni-bericht' });
+    knopf.addEventListener('click', async () => {
+      knopf.disabled = true; fortschritt.hidden = false;
+      const zuordnung = Object.fromEntries([...autorFelder].map(([k, f]) => [k, f.value.trim()]));
+      try {
+        const b = await notionUebernehmen(lauf, zuordnung, (i, n) => { fortschritt.max = String(n); fortschritt.value = String(i); });
+        bericht.replaceChildren(h('p', { class: 'bericht' }, b.text), b.hinweise.length ? h('details', {}, h('summary', { text: `${b.hinweise.length} Hinweise` }),
+          h('ul', { class: 'klein' }, b.hinweise.slice(0, 200).map(t => h('li', { text: t })))) : null,
+          h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'ni-fertig', text: 'Fertig', onclick: () => { tafelZurueck(); ansichtWechseln('start'); } })));
+        bericht.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        allesZeichnen();
+      } catch (err) {
+        bericht.replaceChildren(h('p', { class: 'bericht fehler', text: 'Übernehmen fehlgeschlagen: ' + err.message }));
+        knopf.disabled = false;
+      }
+      fortschritt.hidden = true;
+    });
+    const zaehl = k => plan.filter(x => notionBereich(x.kategorie) === k).length;
+    return [tafelKopf('Notion-Import'),
+      h('h2', { text: 'Aus Notion übernehmen' }),
+      h('p', { class: 'hilfe', text: `${plan.length} Seiten in ${lauf.dateien.length} Datei${lauf.dateien.length > 1 ? 'en' : ''}: ${zaehl('Arten')} Arten, ${zaehl('Bekannte Orte')} Orte, ${zaehl('Themen')} Themen, ${zaehl('Aus Notion')} aus Datenbanken. Haken = wird übernommen. Was die App vorschlägt, lässt sich je Seite ändern. Texte bleiben vollständig; Links werden zu Verweisen zwischen Seiten, Fotos und Dateien kommen mit.` }),
+      lauf.autoren.length ? h('section', { class: 'ort-block' }, h('h3', { text: 'Wer hat geschrieben?' }),
+        h('p', { class: 'hilfe', text: 'Notion-Konten den Namen im Logbuch zuordnen. Leer lassen übernimmt den Kontonamen.' }),
+        h('div', { class: 'ni-autor' }, lauf.autoren.flatMap(k => { const f = h('input', { 'data-konto': k, value: '', placeholder: k, 'aria-label': `Name für ${k}` }); autorFelder.set(k, f); return [h('span', { text: k }), f]; }))) : null,
+      h('label', { class: 'zeile-schalter' }, notizenSchalter, h('span', { text: 'Alte Projekte, Aufgaben und andere Datenbank-Seiten mit übernehmen, als eigener Bereich „Aus Notion“ (nicht in Gelesen).' })),
+      ...bereiche,
+      h('div', { class: 'knoepfe', style: 'margin-top:16px' }, knopf), fortschritt, bericht];
+  });
+}
+
+/** Legt die gewählten Seiten an. Vorhandene (gleiche Notion-id) bleiben unverändert. */
+async function notionUebernehmen(lauf, autorZuordnung, fortschritt = () => {}) {
+  const gewaehlt = lauf.plan.filter(x => x.haken);
+  const nachNid = new Map(gewaehlt.map(x => [x.nid, x]));
+  const orte = gewaehlt.filter(x => x.kategorie === 'ort');
+  const ortNachTitel = new Map(orte.map(x => [x.titel.toLowerCase(), x]));
+  for (const o of sichtbareOrte()) if (!ortNachTitel.has(o.titel.toLowerCase())) ortNachTitel.set(o.titel.toLowerCase(), { titel: o.titel, id: o.id });
+  const vorlagenTitel = new Set([...zustand.vorlagen.values()].flatMap(v => (v.ueberschriften || []).map(u => u.titel.toLowerCase())));
+  ['beschreibung', 'essbarkeit', 'standort', 'aussehen', 'lebensraum', 'quellen', 'sonstiges', 'good to know', 'merkmale', 'vorkommen', 'ökologie', 'nutzung', 'anbau', 'pflege', 'vermehrung', 'ernte', 'aussaat'].forEach(t => vorlagenTitel.add(t));
+  const autor = k => (k && (autorZuordnung[k] || k)) || zustand.einstellungen.autor || '';
+  const b = { neu: 0, orte: 0, notizen: 0, vorhanden: 0, fotos: 0, dateien: 0, hinweise: [] };
+  const verkleinern = zustand.einstellungen.fotoVerkleinern !== false;
+  let i = 0;
+  for (const x of gewaehlt) {
+    fortschritt(i++, gewaehlt.length);
+    if (zustand.seiten.has(x.id)) { b.vorhanden++; continue; }
+    const [art, gruppe] = x.kategorie.split(':');
+    const typ = art === 'art' ? 'art' : art === 'ort' ? 'ort' : art === 'notiz' ? 'notiz' : 'thema';
+    const s = seiteAusVorlage(null, x.titel);
+    Object.assign(s, { id: x.id, typ, gruppe: typ === 'ort' ? 'Ort' : typ === 'notiz' ? 'Aus Notion' : gruppe, felder: [], tags: [], taetigkeiten: [] });
+    if (typ === 'ort') Object.assign(s, { lage: /indoor|drinnen|zimmer|fensterbank|wohnung/i.test(x.titel + ' ' + x.props.map(p => p[1]).join(' ')) ? 'drinnen' : 'draussen', koordinaten: null, in: null });
+    // Eigenschaften (F2, F9)
+    const familie = [], ortLinks = new Set();
+    const ortDazu = t => { const o = ortNachTitel.get(t.toLowerCase()); if (o) { ortLinks.add(o.titel); return true; } return false; };
+    for (const [k, wert] of x.props) {
+      if (!wert) continue;
+      if (/^(verantwortliche|erstellt von|created by|autor|owner)/i.test(k)) { s.autor = s.bearbeitet_von = autor(wert.split(',')[0].trim()); continue; }
+      if (/^(erstellt am|created|erstellt|created time)$/i.test(k)) { const d = notionDatum(wert); if (d) s.erstellt = d; continue; }
+      if (/^(zuletzt bearbeitet|last edited)/i.test(k)) continue;
+      if (typ !== 'notiz' && /^(aussaat|ernte|blütezeit|blüte|fruchtreife|pflanzzeit|schnitt|vorziehen|auspflanzen)/i.test(k)) {
+        const { monate, rest } = notionMonate(wert);
+        if (monate.length) s.taetigkeiten.push({ name: k.replace(/\s*\(\d+\)$/, ''), monate });
+        if (rest.length) { s.felder.push({ name: k, wert: rest.join(', ') }); b.hinweise.push(`${x.titel}: „${k}“ enthält Werte ohne Monat („${rest.join(', ')}“), als Feld übernommen.`); }
+        continue;
+      }
+      if (typ !== 'notiz' && /^tags?$/i.test(k)) {
+        for (const t of wert.split(',').map(v => v.trim()).filter(Boolean)) /aceae$/i.test(t) ? familie.push(t) : s.tags.push(tagNorm(t));
+        continue;
+      }
+      if (typ === 'art' && /^(topf|töpfe|ort|orte|standort im garten)/i.test(k)) {
+        for (const t of wert.split(',').map(v => v.trim()).filter(Boolean)) if (!ortDazu(t)) s.tags.push(tagNorm(t));
+        continue;
+      }
+      s.felder.push({ name: k.replace(/\s*\(\d+\)$/, ''), wert });
+    }
+    if (familie.length) s.felder.unshift({ name: 'Familie', wert: familie.join(', ') });
+    if (x.wuchsform && typ === 'art') s.felder.push({ name: 'Wuchsform', wert: x.wuchsform });
+    // Art im Ordner eines Topfes: mit diesem Ort verknüpfen (F11)
+    const eltern = x.eltern && nachNid.get(x.eltern);
+    if (typ === 'art' && eltern?.kategorie === 'ort') ortLinks.add(eltern.titel);
+    if (typ === 'ort' && eltern?.kategorie === 'ort') s.in = eltern.id;
+    if (ortLinks.size) s.felder.push({ name: 'Orte', wert: [...ortLinks].map(t => `[[${t}]]`).join(', ') });
+    s.tags = [...new Set(s.tags.filter(Boolean))];
+
+    // Text: deutscher Name als erste Überschrift, Links, Bilder, Dateien
+    let zeilen = x.rumpf.split('\n');
+    if (typ === 'art') {
+      const k = zeilen.findIndex(z => z.trim());
+      const m = k >= 0 && /^#\s+(.{1,60})$/.exec(zeilen[k].trim());
+      if (m && !m[1].includes(':') && !vorlagenTitel.has(m[1].trim().toLowerCase())) { s.name = m[1].trim(); zeilen.splice(k, 1); }
+    }
+    const medien = [];
+    let ueberschriftDatum = null;
+    const neueZeilen = [];
+    for (const zeile of zeilen) {
+      const u = /^#{1,6}\s+(.*)$/.exec(zeile);
+      if (u) ueberschriftDatum = notionUeberschriftDatum(u[1]) || ueberschriftDatum;
+      const ersetzt = zeile.replace(NOTION_LINK, (ganz, bang, textL, ziel) => {
+        if (/^https?:/i.test(ziel)) {
+          const id = /notion\.(?:so|com)\//i.test(ziel) ? notionIdAus(ziel.split('?')[0]) : null;
+          if (!id) return ganz;
+          const zx = nachNid.get(id);
+          return zx ? `[[${zx.titel}]]` : (textL || '');
+        }
+        const pfad = pfadAufloesen(x.ordner, ziel);
+        if (/\.md$/i.test(pfad)) {
+          const zx = nachNid.get(notionIdAus(pfad.split('/').pop()) || hashHex(pfad));
+          if (zx) return `[[${zx.titel}]]`;
+          const vorhanden = zustand.seiten.get(uuidAusHex(notionIdAus(pfad.split('/').pop()) || '0'.repeat(32)));
+          return vorhanden && !vorhanden.geloescht ? `[[${vorhanden.titel}]]` : textL;
+        }
+        if (/\.csv$/i.test(pfad)) return textL;
+        if (!lauf.eintraege.has(pfad)) { b.hinweise.push(`${x.titel}: Anhang „${textL || pfad.split('/').pop()}“ fehlt im Export.`); return textL; }
+        const istBild = bang || NOTION_BILD_ENDUNG.test(pfad);
+        medien.push({ pfad, bild: istBild, name: pfad.split('/').pop(), datum: ueberschriftDatum });
+        return istBild ? '' : `📎 ${textL || pfad.split('/').pop()}`;
+      });
+      neueZeilen.push(ersetzt);
+    }
+    s.text = neueZeilen.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+    // Anhänge lesen (feste ids: derselbe Export ergibt dieselben Medien)
+    for (const m of medien) {
+      const id = hashUuid('notion-medium:' + x.nid + ':' + m.pfad);
+      if (s.medien.some(y => y.id === id)) continue;
+      try {
+        const bytes = await lauf.eintraege.get(m.pfad).bytes();
+        const ende = (m.name.split('.').pop() || '').toLowerCase();
+        let blob = new Blob([bytes], { type: ENDUNG_MIME[ende] || 'application/octet-stream' });
+        if (m.bild) {
+          let vorschau = null;
+          if (verkleinern && !/gif$/.test(ende)) { try { blob = await bildSkalieren(blob, 2048, 0.85); } catch (_) { /* Original behalten */ } }
+          try { vorschau = await bildSkalieren(blob, 360, 0.72); } catch (_) { /* ohne */ }
+          await db.setzen('medien', { id, eintragId: s.id, typ: 'foto', mime: blob.type || 'image/jpeg', name: '', blob, vorschau });
+          // Datum nur geschätzt: aus der Überschrift darüber ("Mai 2024") oder dem Anlegedatum der Seite
+          s.medien.push({ id, typ: 'foto', mime: blob.type || 'image/jpeg', bytes: blob.size, datum: m.datum || s.erstellt, ungefaehr: true });
+          b.fotos++;
+        } else {
+          await db.setzen('medien', { id, eintragId: s.id, typ: 'datei', mime: blob.type, name: m.name, blob });
+          s.medien.push({ id, typ: 'datei', mime: blob.type, bytes: blob.size, name: m.name });
+          b.dateien++;
+        }
+      } catch (err) { b.hinweise.push(`${x.titel}: „${m.name}“ ließ sich nicht lesen (${err.message}).`); }
+    }
+    s.geaendert = s.erstellt;
+    s.fassung = hashUuid('notion-fassung:' + x.nid + ':' + JSON.stringify(inhaltVon(s)));
+    await seiteSpeichernRoh(s);
+    typ === 'ort' ? b.orte++ : typ === 'notiz' ? b.notizen++ : b.neu++;
+  }
+  fortschritt(gewaehlt.length, gewaehlt.length);
+  b.text = `${b.neu} Seiten in Gelesen, ${b.orte} bekannte Orte` + (b.notizen ? `, ${b.notizen} aus Notion` : '') +
+    ` übernommen; ${b.fotos} Foto${b.fotos === 1 ? '' : 's'}, ${b.dateien} Datei${b.dateien === 1 ? '' : 'en'}.` + (b.vorhanden ? ` ${b.vorhanden} schon vorhanden (nicht verändert).` : '');
+  return b;
+}
+
+/* ---------------------------------------------------------------------------
    8. Archiv: Export, Import, Zusammenführen
    --------------------------------------------------------------------------- */
 const formatText = () => $('#archivformat').textContent.trim() + '\n';
 
 /** Archivpfad einer Mediendatei */
-const medienPfad = (eintragId, m) => `medien/${eintragId}/${m.id}.${endungFuer(m.mime)}`;
+const medienPfad = (eintragId, m) => {
+  // Dateien behalten die Endung ihres Namens (auch wenn der Dateityp unbekannt ist)
+  const ende = m.typ === 'datei' && /\.([a-z0-9]{1,8})$/i.exec(m.name || '');
+  return `medien/${eintragId}/${m.id}.${ende ? ende[1].toLowerCase() : endungFuer(m.mime)}`;
+};
 
 /** Pfad der Markdown-Datei einer Seite im Archiv, eindeutig gemacht */
 function seitenPfad(s, benutzt) {
   const teil = t => String(t || 'ohne').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'ohne';
-  const ordner = s.typ === 'ort' ? 'orte' : `seiten/${teil(s.gruppe)}`;
+  const ordner = s.typ === 'ort' ? 'orte' : s.typ === 'notiz' ? 'aus-notion' : `seiten/${teil(s.gruppe)}`;
   let pfad = `${ordner}/${teil(s.titel)}.md`;
   if (benutzt.has(pfad)) pfad = `${ordner}/${teil(s.titel)}-${s.id.slice(0, 8)}.md`;
   benutzt.add(pfad);
@@ -2532,7 +3009,7 @@ async function archivErstellen() {
       if (!g?.blob) { fehlend++; continue; }
       const pfad = medienPfad(s.id, g);
       dateien.push({ name: pfad, daten: g.blob });
-      medien.push({ id: m.id, typ: g.typ, mime: g.mime, bytes: g.blob.size, datei: pfad });
+      medien.push({ id: m.id, typ: g.typ, mime: g.mime, bytes: g.blob.size, datei: pfad, ...(g.typ === 'datei' ? { name: g.name || m.name || '' } : {}), ...(m.datum ? { datum: m.datum } : {}), ...(m.ungefaehr ? { ungefaehr: true } : {}) });
     }
     seiten.push({ ...s, medien });
     dateien.push({ name: seitenPfad(s, benutzt), daten: seiteAlsMarkdown(s) });
@@ -2542,8 +3019,9 @@ async function archivErstellen() {
   const json = {
     format: 'logbuch-archiv', version: 1, exportiert: jetzt, exportiert_von: name,
     anzahl_eintraege: ausgabe.filter(e => !e.geloescht).length,
-    anzahl_seiten: seiten.filter(s => !s.geloescht && s.typ !== 'ort').length,
+    anzahl_seiten: seiten.filter(s => !s.geloescht && s.typ !== 'ort' && s.typ !== 'notiz').length,
     anzahl_orte: seiten.filter(s => !s.geloescht && s.typ === 'ort').length,
+    anzahl_notizen: seiten.filter(s => !s.geloescht && s.typ === 'notiz').length,
     eintraege: ausgabe,
     seiten,
     vorlagen: [...zustand.vorlagen.values()],
@@ -2623,15 +3101,16 @@ async function importieren(datei) {
     const medienListe = [];
     for (const m of liste || []) {
       const vorhanden = await db.holen('medien', m.id).catch(() => null);
-      if (vorhanden) { medienListe.push({ id: m.id, typ: m.typ, mime: m.mime, bytes: m.bytes }); continue; }
+      const extra = { ...(m.typ === 'datei' ? { name: m.name || '' } : {}), ...(m.datum ? { datum: m.datum } : {}), ...(m.ungefaehr ? { ungefaehr: true } : {}) };
+      if (vorhanden) { medienListe.push({ id: m.id, typ: m.typ, mime: m.mime, bytes: m.bytes, ...extra }); continue; }
       const eintragZip = zip && m.datei ? zip.get(praefix + m.datei) : null;
       if (!eintragZip) { bericht.fehlendeMedien++; continue; }
       const mime = basisMime(m.mime) || ENDUNG_MIME[m.datei.split('.').pop().toLowerCase()] || 'application/octet-stream';
       const blob = new Blob([await eintragZip.bytes()], { type: mime });
       let vorschau = null;
       if (m.typ === 'foto') { try { vorschau = await bildSkalieren(blob, 360, 0.72); } catch (_) { /* ohne */ } }
-      await db.setzen('medien', { id: m.id, eintragId: besitzerId, typ: m.typ, mime, name: '', blob, vorschau });
-      medienListe.push({ id: m.id, typ: m.typ, mime, bytes: blob.size });
+      await db.setzen('medien', { id: m.id, eintragId: besitzerId, typ: m.typ, mime, name: m.typ === 'datei' ? m.name || '' : '', blob, vorschau });
+      medienListe.push({ id: m.id, typ: m.typ, mime, bytes: blob.size, ...extra });
       bericht.medien++;
     }
     return medienListe;
@@ -2858,7 +3337,7 @@ async function auszugErstellen(o) {
     const ids = new Set(ausgabe.flatMap(e => e.arten || []));
     for (const id of ids) {
       const s = zustand.seiten.get(id);
-      if (!s || s.geloescht || s.typ === 'ort') continue;
+      if (!s || s.geloescht || s.typ === 'ort' || s.typ === 'notiz') continue;
       const k = JSON.parse(JSON.stringify(s));
       delete k.verlauf; delete k.konflikt;
       if (o.ohneAutor) { delete k.autor; delete k.bearbeitet_von; }
@@ -3032,7 +3511,10 @@ async function standardVorlagenAnlegen() {
    und Zusammenführen gleich funktionieren. Sie sind aber eigene Dokumentation, kein Gelesenes:
    sichtbareSeiten() liefert deshalb nur Seiten aus Gelesen, sichtbareOrte() nur Orte. */
 const istOrt = s => !!s && !s.geloescht && s.typ === 'ort';
-const sichtbareSeiten = () => [...zustand.seiten.values()].filter(s => !s.geloescht && s.typ !== 'ort');
+const sichtbareSeiten = () => [...zustand.seiten.values()].filter(s => !s.geloescht && s.typ !== 'ort' && s.typ !== 'notiz');
+/** Seiten "Aus Notion" (typ "notiz"): alte Projekte, Aufgaben, Tagebuch; weder Gelesenes noch Beobachtung */
+const sichtbareNotizen = () => [...zustand.seiten.values()].filter(s => !s.geloescht && s.typ === 'notiz')
+  .sort((a, b) => a.titel.localeCompare(b.titel, 'de', { numeric: true }));
 const sichtbareOrte = () => [...zustand.seiten.values()].filter(istOrt)
   .sort((a, b) => a.titel.localeCompare(b.titel, 'de', { numeric: true }));
 const ortVon = id => { const o = id && zustand.seiten.get(id); return istOrt(o) ? o : null; };
@@ -3062,6 +3544,8 @@ function verlinkteArten(text) {
 /** Arten eines Ortes: im Text verlinkt oder an diesem Ort beobachtet/markiert */
 function artenAmOrt(o) {
   const aus = verlinkteArten(o.text), gesehen = new Set(aus.map(s => s.id));
+  const verweis = '[[' + o.titel.toLowerCase() + ']]';
+  for (const s of sichtbareSeiten()) if (s.typ === 'art' && !gesehen.has(s.id) && (s.felder || []).some(f => String(f.wert || '').toLowerCase().includes(verweis))) { gesehen.add(s.id); aus.push(s); }
   for (const e of eintraegeAm(o.id)) for (const id of e.arten || []) {
     const s = zustand.seiten.get(id);
     if (s && !s.geloescht && s.typ === 'art' && !gesehen.has(id)) { gesehen.add(id); aus.push(s); }
@@ -3535,8 +4019,8 @@ function medienKontext(s) {
 function seiteAnsichtBauen(sa) {
   const s = zustand.seiten.get(sa.id);
   if (!s || s.geloescht) return [tafelKopf('Gelesen'), h('p', { class: 'blass', text: 'Diese Seite gibt es nicht mehr.' })];
-  const teile = [], istOrtSeite = s.typ === 'ort';
-  teile.push(tafelKopf(istOrtSeite ? 'Bekannter Ort' : s.gruppe, h('button', {
+  const teile = [], istOrtSeite = s.typ === 'ort', istNotiz = s.typ === 'notiz';
+  teile.push(tafelKopf(istOrtSeite ? 'Bekannter Ort' : istNotiz ? 'Aus Notion' : s.gruppe, h('button', {
     type: 'button', class: 'knopf' + (sa.bearbeiten ? ' knopf-haupt' : ''), id: 'seite-bearbeiten', text: sa.bearbeiten ? 'Fertig' : 'Bearbeiten',
     onclick: () => { sa.bearbeiten = !sa.bearbeiten; sa.abschnitt = null; sa.kopf = false; tafelNeu(); },
   })));
@@ -3551,6 +4035,7 @@ function seiteAnsichtBauen(sa) {
 
   // Herkunft: Orte sind eigene Dokumentation, Seiten in Gelesen sind Gelesenes mit Prüfdatum
   if (istOrtSeite) teile.push(h('div', { class: 'herkunft' }, h('span', { text: 'Eigene Dokumentation · was ihr hier angelegt, gepflanzt und gesehen habt' })));
+  else if (istNotiz) teile.push(h('div', { class: 'herkunft' }, h('span', { text: 'Aus Notion übernommen · frühere Sammlung, weder Gelesenes noch Beobachtung' })));
   else teile.push(h('div', { class: 'herkunft' },
     h('span', { text: 'Gelesen · ' + (s.geprueft ? `zuletzt geprüft am ${new Date(s.geprueft + 'T12:00').toLocaleDateString('de-DE')}` : 'noch nicht geprüft') }),
     h('button', { type: 'button', class: 'knopf-text', id: 'heute-geprueft', text: 'Heute geprüft', onclick: async () => {
@@ -3564,6 +4049,10 @@ function seiteAnsichtBauen(sa) {
     teile.push(zeitleisteBlock(s));
     teile.push(fotoreiheBlock(s));
     if (sa.bearbeiten) teile.push(fotoBlock(s, sa));
+  } else if (istNotiz) {
+    const felder = (s.felder || []).filter(f => f.wert && f.wert.trim());
+    if (felder.length) teile.push(h('div', { class: 'seite-kopfdaten' }, h('dl', { class: 'felder' }, felder.flatMap(f => [h('dt', { text: f.name }), h('dd', {}, inlineKnoten(f.wert, {}))]))));
+    teile.push(fotoBlock(s, sa));
   } else {
     teile.push(sa.kopf ? kopfFormular(s, sa) : kopfAnzeige(s, sa));
     if (s.typ === 'art') { teile.push(artOrteZeile(s)); teile.push(begegnungenBlock(s, sa)); }
@@ -3573,7 +4062,8 @@ function seiteAnsichtBauen(sa) {
   // Text: Einleitung und Abschnitte
   const t = abschnitteAus(s.text);
   const kontext = medienKontext(s);
-  const textBox = h('div', { class: 'seite-text' }, h('h3', { class: 'gelesen-label', text: istOrtSeite ? 'Notizen' : 'Gelesen' }));
+  teile.push(dateienBlock(s, sa));
+  const textBox = h('div', { class: 'seite-text' }, h('h3', { class: 'gelesen-label', text: istOrtSeite || istNotiz ? 'Notizen' : 'Gelesen' }));
   if (sa.abschnitt === -1) textBox.append(abschnittFormular(s, sa, -1, { ebene: 1, titel: '', inhalt: t.einleitung }));
   else if (t.einleitung) textBox.append(h('div', { class: 'md' }, markdownKnoten(t.einleitung, kontext)));
   if (sa.bearbeiten && sa.abschnitt !== -1) textBox.append(h('button', { type: 'button', class: 'knopf-text klein', text: t.einleitung ? 'Einleitung bearbeiten' : 'Einleitung schreiben', onclick: () => { sa.abschnitt = -1; tafelNeu(); } }));
@@ -3905,18 +4395,19 @@ function zeitleisteBlock(o) {
 /** Alle Fotos des Ortes und seiner Beobachtungen nach Datum, älteste links */
 function fotoreiheBlock(o) {
   const fotos = [];
-  for (const m of o.medien || []) if (m.typ === 'foto') fotos.push({ id: m.id, zeit: m.datum || o.erstellt, eintrag: null });
+  for (const m of o.medien || []) if (m.typ === 'foto') fotos.push({ id: m.id, zeit: m.datum || o.erstellt, eintrag: null, ungefaehr: !!m.ungefaehr || !m.datum });
   for (const e of eintraegeAm(o.id)) for (const m of e.medien || []) if (m.typ === 'foto') fotos.push({ id: m.id, zeit: e.zeitpunkt, eintrag: e.id });
   if (!fotos.length) return null;
   fotos.sort((a, b) => zeitWert(a.zeit) - zeitWert(b.zeit));
   const fmt = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
+  const fmtUngefaehr = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
   return h('section', { class: 'ort-block', id: 'ort-fotoreihe' },
     h('h3', { text: `Fotoreihe (${fotos.length})` }),
     h('div', { class: 'fotoreihe' }, fotos.map(f => {
       const img = h('img', { alt: 'Foto vom ' + fmt.format(new Date(f.zeit)), loading: 'lazy' });
       db.holen('medien', f.id).then(g => { const u = g && urlFuer(g); if (u) img.src = u; }).catch(() => {});
       return h('figure', {}, f.eintrag ? h('button', { type: 'button', onclick: () => editorOeffnen(f.eintrag), 'aria-label': 'Beobachtung öffnen' }, img) : img,
-        h('figcaption', { text: fmt.format(new Date(f.zeit)) }));
+        h('figcaption', { text: f.ungefaehr ? 'ca. ' + fmtUngefaehr.format(new Date(f.zeit)) : fmt.format(new Date(f.zeit)) }));
     })));
 }
 
@@ -3962,6 +4453,32 @@ function neuerOrtDialog(vorgabe = {}) {
         }
       } }))];
   });
+}
+
+/** Dateien einer Seite (PDF, Tabellen …): zum Öffnen oder Speichern, im Bearbeiten anhängen und entfernen */
+function dateienBlock(s, sa) {
+  const dateien = (s.medien || []).filter(m => m.typ === 'datei');
+  if (!dateien.length && !sa.bearbeiten) return null;
+  const liste = h('ul', { class: 'dateien' }, dateien.map(m => {
+    const a = h('a', { href: '#', class: 'seitenlink', text: m.name || 'Datei', target: '_blank', rel: 'noopener' });
+    db.holen('medien', m.id).then(g => { if (g?.blob) { a.href = urlFuer(g, 'blob'); a.download = m.name || g.name || 'datei'; } }).catch(() => {});
+    return h('li', {}, a, h('span', { class: 'daten blass', text: groesseText(m.bytes || 0) }),
+      sa.bearbeiten ? h('button', { type: 'button', class: 'knopf-text', text: 'Entfernen', onclick: async () => {
+        await seiteAendern(s.id, n => { n.medien = n.medien.filter(x => x.id !== m.id); }); tafelNeu();
+      } }) : null);
+  }));
+  const eingabe = h('input', { type: 'file', multiple: true, hidden: true, onchange: async ev => {
+    for (const datei of ev.target.files) {
+      const ende = (/\.([a-z0-9]{1,8})$/i.exec(datei.name) || [])[1]?.toLowerCase();
+      const m = { id: neueId(), eintragId: s.id, typ: 'datei', mime: datei.type || ENDUNG_MIME[ende] || 'application/octet-stream', name: datei.name, blob: datei };
+      await db.setzen('medien', m);
+      await seiteAendern(s.id, n => { n.medien = [...(n.medien || []), { id: m.id, typ: 'datei', mime: m.mime, bytes: datei.size, name: datei.name }]; });
+    }
+    tafelNeu();
+  } });
+  return h('section', { class: 'ort-block', id: 'seite-dateien' }, h('h3', { text: `Dateien${dateien.length ? ` (${dateien.length})` : ''}` }),
+    dateien.length ? liste : h('p', { class: 'blass klein', text: 'Noch keine. PDFs, Tabellen und andere Dateien reisen im Archiv mit.' }),
+    sa.bearbeiten ? h('div', { class: 'knoepfe' }, h('label', { class: 'knopf' }, 'Datei anhängen …', eingabe)) : null);
 }
 
 function fotoBlock(s, sa) {
@@ -4433,6 +4950,7 @@ function zusammenfuehrenAnsicht(id, wahl) {
 /** Lesbare Markdown-Fassung einer Seite für das Archiv (ähnlich einem Notion-Export) */
 function seiteAlsMarkdown(s) {
   const z = [`# ${s.titel}`, ''];
+  const dateiNamen = (s.medien || []).filter(m => m.typ === 'datei').map(m => m.name || m.id);
   if (s.typ === 'ort') {
     z.push('Bekannter Ort', `Lage: ${s.lage === 'drinnen' ? 'drinnen' : 'draußen'}`);
     const kette = ortKette(s);
@@ -4441,7 +4959,16 @@ function seiteAlsMarkdown(s) {
     if ((s.tags || []).length) z.push(`Tags: ${s.tags.join(', ')}`);
     const arten = artenAmOrt(s);
     if (arten.length) z.push(`Arten: ${arten.map(seitenName).join(', ')}`);
+    if (dateiNamen.length) z.push(`Dateien: ${dateiNamen.join(', ')}`);
     z.push(`id: ${s.id}`, '', '> Eigene Dokumentation eines Ortes. Die Beobachtungen hier stehen in eintraege.md (Feld ort_seite).', '');
+    if (s.text) z.push(s.text.trim(), '');
+    return z.join('\n');
+  }
+  if (s.typ === 'notiz') {
+    z.push('Aus Notion übernommen');
+    for (const f of s.felder || []) if (f.wert) z.push(`${f.name}: ${f.wert}`);
+    if (dateiNamen.length) z.push(`Dateien: ${dateiNamen.join(', ')}`);
+    z.push(`id: ${s.id}`, '', '> Frühere Notion-Sammlung, unverändert: weder Gelesenes noch Beobachtung.', '');
     if (s.text) z.push(s.text.trim(), '');
     return z.join('\n');
   }
@@ -4490,7 +5017,7 @@ function ereignisseVerbinden() {
   $('#liste-mehr').addEventListener('click', () => { zustand.listeGrenze += 25; listeZeichnen(); });
   $('#m-zurueck').addEventListener('click', () => { zustand.startMonat = (zustand.startMonat + 10) % 12 + 1; startZeichnen(); });
   $('#m-vor').addEventListener('click', () => { zustand.startMonat = zustand.startMonat % 12 + 1; startZeichnen(); });
-  for (const id of ['b-monat', 'b-beobachtungen', 'b-orte', 'b-gelesen']) {
+  for (const id of ['b-monat', 'b-beobachtungen', 'b-orte', 'b-notion', 'b-gelesen']) {
     const d = $('#' + id);
     const gemerkt = lokalLesen('logbuch.bereich.' + id);
     if (gemerkt !== null) d.open = gemerkt === '1';
@@ -4514,6 +5041,17 @@ function ereignisseVerbinden() {
   $('#neu-beobachtung').addEventListener('click', () => { $('#neu-menue').hidden = true; editorOeffnen(); });
   $('#neu-seite').addEventListener('click', () => { $('#neu-menue').hidden = true; neueSeiteDialog(); });
   $('#neu-ort').addEventListener('click', () => { $('#neu-menue').hidden = true; neuerOrtDialog(); });
+  $('#notion-import').addEventListener('change', async ev => {
+    const dateien = [...ev.target.files];
+    ev.target.value = '';
+    if (!dateien.length) return;
+    try {
+      const lauf = await notionLesen(dateien, t => { $('#notion-status').textContent = t; });
+      $('#notion-status').textContent = '';
+      if (!lauf.plan.length) { $('#notion-status').textContent = 'In dieser Datei steckt keine Notion-Seite (Markdown).'; return; }
+      notionAuswahl(lauf);
+    } catch (err) { $('#notion-status').textContent = 'Lesen fehlgeschlagen: ' + err.message; }
+  });
   $('#f-ortseite').addEventListener('change', ev => ortWahlFuellen(ev.target.value));
   $('#ko-an').checked = zustand.orteAufKarte = lokalLesen('logbuch.orteAufKarte') !== '0';
   $('#ko-an').addEventListener('change', ev => { zustand.orteAufKarte = ev.target.checked; lokalSchreiben('logbuch.orteAufKarte', ev.target.checked ? '1' : '0'); karteNeuZeichnen(); });

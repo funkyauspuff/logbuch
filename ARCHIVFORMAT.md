@@ -13,6 +13,7 @@ Alles darin sind offene, gewöhnliche Dateien: ZIP, JSON, Markdown, JPEG, WebM/M
 | `eintraege.md` | dieselben Einträge als lesbarer Text, chronologisch. Nur zum Lesen; beim Import wird sie ignoriert. |
 | `seiten/<gruppe>/<titel>.md` | jede Seite aus „Gelesen“ als lesbare Markdown-Datei (ähnlich einem Notion-Export). Nur zum Lesen. |
 | `orte/<titel>.md` | jeder bekannte Ort als lesbare Markdown-Datei. Nur zum Lesen. |
+| `aus-notion/<titel>.md` | Seiten, die aus einer früheren Notion-Sammlung übernommen wurden (Projekte, Aufgaben, Tagebuch). Nur zum Lesen. |
 | `medien/<eintrag-id>/<medien-id>.<endung>` | Fotos, Tonaufnahmen und Videos als normale Dateien |
 
 ## Grundsatz: Beobachtung und Deutung getrennt
@@ -40,6 +41,10 @@ sollte drei Dinge auseinanderhalten:
 ein Beet, ein Totholzstamm, mit Notizen zu Bepflanzung, Substrat und Pflege. Sie stehen im selben
 Abschnitt `seiten`, damit Fassungen und Zusammenführen gleich funktionieren, gehören aber nicht
 zum Gelesenen.
+
+**Aus Notion** (`seiten[]` mit `typ: "notiz"`, `gruppe: "Aus Notion"`) sind unverändert übernommene
+Seiten einer früheren Notion-Sammlung, etwa alte Projekte und Aufgaben: weder Gelesenes noch
+Beobachtung. Ihre Notion-Eigenschaften stehen in `felder`.
 
 ## logbuch.json
 
@@ -112,7 +117,7 @@ ISO-6709-Koordinaten) unkenntlich gemacht, WebM bleibt unverändert.
 | `deutung` | Freitext, darf leer sein. Interpretation. |
 | `tags` | Liste von Schlagwörtern, klein geschrieben, ohne `#`, Leerzeichen als `-`. |
 | `wetter` | `null` oder `text`, `temperatur_c`, `quelle`. `quelle` ist `"selbst"` (selbst wahrgenommen) oder `"open-meteo"` (Modellwert eines Wetterdienstes für den Ort, nicht vor Ort gemessen). |
-| `medien` | Liste der angehängten Dateien: `id`, `typ` (`"foto"`, `"ton"` oder `"video"`), `mime`, `bytes`, `datei` (Pfad im Archiv). |
+| `medien` | Liste der angehängten Dateien: `id`, `typ` (`"foto"`, `"ton"`, `"video"` oder bei Seiten auch `"datei"`), `mime`, `bytes`, `datei` (Pfad im Archiv). |
 | `arten` | Optional: ids von Seiten aus `seiten`, mit denen die Beobachtung verknüpft ist (z. B. die beobachtete Art). |
 | `markierung` | Optional `true`: Der Eintrag ist eine schnelle Markierung einer Art („hier gesehen“), oft ohne Text. |
 | `arten_namen` | Optional, nur zum Lesen: Namen der verknüpften Arten. Wird beim Import ignoriert. |
@@ -127,7 +132,7 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | Feld | Bedeutung |
 |---|---|
 | `id` | UUID der Seite, über alle Geräte gleich. |
-| `typ` | `"art"` (Lebewesen), `"thema"` (z. B. Boden, Zusammenhänge) oder `"ort"` (bekannter Ort, eigene Dokumentation; `gruppe` ist dann `Ort`). |
+| `typ` | `"art"` (Lebewesen), `"thema"` (z. B. Boden, Zusammenhänge), `"ort"` (bekannter Ort, eigene Dokumentation; `gruppe` ist dann `Ort`) oder `"notiz"` (aus Notion übernommen; `gruppe` ist `Aus Notion`). |
 | `gruppe` | Gruppe, z. B. `Pflanze`, `Pilz`, `Insekt`, `Vogel`, `Tier`, `Fisch`, `Boden`; frei erweiterbar. |
 | `titel` | Meist der wissenschaftliche Name. |
 | `name` | Deutscher Name, darf leer sein. |
@@ -136,7 +141,7 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
 | `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. `[[Titel]]` verweist auf eine andere Seite. |
 | `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
-| `medien` | Fotos der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Bei Orten optional mit `datum` (Aufnahme- oder Hinzufügedatum) für die Fotoreihe. |
+| `medien` | Fotos und Dateien der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Fotos optional mit `datum` (Aufnahme- oder Hinzufügedatum, für die Fotoreihe) und `ungefaehr: true`, wenn das Datum nur geschätzt ist (z. B. aus einer Überschrift „Mai 2024“ beim Notion-Import). Dateien (`typ: "datei"`, z. B. PDF) haben zusätzlich `name`, den ursprünglichen Dateinamen; im Archiv behalten sie dessen Endung. |
 | `lage` | Nur bei Orten: `"draussen"` oder `"drinnen"`. |
 | `koordinaten` | Nur bei Orten: `null` oder `{lat, lon, genauigkeit_m}`. Fehlen sie, gilt die Stelle des übergeordneten Ortes. |
 | `in` | Nur bei Orten: id des übergeordneten Ortes (z. B. ein Topf auf der Terrasse) oder `null`. |
@@ -176,6 +181,18 @@ Arten sind die Bepflanzung dieses Durchgangs. Der Winter gehört zum Jahr, in de
 
 `{id, gruppe, typ, ueberschriften: [{ebene, titel}], taetigkeiten, felder, erstellt, geaendert}`.
 Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …, `vorlage-ort`).
+
+## Aus Notion übernommene Seiten
+
+Seiten aus einem Notion-Import haben als `id` die Notion-id (als UUID geschrieben). Ein zweiter
+Import erkennt sie daran und ändert nichts. `fassung` und die ids der Fotos und Dateien sind aus
+Notion-id und Inhalt berechnet: Zwei Geräte, die denselben Export laden, erzeugen dieselben Seiten.
+Texte sind unverändert bis auf Folgendes: Notion-Links zwischen übernommenen Seiten sind `[[Titel]]`,
+Bilder sind aus dem Text genommen und hängen an der Seite, Dateien stehen im Text als `📎 Name`.
+Bei Arten ist eine Überschrift direkt unter den Eigenschaften, die keine Vorlagenüberschrift ist,
+als deutscher Name (`name`) übernommen. `Aussaat`, `Ernte`, `Blütezeit` sind `taetigkeiten`;
+Pflanzenfamilien aus `Tags` stehen im Feld `Familie`, die Verknüpfung zu Töpfen im Feld `Orte`
+(als `[[Ort]]`).
 
 ## Zusammenführen (Merge)
 
