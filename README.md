@@ -7,6 +7,11 @@ nimmt Fotos und Ton auf und zeigt alle Orte auf einer Karte, filterbar nach Tags
 (zum Beispiel `#essbar`). **Beobachtung** und **Deutung** sind getrennte Felder:
 erst das Wahrgenommene, die Interpretation darf später kommen.
 
+Dazu kommt **Gelesen**: Seiten über Pflanzen, Pilze, Insekten, Vögel, Tiere, Fische,
+Boden und Zusammenhänge. Was dort steht, ist Gelesenes aus Quellen, mit Datum der
+letzten Prüfung, kein gesichertes Wissen. So bleibt sichtbar, was selbst beobachtet,
+was selbst gedeutet und was von außen übernommen ist.
+
 ## Eigenschaften
 
 - **Privat**: Alle Daten bleiben im Browser-Speicher (IndexedDB) des Geräts. Es gibt keinen Server.
@@ -18,6 +23,15 @@ erst das Wahrgenommene, die Interpretation darf später kommen.
   Siehe [ARCHIVFORMAT.md](ARCHIVFORMAT.md).
 - **Zusammenführen**: Archive mehrerer Geräte oder Personen lassen sich laden.
   Einträge werden über ihre UUID erkannt; die neuere Fassung gewinnt; Löschungen übertragen sich.
+- **Gelesen**: Seiten aus anpassbaren Vorlagen je Gruppe, abschnittsweise bearbeitbar,
+  mit Tags, Feldern, Tätigkeiten im Jahr (z. B. Aussaat März–April), Fotos, Verlauf und
+  eigenen Beobachtungen der Art direkt auf der Seite.
+- **Art markieren**: bekannte Art wählen, Ort, Zeit und Wetter kommen automatisch. Neue Arten
+  lassen sich direkt aus der Suche anlegen.
+- **Jahr**: Monat wählen und sehen, was ansteht (Aussaat, Ernte, Fruchtkörper …), gefiltert
+  nach Tätigkeit, Gruppe und Tags; dazu alles, was in diesem Monat beobachtet wurde.
+- **Zusammenführen mit Vergleich**: Wurde dieselbe Seite auf zwei Geräten geändert, zeigt die
+  App beide Fassungen Abschnitt für Abschnitt und man wählt A, B oder beide.
 - **Auszüge**: Ausgewählte Einträge lassen sich ohne Ort, Namen und Wetter weitergeben; Fotos und Ton werden dabei von Metadaten befreit.
 - **Sparsam**: Fotos werden standardmäßig auf 2048 px verkleinert (abschaltbar).
 - **Keine Abhängigkeiten**: eine HTML-Datei mit eigenem JavaScript. Karte und ZIP sind selbst geschrieben.
@@ -32,6 +46,8 @@ sw.js                   Service Worker für den Offline-Betrieb
 manifest.webmanifest    App-Beschreibung für „Zum Startbildschirm hinzufügen“
 icon.svg, icon-*.png    Symbole
 LICENSE                 MIT-Lizenz
+ANFORDERUNGEN.md        was das Logbuch können soll, mit Stufenplan
+tests/                  automatische Tests (pytest + Playwright)
 ```
 
 ## Installieren
@@ -65,6 +81,19 @@ Abhängigkeiten. Die Abschnitte des Skripts sind an seinem Anfang aufgelistet.
   `index.html` (im `<script type="text/markdown" id="archivformat">`). Beide gleich halten.
 - Wird das Archivformat erweitert: neue Felder optional halten, unbekannte Felder
   beim Lesen erhalten, `version` nur bei inkompatiblen Änderungen erhöhen.
+
+## Testen
+
+```
+pip install pytest playwright
+playwright install chromium
+pytest tests/
+```
+
+Die Tests starten die App in einem eigenen Browser, legen Beobachtungen und Seiten an,
+markieren Arten, speichern und laden Archive zwischen zwei „Geräten“ und prüfen das
+Zusammenführen. Sie laufen offline; Wetter, Karte und Schriften werden abgefangen.
+Nach jeder Änderung an `index.html` laufen lassen.
 
 ## Entstehung
 

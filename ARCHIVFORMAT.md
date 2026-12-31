@@ -11,7 +11,8 @@ Alles darin sind offene, gewöhnliche Dateien: ZIP, JSON, Markdown, JPEG, WebM/M
 | `LIESMICH.md` | diese Beschreibung |
 | `logbuch.json` | alle Einträge, maschinenlesbar. Diese Datei ist maßgeblich. |
 | `eintraege.md` | dieselben Einträge als lesbarer Text, chronologisch. Nur zum Lesen; beim Import wird sie ignoriert. |
-| `medien/<eintrag-id>/<medien-id>.<endung>` | Fotos und Tonaufnahmen als normale Dateien |
+| `seiten/<gruppe>/<titel>.md` | jede Seite aus „Gelesen“ als lesbare Markdown-Datei (ähnlich einem Notion-Export). Nur zum Lesen. |
+| `medien/<eintrag-id>/<medien-id>.<endung>` | Fotos, Tonaufnahmen und Videos als normale Dateien |
 
 ## Grundsatz: Beobachtung und Deutung getrennt
 
@@ -22,6 +23,18 @@ Wer das Archiv auswertet, sollte diese Trennung respektieren:
 Interpretation und kann falsch sein. Eine Auswertung sollte neue Deutungen
 als eigene Vorschläge kennzeichnen und die vorhandenen Texte nicht umschreiben.
 
+## Gelesen: Seiten über Lebewesen und Themen
+
+Neben den Beobachtungen enthält das Archiv Seiten aus „Gelesen“. **Gelesen ist kein
+gesichertes Wissen**, sondern das, was die Schreibenden aus Quellen gelesen haben, mit
+Datum der letzten Prüfung. Es kann unvollständig sein und sich ändern; eine heute als
+essbar beschriebene Art kann morgen anders bewertet werden. Wer das Archiv auswertet,
+sollte drei Dinge auseinanderhalten:
+
+1. **Beobachtung** (`eintraege[].beobachtung`): selbst wahrgenommen.
+2. **Deutung** (`eintraege[].deutung`): eigene Interpretation.
+3. **Gelesenes** (`seiten[]`): aus Quellen übernommen, mit `geprueft` als Stand.
+
 ## logbuch.json
 
 ```json
@@ -31,6 +44,7 @@ als eigene Vorschläge kennzeichnen und die vorhandenen Texte nicht umschreiben.
   "exportiert": "2026-10-17T19:54:00+02:00",
   "exportiert_von": "Mira",
   "anzahl_eintraege": 1,
+  "anzahl_seiten": 1,
   "eintraege": [
     {
       "id": "3f0c2a8e-5b1d-4c7e-9a10-2b6f1d0e7c55",
@@ -69,9 +83,11 @@ bewusst Angaben entfernt wurden. Dann steht oben in `logbuch.json` zusätzlich:
 
 Mögliche Werte in `weggelassen`: `ort` (dann ist `ort` überall `null` und `zeitzone` fehlt),
 `autor` (dann fehlen `autor`, `bearbeitet_von` und `exportiert_von`), `wetter` (dann ist
-`wetter` `null`), `fotos`, `ton`. Fehlende Angaben in einem Auszug bedeuten also
+`wetter` `null`), `fotos`, `ton`, `videos`. Fehlende Angaben in einem Auszug bedeuten also
 „absichtlich nicht weitergegeben“, nicht „unbekannt“. Fotos in Auszügen sind neu
 kodierte JPEGs ohne Metadaten; Ton ist WAV (mono, 32 kHz, 16 bit) ohne Metadaten.
+Videos werden nicht neu kodiert; in MP4/MOV/3GP werden Ortsangaben (`©xyz`, `loci`,
+ISO-6709-Koordinaten) unkenntlich gemacht, WebM bleibt unverändert.
 
 ### Felder eines Eintrags
 
@@ -88,10 +104,40 @@ kodierte JPEGs ohne Metadaten; Ton ist WAV (mono, 32 kHz, 16 bit) ohne Metadaten
 | `deutung` | Freitext, darf leer sein. Interpretation. |
 | `tags` | Liste von Schlagwörtern, klein geschrieben, ohne `#`, Leerzeichen als `-`. |
 | `wetter` | `null` oder `text`, `temperatur_c`, `quelle`. `quelle` ist `"selbst"` (selbst wahrgenommen) oder `"open-meteo"` (Modellwert eines Wetterdienstes für den Ort, nicht vor Ort gemessen). |
-| `medien` | Liste der angehängten Dateien: `id`, `typ` (`"foto"` oder `"ton"`), `mime`, `bytes`, `datei` (Pfad im Archiv). |
+| `medien` | Liste der angehängten Dateien: `id`, `typ` (`"foto"`, `"ton"` oder `"video"`), `mime`, `bytes`, `datei` (Pfad im Archiv). |
+| `arten` | Optional: ids von Seiten aus `seiten`, mit denen die Beobachtung verknüpft ist (z. B. die beobachtete Art). |
+| `markierung` | Optional `true`: Der Eintrag ist eine schnelle Markierung einer Art („hier gesehen“), oft ohne Text. |
+| `arten_namen` | Optional, nur zum Lesen: Namen der verknüpften Arten. Wird beim Import ignoriert. |
 | `geloescht` | Nur vorhanden, wenn `true`: Der Eintrag wurde gelöscht. Er bleibt als „Grabstein“ mit `id`, `erstellt`, `geaendert` erhalten, damit sich das Löschen beim Zusammenführen auf andere Geräte überträgt. Grabsteine bei der Auswertung überspringen. |
 
 Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben möglichst erhalten werden.
+
+### Felder einer Seite (`seiten[]`)
+
+| Feld | Bedeutung |
+|---|---|
+| `id` | UUID der Seite, über alle Geräte gleich. |
+| `typ` | `"art"` (Lebewesen) oder `"thema"` (z. B. Boden, Zusammenhänge). |
+| `gruppe` | Gruppe, z. B. `Pflanze`, `Pilz`, `Insekt`, `Vogel`, `Tier`, `Fisch`, `Boden`; frei erweiterbar. |
+| `titel` | Meist der wissenschaftliche Name. |
+| `name` | Deutscher Name, darf leer sein. |
+| `tags` | Schlagwörter (laut Quellen). |
+| `felder` | Liste `{name, wert}` freier Angaben, z. B. `Indikator`. |
+| `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
+| `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. `[[Titel]]` verweist auf eine andere Seite. |
+| `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
+| `medien` | Fotos der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). |
+| `erstellt`, `geaendert`, `autor`, `bearbeitet_von` | wie bei Einträgen. |
+| `fassung` | UUID dieses Standes; jede Änderung bekommt eine neue. |
+| `vorfahren` | ids früherer Stände (die letzten 1000). |
+| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien`. |
+| `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
+| `geloescht` | Grabstein wie bei Einträgen. |
+
+### Vorlagen (`vorlagen[]`)
+
+`{id, gruppe, typ, ueberschriften: [{ebene, titel}], taetigkeiten, felder, erstellt, geaendert}`.
+Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …).
 
 ## Zusammenführen (Merge)
 
@@ -101,12 +147,22 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
    Bei Gleichstand bleibt die vorhandene Fassung.
 4. Medien werden über ihre `id` erkannt und nur kopiert, wenn sie fehlen.
 5. Ein neuerer Grabstein (`geloescht: true`) löscht den Eintrag und seine Medien.
+6. Verknüpfte Arten (`arten`) werden als Menge zusammengeführt: Was ein Gerät verknüpft
+   hat, kommt dazu, auch wenn die Beobachtung sonst auf dem anderen Gerät neuer ist.
+7. Seiten: Gleiche `fassung` → nichts zu tun. Steht die `fassung` der einen Seite in den
+   `vorfahren` der anderen, ist die andere eine Weiterentwicklung und wird übernommen.
+   Sonst wurde gleichzeitig geändert: Die neuere Fassung wird angezeigt, die andere als
+   `konflikt` aufgehoben. Beim Zusammenführen wählt man je Abschnitt Fassung A, B oder
+   beide; beide Ausgangsfassungen bleiben im `verlauf`.
+8. Vorlagen: Die neuere (`geaendert`) gewinnt.
 
 ## Hinweise für die Auswertung
 
 - Fotos werden in der App standardmäßig auf höchstens 2048 Pixel Kantenlänge
   verkleinert und als JPEG gespeichert. Dabei gehen EXIF-Daten verloren.
   Ort und Zeit stehen deshalb immer in `logbuch.json`, nicht im Bild.
+- Videos liegen im vollständigen Archiv unverändert vor, so wie das Gerät sie
+  aufgenommen hat, also gegebenenfalls mit Ortsangaben in den Videometadaten.
 - Tonaufnahmen werden, soweit das Gerät es zulässt, ohne Rauschunterdrückung,
   Echounterdrückung und automatische Lautstärke aufgenommen, damit das
   Geräusch möglichst unverändert bleibt. Meist WebM/Opus oder MP4/AAC.
