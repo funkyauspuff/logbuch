@@ -80,7 +80,7 @@ class Geraet:
         p.click("#menue-archiv")
         p.fill("#e-autor", name)
         p.press("#e-autor", "Tab")
-        p.click("#reiter-liste")
+        p.click("#reiter-start")
 
 
 @pytest.fixture

@@ -41,7 +41,7 @@ def archiv_speichern(page, pfad):
     with page.expect_download() as dl:
         page.click("#export")
     dl.value.save_as(pfad)
-    page.click("#reiter-liste")
+    page.click("#reiter-start")
     return pfad
 
 
@@ -50,7 +50,7 @@ def archiv_laden(page, pfad):
     page.set_input_files("#import", str(pfad))
     expect(page.locator("#import-bericht .bericht")).to_be_visible()
     bericht = page.locator("#import-bericht").inner_text()
-    page.click("#reiter-liste")
+    page.click("#reiter-start")
     return bericht
 
 
@@ -439,7 +439,187 @@ def test_arten_verknuepfungen_werden_als_menge_zusammengefuehrt(geraet, tmp_path
 def test_oberflaeche_bei_handybreite_ohne_querscrollen(geraet):
     a = geraet("Ada")
     p = a.page
-    for reiter in ["#reiter-liste", "#reiter-karte", "#reiter-gelesen", "#reiter-jahr", "#menue-archiv"]:
+    for reiter in ["#reiter-start", "#reiter-karte", "#reiter-gelesen", "#reiter-jahr", "#menue-archiv"]:
         p.click(reiter)
         breite = p.evaluate("() => document.documentElement.scrollWidth")
         assert breite <= 400, (reiter, breite)
+
+
+# ---------------------------------------------------------------- Stufe 2: Start, Tags, Karte
+
+import datetime
+
+MONAT = datetime.date.today().month
+ANDERER_MONAT = MONAT % 12 + 1
+MONATE_KURZ = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
+
+
+def seite_per_js(page, gruppe, titel, name="", tags=(), taetigkeiten=()):
+    """Legt eine Seite direkt an (für Tests, die nicht das Anlegen selbst prüfen)."""
+    return page.evaluate("""async ([gruppe, titel, name, tags, taet]) => {
+      const s = seiteAusVorlage(vorlageFuer(gruppe), titel, name);
+      s.tags = tags; s.taetigkeiten = taet;
+      await seiteSpeichernRoh(s); allesZeichnen(); return s.id; }""",
+        [gruppe, titel, name, list(tags), [{"name": n, "monate": m} for n, m in taetigkeiten]])
+
+
+def eintrag_per_js(page, text, arten=(), markierung=False, tags=(), lat=52.5163, lon=13.3777):
+    page.evaluate("""async ([text, arten, markierung, tags, lat, lon]) => {
+      const e = { id: neueId(), erstellt: isoLokal(), geaendert: isoLokal(), zeitpunkt: isoLokal(),
+        ort: { lat, lon, genauigkeit_m: 10, quelle: 'gps', name: '' }, beobachtung: text, deutung: '', tags, medien: [], arten };
+      if (markierung) e.markierung = true;
+      await db.setzen('eintraege', e); zustand.eintraege.set(e.id, e); allesZeichnen(); }""",
+        [text, list(arten), markierung, list(tags), lat, lon])
+
+
+def test_startseite_zeigt_moeglichkeiten_beobachtungen_und_gelesen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    seite_per_js(p, "Pflanze", "Calendula officinalis", "Ringelblume", taetigkeiten=[("Aussaat", [MONAT])])
+    seite_per_js(p, "Pilz", "Flammulina velutipes", "Samtfußrübling", taetigkeiten=[("Fruchtkörper", [MONAT])])
+    seite_per_js(p, "Pflanze", "Rubus fruticosus", "Brombeere", taetigkeiten=[("Ernte", [ANDERER_MONAT])])
+    eintrag_per_js(p, "Amsel singt auf dem Dach.")
+    expect(p.locator("#reiter-start")).to_have_attribute("aria-selected", "true")
+    monat = p.locator("#b-monat")
+    expect(monat.locator('[data-kategorie="saeen"]')).to_contain_text("Calendula officinalis")
+    expect(monat.locator('[data-kategorie="beobachten"]')).to_contain_text("Flammulina velutipes")
+    expect(monat.locator('[data-kategorie="ernten"]')).to_contain_text("nichts eingetragen")
+    p.click("#m-vor")
+    expect(monat.locator('[data-kategorie="ernten"]')).to_contain_text("Rubus fruticosus")
+    expect(p.locator("#b-beob-zahl")).to_have_text("1")
+    expect(p.locator("#liste .eintrag")).to_have_count(1)
+    p.locator("#b-gelesen > summary").click()
+    pflanze = p.locator('.gruppe-bereich[data-gruppe="Pflanze"]')
+    expect(pflanze.locator("summary")).to_contain_text("2")
+    pflanze.locator("summary").click()
+    pflanze.locator(".start-seite", has_text="Brombeere").click()
+    expect(p.locator(".seite-titel")).to_have_text("Rubus fruticosus")
+
+
+def test_alle_beobachtungen_bleiben_erreichbar(geraet):
+    a = geraet("Ada")
+    p = a.page
+    p.evaluate("""async () => {
+      for (let i = 0; i < 30; i++) {
+        const e = { id: neueId(), erstellt: isoLokal(), geaendert: isoLokal(), zeitpunkt: isoLokal(new Date(Date.now() - i * 60000)),
+          ort: null, beobachtung: 'Eintrag ' + i, deutung: '', tags: [], medien: [] };
+        await db.setzen('eintraege', e); zustand.eintraege.set(e.id, e);
+      }
+      allesZeichnen(); }""")
+    expect(p.locator("#liste .eintrag")).to_have_count(25)
+    expect(p.locator("#liste-mehr")).to_contain_text("noch 5")
+    p.click("#liste-mehr")
+    expect(p.locator("#liste .eintrag")).to_have_count(30)
+    expect(p.locator("#liste-mehr")).to_be_hidden()
+
+
+def test_suche_schlaegt_tags_vor_und_findet_ueber_arten(geraet):
+    a = geraet("Ada")
+    p = a.page
+    pilz = seite_per_js(p, "Pilz", "Pleurotus ostreatus", "Austern-Seitling", tags=["essbar"])
+    nessel = seite_per_js(p, "Pflanze", "Urtica dioica", "Große Brennnessel", tags=["heilpflanze"])
+    eintrag_per_js(p, "Grauer Hut an Buche.", arten=[pilz], markierung=True)
+    eintrag_per_js(p, "Dichter Bestand am Bach.", arten=[nessel])
+    eintrag_per_js(p, "Nebel über der Wiese.")
+    p.fill("#suche", "ess")
+    vorschlag = p.locator("#suche-vorschlaege .vorschlag", has_text="#essbar")
+    expect(vorschlag).to_be_visible()
+    vorschlag.click()
+    expect(p.locator("#tag-aktiv")).to_contain_text("#essbar")
+    expect(p.locator("#suche")).to_have_value("")
+    expect(p.locator("#liste .eintrag")).to_have_count(1)
+    expect(p.locator("#liste")).to_contain_text("Grauer Hut an Buche.")
+    expect(p.locator("#b-gelesen-zahl")).to_have_text("1 von 2")
+    # Abgeleitete Tags: Gruppe der Art und "markierung"
+    p.locator("#tag-aktiv .chip", has_text="#essbar").click()
+    expect(p.locator("#liste .eintrag")).to_have_count(3)
+    p.fill("#suche", "markier")
+    p.locator("#suche-vorschlaege .vorschlag", has_text="#markierung").click()
+    expect(p.locator("#liste .eintrag")).to_have_count(1)
+
+
+def test_karte_filtert_mit_tag_kombinationen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    pilz = seite_per_js(p, "Pilz", "Pleurotus ostreatus", "Austern-Seitling", tags=["essbar"])
+    gift = seite_per_js(p, "Pilz", "Omphalotus olearius", "Ölbaumtrichterling", tags=["giftig"])
+    beere = seite_per_js(p, "Pflanze", "Rubus fruticosus", "Brombeere", tags=["essbar"])
+    eintrag_per_js(p, "Austernseitling", arten=[pilz], lat=52.51, lon=13.37)
+    eintrag_per_js(p, "Trichterling", arten=[gift], lat=52.52, lon=13.38)
+    eintrag_per_js(p, "Brombeeren", arten=[beere], lat=52.53, lon=13.39)
+    p.click("#reiter-karte")
+    p.wait_for_timeout(300)
+    assert p.evaluate("karte.treffer.length") == 3
+    for wort, tag in [("pil", "#pilz"), ("essb", "#essbar")]:
+        p.fill("#suche", wort)
+        p.locator("#suche-vorschlaege .vorschlag", has_text=tag).click()
+    p.wait_for_timeout(300)
+    assert p.evaluate("karte.treffer.length") == 1
+    assert p.evaluate("zustand.eintraege.get(karte.treffer[0].id).beobachtung") == "Austernseitling"
+
+
+def test_karte_monatsmodus_zeigt_was_gerade_dran_ist(geraet):
+    a = geraet("Ada")
+    p = a.page
+    pilz = seite_per_js(p, "Pilz", "Pleurotus ostreatus", "Austern-Seitling", taetigkeiten=[("Ernte", [MONAT])])
+    beere = seite_per_js(p, "Pflanze", "Rubus fruticosus", "Brombeere", taetigkeiten=[("Ernte", [ANDERER_MONAT]), ("Blüte", [MONAT])])
+    eintrag_per_js(p, "Austernseitling", arten=[pilz], lat=52.51, lon=13.37)
+    eintrag_per_js(p, "Brombeeren", arten=[beere], lat=52.53, lon=13.39)
+    eintrag_per_js(p, "Ohne Art", lat=52.52, lon=13.38)
+    p.click("#reiter-karte")
+    p.check("#km-an")
+    p.select_option("#km-kat", "ernten")
+    p.wait_for_timeout(300)
+    gezeigt = lambda: sorted(p.evaluate("karte.treffer.map(t => zustand.eintraege.get(t.id).beobachtung)"))
+    assert gezeigt() == ["Austernseitling"]
+    p.select_option("#km-kat", "beobachten")
+    p.wait_for_timeout(300)
+    assert gezeigt() == ["Brombeeren"]
+    p.select_option("#km-monat", str(ANDERER_MONAT))
+    p.select_option("#km-kat", "ernten")
+    p.wait_for_timeout(300)
+    assert gezeigt() == ["Brombeeren"]
+    p.uncheck("#km-an")
+    p.wait_for_timeout(300)
+    assert len(gezeigt()) == 3
+
+
+def test_tag_feld_schlaegt_vorhandene_tags_vor(geraet):
+    a = geraet("Ada")
+    p = a.page
+    eintrag_per_js(p, "Tomaten wachsen.", tags=["growzelt"])
+    p.click("#neu")
+    p.click("#neu-beobachtung")
+    p.click("#editor-mehr") if p.locator("#editor-mehr").is_visible() else None
+    p.fill("#f-tags", "pilz, grow")
+    p.locator("#f-tags-vorschlaege .vorschlag", has_text="#growzelt").click()
+    expect(p.locator("#f-tags")).to_have_value("pilz, growzelt, ")
+
+
+def test_taetigkeiten_zuordnen_und_mitnehmen(geraet, tmp_path):
+    a, b = geraet("Ada"), geraet("Mira")
+    seite_per_js(a.page, "Pilz", "Flammulina velutipes", "Samtfußrübling", taetigkeiten=[("Fruchtkörper", [MONAT])])
+    expect(a.page.locator('#b-monat [data-kategorie="beobachten"]')).to_contain_text("Flammulina")
+    a.page.click("#reiter-jahr")
+    a.page.locator("#j-zuordnung > summary").click()
+    a.page.locator('.zuordnung-zeile[data-taetigkeit="Fruchtkörper"] [data-kategorie="ernten"]').click()
+    a.page.click("#reiter-start")
+    expect(a.page.locator('#b-monat [data-kategorie="ernten"]')).to_contain_text("Flammulina")
+    pfad = archiv_speichern(a.page, tmp_path / "a.zip")
+    daten = json.loads(zipfile.ZipFile(pfad).read("logbuch.json"))
+    assert daten["taetigkeits_kategorien"]["zuordnung"]["Fruchtkörper"] == "ernten"
+    archiv_laden(b.page, pfad)
+    expect(b.page.locator('#b-monat [data-kategorie="ernten"]')).to_contain_text("Flammulina")
+
+
+def test_gelesen_suche_schlaegt_tags_vor(geraet):
+    a = geraet("Ada")
+    p = a.page
+    seite_per_js(p, "Pilz", "Pleurotus ostreatus", "Austern-Seitling", tags=["essbar", "totholz"])
+    seite_per_js(p, "Pflanze", "Hedera helix", "Efeu", tags=["giftig"])
+    p.click("#reiter-gelesen")
+    p.fill("#g-suche", "tot")
+    p.locator("#g-suche-vorschlaege .vorschlag", has_text="#totholz").click()
+    expect(p.locator('#g-tags .chip[aria-pressed="true"]')).to_contain_text("#totholz")
+    expect(p.locator("#g-liste .seite-karte")).to_have_count(1)
+    expect(p.locator("#g-liste")).to_contain_text("Pleurotus ostreatus")

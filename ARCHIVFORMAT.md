@@ -134,6 +134,21 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
 | `geloescht` | Grabstein wie bei Einträgen. |
 
+### Zuordnung der Tätigkeiten (`taetigkeits_kategorien`)
+
+`{geaendert, zuordnung: {"<Tätigkeit>": "saeen" | "ernten" | "beobachten"}}`. Legt fest, unter
+welcher Überschrift eine Tätigkeit auf der Startseite erscheint. Fehlt eine Tätigkeit, schlägt
+die App nach dem Namen vor (Aussaat, Pflanzen → Säen; Ernte, Sammeln → Ernten; sonst Beobachten).
+Beim Zusammenführen gewinnt die neuere Zuordnung (`geaendert`). Das Feld ist optional.
+
+### Abgeleitete Tags (nicht im Archiv)
+
+Die App filtert zusätzlich mit Tags, die sie beim Filtern selbst bildet und **nicht speichert**:
+`beobachtung` für jeden Eintrag, `markierung` für Markierungen, und für jede verknüpfte Art
+`art` (bzw. `thema`), ihre Gruppe in Kleinbuchstaben und die Tags ihrer Seite; Seiten tragen
+`gelesen`, `art`/`thema` und ihre Gruppe. Wer das Archiv auswertet, kann sie aus `arten` und
+`seiten` genauso bilden. In `tags` stehen nur selbst vergebene Tags.
+
 ### Vorlagen (`vorlagen[]`)
 
 `{id, gruppe, typ, ueberschriften: [{ebene, titel}], taetigkeiten, felder, erstellt, geaendert}`.
@@ -155,6 +170,7 @@ Die Standardvorlagen haben feste ids (`vorlage-pflanze`, `vorlage-pilz`, …).
    `konflikt` aufgehoben. Beim Zusammenführen wählt man je Abschnitt Fassung A, B oder
    beide; beide Ausgangsfassungen bleiben im `verlauf`.
 8. Vorlagen: Die neuere (`geaendert`) gewinnt.
+9. Zuordnung der Tätigkeiten: Die neuere (`geaendert`) gewinnt als Ganzes.
 
 ## Hinweise für die Auswertung
 
