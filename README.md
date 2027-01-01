@@ -40,6 +40,9 @@ was selbst gedeutet und was von außen übernommen ist.
   vor dem Übernehmen zeigt die App alle Seiten mit Vorschlag (Art und Gruppe, bekannter Ort, Thema,
   „Aus Notion“) zum Abhaken. Töpfe werden Orte mit Zeitleiste, Monatslisten werden Tätigkeiten,
   Links werden Verweise, Fotos und PDFs kommen mit. Ein zweiter Import doppelt nichts.
+- **Lernmodus** (standardmäßig an): Arten erscheinen mit ihrem Fachnamen; der deutsche Name zeigt
+  sich auf der Seite erst nach Antippen, damit sich die Fachnamen einprägen. Die Suche findet Arten
+  weiterhin auch unter ihrem deutschen Namen.
 - **Dateien an Seiten**: PDFs, Tabellen und andere Dateien lassen sich an Seiten hängen und reisen
   im Archiv mit.
 - **Gelesen**: Seiten aus anpassbaren Vorlagen je Gruppe, abschnittsweise bearbeitbar,

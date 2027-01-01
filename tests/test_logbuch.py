@@ -142,7 +142,8 @@ def test_seite_aus_vorlage_abschnittsweise_bearbeiten(geraet):
     tafel_schliessen(p)
     p.click("#reiter-gelesen")
     expect(p.locator("#g-liste .seite-karte")).to_have_count(1)
-    expect(p.locator("#g-liste")).to_contain_text("Ringelblume")
+    expect(p.locator("#g-liste")).to_contain_text("Calendula officinalis")
+    expect(p.locator("#g-liste")).not_to_contain_text("Ringelblume")  # Lernmodus: deutscher Name erst auf der Seite
 
 
 def test_markdown_wird_sicher_dargestellt(geraet):
@@ -269,7 +270,7 @@ def test_art_markieren_bekannte_art(geraet):
     p.click("#editor-speichern")
     karte = p.locator("#liste .eintrag").first
     expect(karte).to_contain_text("Markiert:")
-    expect(karte).to_contain_text("Ringelblume")
+    expect(karte).to_contain_text("Calendula officinalis")
     e = zustand(p, "[...zustand.eintraege.values()][0]")
     assert e["markierung"] is True and len(e["arten"]) == 1 and e["ort"]["lat"] == 52.5163
     # Auf der Seite der Art erscheint die eigene Beobachtung, getrennt vom Gelesenen
@@ -305,7 +306,7 @@ def test_arten_im_vollen_editor_verknuepfen(geraet):
     p.fill("#f-beob", "Ruhige Rufreihe an der Dachrinne.")
     p.click("#f-art-hinzu")
     p.locator(".art-zeile", has_text="Passer domesticus").click()
-    expect(p.locator("#f-arten")).to_contain_text("Haussperling")
+    expect(p.locator("#f-arten")).to_contain_text("Passer domesticus")
     p.click("#editor-speichern")
     expect(p.locator("#liste .eintrag-arten")).to_contain_text("Passer domesticus")
     # Suche findet den Eintrag über den Namen der Art
@@ -333,7 +334,7 @@ def test_gelesen_reist_im_archiv_mit(geraet, tmp_path):
     bericht = archiv_laden(b.page, pfad)
     assert "Gelesen: 1 neu" in bericht
     b.page.click("#reiter-gelesen")
-    b.page.locator(".seite-karte", has_text="Judasohr").click()
+    b.page.locator(".seite-karte", has_text="Auricularia").click()
     expect(b.page.locator(".seite-text")).to_contain_text("Außen behaart")
     # Standardvorlagen werden nicht doppelt angelegt
     assert zustand(b.page, "[...zustand.vorlagen.values()].filter(v => v.gruppe === 'Pilz').length") == 1
@@ -347,14 +348,14 @@ def test_weiterentwicklung_ueberschreibt_ohne_konflikt(geraet, tmp_path):
     archiv_laden(b.page, archiv_speichern(a.page, tmp_path / "1.zip"))
     # Nur B ändert, A lädt: kein Konflikt, B gewinnt
     b.page.click("#reiter-gelesen")
-    b.page.locator(".seite-karte", has_text="Thymian").click()
+    b.page.locator(".seite-karte", has_text="Thymus").click()
     b.page.click("#seite-bearbeiten")
     abschnitt_schreiben(b.page, "Lichtbedarf", "Volle Sonne, verträgt Trockenheit")
     tafel_schliessen(b.page)
     bericht = archiv_laden(a.page, archiv_speichern(b.page, tmp_path / "2.zip"))
     assert "1 aktualisiert" in bericht and "zusammenführen" not in bericht
     a.page.click("#reiter-gelesen")
-    a.page.locator(".seite-karte", has_text="Thymian").click()
+    a.page.locator(".seite-karte", has_text="Thymus").click()
     expect(a.page.locator(".seite-text")).to_contain_text("verträgt Trockenheit")
     expect(a.page.locator("#konflikt-hinweis")).to_have_count(0)
 
@@ -369,12 +370,12 @@ def test_gleichzeitige_aenderung_abschnittsweise_zusammenfuehren(geraet, tmp_pat
 
     # Beide ändern denselben Abschnitt unterschiedlich, B ändert zusätzlich einen anderen
     a.page.click("#reiter-gelesen")
-    a.page.locator(".seite-karte", has_text="Drüsling").click()
+    a.page.locator(".seite-karte", has_text="Exidia").click()
     a.page.click("#seite-bearbeiten")
     abschnitt_schreiben(a.page, "Aussehen", "Schwarz, gallertartig\nOberfläche mit feinen Warzen")
     tafel_schliessen(a.page)
     b.page.click("#reiter-gelesen")
-    b.page.locator(".seite-karte", has_text="Drüsling").click()
+    b.page.locator(".seite-karte", has_text="Exidia").click()
     b.page.click("#seite-bearbeiten")
     abschnitt_schreiben(b.page, "Aussehen", "Schwarz, gallertartig\nTrocken krustig")
     abschnitt_schreiben(b.page, "Klima", "Auch bei Frost zu finden")
@@ -383,7 +384,7 @@ def test_gleichzeitige_aenderung_abschnittsweise_zusammenfuehren(geraet, tmp_pat
     bericht = archiv_laden(a.page, archiv_speichern(b.page, tmp_path / "2.zip"))
     assert "zusammenführen" in bericht
     a.page.click("#reiter-gelesen")
-    a.page.locator(".seite-karte", has_text="Drüsling").click()
+    a.page.locator(".seite-karte", has_text="Exidia").click()
     expect(a.page.locator("#konflikt-hinweis")).to_be_visible()
     a.page.click("#zusammenfuehren-oeffnen")
     teil = a.page.locator('.zf-teil[data-teil="abschnitt:Aussehen"]')
@@ -407,7 +408,7 @@ def test_gleichzeitige_aenderung_abschnittsweise_zusammenfuehren(geraet, tmp_pat
     bericht_b = archiv_laden(b.page, archiv_speichern(a.page, tmp_path / "3.zip"))
     assert "zusammenführen" not in bericht_b
     b.page.click("#reiter-gelesen")
-    b.page.locator(".seite-karte", has_text="Drüsling").click()
+    b.page.locator(".seite-karte", has_text="Exidia").click()
     expect(b.page.locator(".seite-text")).to_contain_text("Oberfläche mit feinen Warzen")
     expect(b.page.locator("#konflikt-hinweis")).to_have_count(0)
 
@@ -492,7 +493,7 @@ def test_startseite_zeigt_moeglichkeiten_beobachtungen_und_gelesen(geraet):
     pflanze = p.locator('.gruppe-bereich[data-gruppe="Pflanze"]')
     expect(pflanze.locator("summary")).to_contain_text("2")
     pflanze.locator("summary").click()
-    pflanze.locator(".start-seite", has_text="Brombeere").click()
+    pflanze.locator(".start-seite", has_text="Rubus fruticosus").click()
     expect(p.locator(".seite-titel")).to_have_text("Rubus fruticosus")
 
 
@@ -1080,3 +1081,42 @@ def test_notion_monate_und_daten(geraet):
     assert r["leer"] is None
     assert r["z"]["titel"] == "Titel" and r["z"]["props"] == [["Tags", "a, b"], ["Aussaat", "März"]]
     assert r["z"]["rumpf"].startswith("Text: kein Feld")
+
+
+# ---------------------------------------------------------------- Lernmodus und Hervorhebungen aus Notion
+
+def test_lernmodus_zeigt_deutsche_namen_erst_nach_antippen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    seite_per_js(p, "Pflanze", "Calendula officinalis", "Ringelblume")
+    p.click("#reiter-gelesen")
+    expect(p.locator("#g-liste")).to_contain_text("Calendula officinalis")
+    expect(p.locator("#g-liste")).not_to_contain_text("Ringelblume")
+    # Die Suche findet die Art auch über den deutschen Namen
+    p.fill("#g-suche", "Ringelblume")
+    expect(p.locator("#g-liste .seite-karte")).to_have_count(1)
+    p.locator("#g-liste .seite-karte").click()
+    expect(p.locator(".seite-name")).to_have_count(0)
+    p.click("#name-zeigen")
+    expect(p.locator(".seite-name")).to_have_text("Ringelblume")
+    tafel_schliessen(p)
+    # Ausgeschaltet: deutsche Namen wieder überall
+    p.click("#menue-archiv")
+    expect(p.locator("#e-lernmodus")).to_be_checked()
+    p.uncheck("#e-lernmodus")
+    p.click("#reiter-gelesen")
+    p.fill("#g-suche", "")
+    expect(p.locator("#g-liste")).to_contain_text("Ringelblume")
+
+
+def test_html_hervorhebungen_aus_notion(geraet):
+    a = geraet("Ada")
+    p = a.page
+    sid = seite_per_js(p, "Pflanze", "Calendula officinalis", "Ringelblume")
+    p.evaluate("""async id => { await seiteAendern(id, n => { n.text = '# Nachbarschaft\\n\\n<u>Gute Nachbarn:</u> Möhre, <b>Kohl</b><br>Zwiebel\\n'; }); }""", sid)
+    p.evaluate("id => seiteOeffnen(id)", sid)
+    text = p.locator(".seite-text")
+    expect(text.locator("u")).to_have_text("Gute Nachbarn:")
+    expect(text.locator("strong")).to_have_text("Kohl")
+    expect(text.locator("br")).to_have_count(1)
+    expect(text).not_to_contain_text("<u>")

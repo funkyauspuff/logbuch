@@ -277,6 +277,9 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .tafel-rechts { display: flex; gap: 6px; }
 .seite-titel { font-size: 1.8rem; overflow-wrap: anywhere; }
 .seite-name { font-family: var(--f-titel); font-size: 1.15rem; color: var(--blass); margin-top: -10px; }
+.name-verdeckt { justify-self: start; margin-top: -6px; border: 1px dashed var(--linie); background: none; color: var(--blass);
+  font: italic 1rem var(--f-titel); padding: 4px 14px; border-radius: 999px; cursor: pointer; }
+.name-verdeckt:hover { border-color: var(--moos); color: var(--tinte); }
 .herkunft { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: .86rem; color: var(--blass); border-left: 3px solid var(--bernstein); padding: 2px 0 2px 10px; }
 .seite-kopfdaten { display: grid; gap: 10px; }
 .kopf-zeile { display: grid; gap: 4px; }
@@ -693,6 +696,8 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
           <span>Fotos verkleinern (höchstens 2048 px, JPEG). Spart viel Speicher; für Bestimmung reicht es meist.</span></label>
         <label class="zeile-schalter"><input type="checkbox" id="e-autowetter">
           <span>Wetter bei neuen Einträgen automatisch vom Wetterdienst holen, sobald der Standort gemessen ist und Netz da ist. Es wird als Modellwert gekennzeichnet.</span></label>
+        <label class="zeile-schalter"><input type="checkbox" id="e-lernmodus">
+          <span>Lernmodus: deutsche Namen erst nach Antippen zeigen, damit sich die Fachnamen einprägen. Die Suche findet Arten trotzdem auch unter ihrem deutschen Namen.</span></label>
         <label class="zeile-schalter"><input type="checkbox" id="e-kartenbild">
           <span>Kartenbild aus dem Internet laden (OpenStreetMap), wenn Netz da ist. Ohne Netz zeigt die Karte ein Gradnetz.</span></label>
         <div class="bericht" id="speicher-info"><p class="blass">Speicher wird geprüft …</p></div>
@@ -1258,7 +1263,7 @@ let db = null; // wird in start() gesetzt
 /* ---------------------------------------------------------------------------
    3. Zustand und Einstellungen
    --------------------------------------------------------------------------- */
-const STANDARD_EINSTELLUNGEN = { autor: '', fotoVerkleinern: true, kartenbild: true, autoWetter: true, letzterExport: null,
+const STANDARD_EINSTELLUNGEN = { autor: '', fotoVerkleinern: true, kartenbild: true, autoWetter: true, letzterExport: null, lernmodus: true,
   // Welche Tätigkeit auf der Startseite zu Säen, Ernten oder Beobachten gehört; reist im Archiv mit
   taetigkeitsKategorien: { geaendert: null, zuordnung: {} } };
 
@@ -1468,7 +1473,7 @@ function eintragKarte(e) {
       artenNamen(e.arten).length ? h('div', { class: 'eintrag-arten' },
         e.markierung && !e.beobachtung ? h('span', { class: 'blass', text: 'Markiert:' }) : null,
         (e.arten || []).map(id => zustand.seiten.get(id)).filter(x => x && !x.geloescht)
-          .map(x => h('span', {}, h('span', { class: x.typ === 'art' ? 'wiss' : '', text: x.titel }), x.name ? ' · ' + x.name : ''))) : null,
+          .map(x => h('span', {}, h('span', { class: x.typ === 'art' ? 'wiss' : '', text: x.titel }), deName(x) ? ' · ' + deName(x) : ''))) : null,
       e.beobachtung ? h('p', { class: 'eintrag-beob', text: e.beobachtung }) : null,
       e.deutung ? h('p', { class: 'eintrag-deut', text: 'Deutung: ' + e.deutung }) : null,
       (e.tags || []).length ? h('div', { class: 'eintrag-tags' }, e.tags.map(t => h('span', { text: '#' + t }))) : null,
@@ -1547,7 +1552,7 @@ function startZeichnen() {
     return h('section', { class: 'kat-block', 'data-kategorie': kat },
       h('h3', {}, titel, h('span', { class: 'bereich-zahl', text: String(treffer.length) })),
       treffer.length ? h('div', { class: 'start-liste' }, treffer.map(({ s, namen }) => h('button', { type: 'button', class: 'start-seite', onclick: () => seiteOeffnen(s.id) },
-        h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), s.name ? h('span', { class: 'blass', text: s.name }) : null,
+        h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), deName(s) ? h('span', { class: 'blass', text: deName(s) }) : null,
         // wo: an welchen bekannten Orten die Art steht
         (ortIndex.get(s.id) || []).length ? h('span', { class: 'blass klein start-wo', text: 'an ' + ortIndex.get(s.id).map(o => o.titel).join(', ') }) : null,
         h('span', { class: 'daten blass', text: namen.join(', ') })))) : h('p', { class: 'blass klein', text: 'nichts eingetragen' }));
@@ -1568,7 +1573,7 @@ function startZeichnen() {
     const d = h('details', { class: 'gruppe-bereich', 'data-gruppe': g, open: filterAktiv() || offen.has(g) },
       h('summary', {}, h('span', { text: g }), h('span', { class: 'bereich-zahl', text: String(liste.length) })),
       h('div', { class: 'start-liste' }, liste.map(s => h('button', { type: 'button', class: 'start-seite', onclick: () => seiteOeffnen(s.id) },
-        h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), s.name ? h('span', { class: 'blass', text: s.name }) : null,
+        h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), deName(s) ? h('span', { class: 'blass', text: deName(s) }) : null,
         begegnungenVon(s.id).length ? h('span', { class: 'daten blass', text: `${begegnungenVon(s.id).length}× begegnet` }) : null))));
     d.addEventListener('toggle', () => {
       if (filterAktiv()) return;
@@ -3432,6 +3437,7 @@ function archivAnsichtZeichnen() {
   $('#e-fotos').checked = !!zustand.einstellungen.fotoVerkleinern;
   $('#e-kartenbild').checked = !!zustand.einstellungen.kartenbild;
   $('#e-autowetter').checked = !!zustand.einstellungen.autoWetter;
+  $('#e-lernmodus').checked = lernmodus();
   const l = zustand.einstellungen.letzterExport;
   if (!$('#export-info').textContent) $('#export-info').textContent = l ? `Letzte Sicherung: ${datumText(l)}` : 'Noch keine Sicherung auf diesem Gerät.';
   speicherInfoZeichnen();
@@ -3610,6 +3616,12 @@ const vorlageFuer = gruppe => vorlagenListe().find(v => v.gruppe === gruppe) || 
 /** Alle Gruppen: aus Vorlagen und aus vorhandenen Seiten */
 const alleGruppen = () => [...new Set([...vorlagenListe().filter(v => v.typ !== 'ort').map(v => v.gruppe), ...sichtbareSeiten().map(s => s.gruppe)])].filter(Boolean);
 const seitenName = s => (s ? (s.name ? `${s.titel} (${s.name})` : s.titel) : '');
+/* Lernmodus: Die Fachnamen sollen sich einprägen. Deutsche Namen erscheinen in Listen dann nicht,
+   auf der Seite erst nach Antippen. Gespeichert, gesucht und exportiert werden sie weiterhin. */
+const lernmodus = () => zustand.einstellungen.lernmodus !== false;
+const deName = s => (s && !lernmodus() ? s.name || '' : '');
+const anzeigeName = s => (s ? (deName(s) ? `${s.titel} (${s.name})` : s.titel) : '');
+const artenAnzeige = ids => (ids || []).map(id => zustand.seiten.get(id)).filter(s => s && !s.geloescht).map(anzeigeName);
 /** Anzeigenamen der verknüpften Arten eines Eintrags (unbekannte ids werden übersprungen) */
 const artenNamen = ids => (ids || []).map(id => zustand.seiten.get(id)).filter(s => s && !s.geloescht).map(seitenName);
 const begegnungenVon = id => sichtbare().filter(e => (e.arten || []).includes(id)).sort((a, b) => zeitWert(b.zeitpunkt) - zeitWert(a.zeitpunkt));
@@ -3707,6 +3719,8 @@ function inlineKnoten(text, kontext, ohneLinks = false) {
     { re: /\[\[([^\]]+)\]\]\(([^)\s]+)\)/, link: true, bau: m => linkKnoten(`[${m[1]}]`, m[2], kontext) },
     { re: /\[\[([^\]]+)\]\]/, link: true, bau: m => seitenLinkKnoten(m[1].trim()) },
     { re: /\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/, link: true, bau: m => linkKnoten(m[1], m[2], kontext) },
+    { re: /<(u|b|strong|i|em|mark|s|del|sub|sup)>([\s\S]*?)<\/\1>/i, bau: m => h({ b: 'strong', i: 'em', del: 's' }[m[1].toLowerCase()] || m[1].toLowerCase(), {}, inlineKnoten(m[2], kontext, ohneLinks)) },
+    { re: /<br\s*\/?>/i, bau: () => h('br') },
     { re: /\*\*([^*]+?)\*\*|__([^_]+?)__/, bau: m => h('strong', {}, inlineKnoten(m[1] || m[2], kontext, ohneLinks)) },
     { re: /\*([^*\s][^*]*?)\*/, bau: m => h('em', {}, inlineKnoten(m[1], kontext, ohneLinks)) },
     { re: /https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"]/, link: true, bau: m => h('a', { href: m[0], target: '_blank', rel: 'noopener noreferrer', text: m[0] }) },
@@ -3936,7 +3950,7 @@ function seitenKarte(s) {
     h('div', { class: 'eintrag-text' },
       h('div', { class: 'eintrag-kopf' },
         h('span', { class: 'eintrag-ort' + (s.typ === 'art' ? ' wiss' : ''), text: s.titel }),
-        s.name ? h('span', { class: 'blass', text: s.name }) : null),
+        deName(s) ? h('span', { class: 'blass', text: deName(s) }) : null),
       h('p', { class: 'eintrag-meta daten', text: [s.gruppe, n ? `${n}× begegnet` : '', s.konflikt ? 'zwei Fassungen' : ''].filter(Boolean).join(' · ') }),
       (s.tags || []).length ? h('div', { class: 'eintrag-tags' }, s.tags.map(t => h('span', { text: '#' + t }))) : null),
     bild);
@@ -4025,7 +4039,10 @@ function seiteAnsichtBauen(sa) {
     onclick: () => { sa.bearbeiten = !sa.bearbeiten; sa.abschnitt = null; sa.kopf = false; tafelNeu(); },
   })));
   teile.push(h('h2', { class: 'seite-titel' + (s.typ === 'art' ? ' wiss' : ''), text: s.titel }));
-  if (s.name) teile.push(h('p', { class: 'seite-name', text: s.name }));
+  if (s.name) teile.push(lernmodus() && !sa.nameGezeigt
+    ? h('button', { type: 'button', class: 'name-verdeckt', id: 'name-zeigen', text: 'Deutscher Name?', title: 'Antippen zeigt den deutschen Namen',
+      onclick: () => { sa.nameGezeigt = true; tafelNeu(); } })
+    : h('p', { class: 'seite-name', text: s.name }));
 
   if (s.konflikt) {
     teile.push(h('div', { class: 'hinweis warnung', id: 'konflikt-hinweis' },
@@ -4274,7 +4291,7 @@ function eintragKurz(e, mitArten = false) {
         h('time', { datetime: e.zeitpunkt, text: datumText(e.zeitpunkt) }),
         ortseite ? h('span', { class: 'eintrag-ort klein', text: ortseite.titel }) : null,
         e.ort?.name ? h('span', { class: 'eintrag-ort klein', text: e.ort.name }) : null),
-      mitArten && artenNamen(e.arten).length ? h('p', { class: 'eintrag-arten klein' }, (e.markierung ? 'Markiert: ' : 'Arten: ') + artenNamen(e.arten).join(', ')) : null,
+      mitArten && artenNamen(e.arten).length ? h('p', { class: 'eintrag-arten klein' }, (e.markierung ? 'Markiert: ' : 'Arten: ') + artenAnzeige(e.arten).join(', ')) : null,
       e.beobachtung ? h('p', { class: 'eigene-beob' }, h('span', { class: 'kopf-label', text: 'Beobachtung ' }), e.beobachtung) :
         (mitArten && e.markierung ? null : h('p', { class: 'blass klein', text: e.markierung ? 'Markiert, ohne Notiz.' : '(ohne Text)' })),
       e.deutung ? h('p', { class: 'eintrag-deut' }, h('span', { class: 'kopf-label', text: 'Deutung ' }), e.deutung) : null),
@@ -4652,7 +4669,7 @@ function artWahlZeichnen() {
     .sort((a, b) => (zaehler.get(b.id) || 0) - (zaehler.get(a.id) || 0) || a.titel.localeCompare(b.titel, 'de'))
     .slice(0, 80);
   $('#artwahl-liste').replaceChildren(...arten.map(s => h('button', { type: 'button', class: 'art-zeile', onclick: () => artGewaehlt(s.id) },
-    h('span', { class: 'wiss', text: s.titel }), s.name ? h('span', { text: s.name }) : null, h('span', { class: 'daten blass', text: s.gruppe }))));
+    h('span', { class: 'wiss', text: s.titel }), deName(s) ? h('span', { text: deName(s) }) : null, h('span', { class: 'daten blass', text: s.gruppe }))));
   const exakt = q && sichtbareSeiten().some(s => s.titel.toLowerCase() === q || (s.name || '').toLowerCase() === q);
   const neuBox = $('#artwahl-neu');
   neuBox.hidden = !q || exakt;
@@ -4679,7 +4696,7 @@ function artenChipsZeichnen() {
   $('#f-arten').replaceChildren(...entwurf.arten.map(id => {
     const s = zustand.seiten.get(id);
     if (!s || s.geloescht) return null;
-    return h('span', { class: 'chip art-chip' }, h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), s.name ? ' · ' + s.name : '',
+    return h('span', { class: 'chip art-chip' }, h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), deName(s) ? ' · ' + deName(s) : '',
       h('button', { type: 'button', class: 'chip-weg', 'aria-label': `${s.titel} entfernen`, text: '×', onclick: () => { entwurf.arten = entwurf.arten.filter(x => x !== id); artenChipsZeichnen(); } }));
   }).filter(Boolean));
 }
@@ -4714,7 +4731,7 @@ function jahrZeichnen() {
         const t = s.taetigkeiten.find(x => x.name === name);
         return h('button', { type: 'button', class: 'eintrag jahr-zeile', onclick: () => seiteOeffnen(s.id) },
           h('div', { class: 'eintrag-text' },
-            h('div', { class: 'eintrag-kopf' }, h('span', { class: 'eintrag-ort' + (s.typ === 'art' ? ' wiss' : ''), text: s.titel }), s.name ? h('span', { class: 'blass', text: s.name }) : null),
+            h('div', { class: 'eintrag-kopf' }, h('span', { class: 'eintrag-ort' + (s.typ === 'art' ? ' wiss' : ''), text: s.titel }), deName(s) ? h('span', { class: 'blass', text: deName(s) }) : null),
             monatsLeiste(t.monate, j.monat),
             h('p', { class: 'eintrag-meta daten', text: `${s.gruppe} · ${name}: ${monateText(t.monate)}` })));
       }))));
@@ -4733,7 +4750,7 @@ function jahrZeichnen() {
     h('h4', { text: `${y} (${liste.length})` }),
     h('ul', { class: 'begegnung-liste' }, liste.slice(0, 50).map(e => h('li', {}, h('button', { type: 'button', class: 'knopf-text', onclick: () => editorOeffnen(e.id) },
       h('span', { class: 'daten', text: new Date(e.zeitpunkt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) }), ' ',
-      [artenNamen(e.arten).join(', '), (e.beobachtung || '').slice(0, 70)].filter(Boolean).join(' · ') || '(ohne Text)')))))) :
+      [artenAnzeige(e.arten).join(', '), (e.beobachtung || '').slice(0, 70)].filter(Boolean).join(' · ') || '(ohne Text)')))))) :
     [h('p', { class: 'blass', text: 'In diesem Monat gibt es noch keine Einträge.' })]));
 }
 
@@ -5131,6 +5148,7 @@ function ereignisseVerbinden() {
   $('#e-fotos').addEventListener('change', ev => einstellungSetzen('fotoVerkleinern', ev.target.checked));
   $('#e-kartenbild').addEventListener('change', ev => { einstellungSetzen('kartenbild', ev.target.checked); karteNeuZeichnen(); });
   $('#e-autowetter').addEventListener('change', ev => einstellungSetzen('autoWetter', ev.target.checked));
+  $('#e-lernmodus').addEventListener('change', async ev => { await einstellungSetzen('lernmodus', ev.target.checked); allesZeichnen(); });
 }
 
 async function start() {
