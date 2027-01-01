@@ -31,6 +31,24 @@ def abschnitt_schreiben(page, ueberschrift, text):
     expect(page.locator("#abschnitt-formular")).to_have_count(0)
 
 
+def gelesen_oeffnen(page, titel):
+    """Im Reiter Gelesen eine Seite öffnen: Gruppe aufklappen (falls nach Gruppen), dann antippen."""
+    gruppe = page.evaluate("t => sichtbareSeiten().find(s => s.titel.includes(t))?.gruppe", titel)
+    d = page.locator(f'#g-liste details[data-gruppe="{gruppe}"]')
+    if d.count() and d.get_attribute("open") is None:
+        d.locator("summary").click()
+    page.locator("#g-liste .seite-karte, #g-liste .start-seite", has_text=titel).first.click()
+
+
+def monat_bis(page, monat):
+    """Auf der Startseite zum Monat blättern (1–12)."""
+    for _ in range(12):
+        if page.evaluate("zustand.startMonat") == monat:
+            return
+        page.click("#m-vor")
+    assert page.evaluate("zustand.startMonat") == monat
+
+
 def tafel_schliessen(page):
     while page.locator("#tafel").is_visible():
         page.click("#tafel-zurueck")
@@ -70,17 +88,17 @@ def test_beobachtung_anlegen_und_archiv_rundreise(geraet, tmp_path):
     p.fill("#f-beob", "Drei Ameisenstraßen an der Mauer.")
     p.fill("#f-deut", "Vermutlich Lasius niger.")
     p.click("#editor-speichern")
-    expect(p.locator(".eintrag")).to_have_count(1)
+    expect(p.locator("#liste .eintrag")).to_have_count(1)
     zip_pfad = archiv_speichern(p, tmp_path / "a.zip")
 
     b = geraet("Mira")
     bericht = archiv_laden(b.page, zip_pfad)
     assert "1 neu" in bericht
-    expect(b.page.locator(".eintrag-beob")).to_have_text("Drei Ameisenstraßen an der Mauer.")
+    expect(b.page.locator("#liste .eintrag-beob")).to_have_text("Drei Ameisenstraßen an der Mauer.")
     # Zweites Laden verdoppelt nichts
     bericht2 = archiv_laden(b.page, zip_pfad)
     assert "1 schon vorhanden" in bericht2
-    expect(b.page.locator(".eintrag")).to_have_count(1)
+    expect(b.page.locator("#liste .eintrag")).to_have_count(1)
 
 
 def test_altes_archiv_ohne_gelesen_bleibt_lesbar(geraet, tmp_path):
@@ -95,7 +113,7 @@ def test_altes_archiv_ohne_gelesen_bleibt_lesbar(geraet, tmp_path):
         z.writestr("logbuch.json", json.dumps(alt))
     a = geraet("Ada")
     assert "1 neu" in archiv_laden(a.page, pfad)
-    expect(a.page.locator(".eintrag-beob")).to_have_text("Amsel singt auf dem Dach.")
+    expect(a.page.locator("#liste .eintrag-beob")).to_have_text("Amsel singt auf dem Dach.")
 
 
 def test_auszug_laesst_ort_namen_und_wetter_weg(geraet, tmp_path):
@@ -141,7 +159,7 @@ def test_seite_aus_vorlage_abschnittsweise_bearbeiten(geraet):
     expect(p.locator(".herkunft")).to_contain_text("zuletzt geprüft am")
     tafel_schliessen(p)
     p.click("#reiter-gelesen")
-    expect(p.locator("#g-liste .seite-karte")).to_have_count(1)
+    expect(p.locator("#g-liste .start-seite")).to_have_count(1)
     expect(p.locator("#g-liste")).to_contain_text("Calendula officinalis")
     expect(p.locator("#g-liste")).not_to_contain_text("Ringelblume")  # Lernmodus: deutscher Name erst auf der Seite
 
@@ -202,19 +220,25 @@ def test_kopf_mit_taetigkeiten_und_jahresliste(geraet):
     expect(p.locator(".seite-kopfdaten")).to_contain_text("#heilpflanze")
     tafel_schliessen(p)
 
-    p.click("#reiter-jahr")
-    p.locator("#j-monate .chip", has_text="Apr").click()
-    expect(p.locator("#j-liste")).to_contain_text("Aussaat (1)")
-    expect(p.locator("#j-liste")).to_contain_text("Calendula officinalis")
-    p.locator("#j-monate .chip", has_text="Jul").click()
-    expect(p.locator("#j-liste")).not_to_contain_text("Calendula officinalis")
-    # Filter nach Tag und Gruppe
-    p.locator("#j-monate .chip", has_text="Mär").click()
-    p.locator("#j-gruppen .chip", has_text="Pilz").click()
-    expect(p.locator("#j-liste")).not_to_contain_text("Calendula officinalis")
-    p.locator("#j-gruppen .chip", has_text="Pilz").click()
-    p.locator("#j-tags .chip", has_text="#heilpflanze").click()
-    expect(p.locator("#j-liste")).to_contain_text("Calendula officinalis")
+    # Der frühere Reiter Jahr steckt jetzt in „Möglichkeiten im Monat“ auf der Startseite
+    p.click("#reiter-start")
+    monat_bis(p, 4)
+    expect(p.locator('#b-monat [data-kategorie="saeen"]')).to_contain_text("Calendula officinalis")
+    expect(p.locator('#b-monat [data-kategorie="saeen"]')).to_contain_text("Aussaat")
+    monat_bis(p, 7)
+    expect(p.locator("#b-monat-inhalt")).not_to_contain_text("Calendula officinalis")
+    # Filter über die Aufklappliste der Tags
+    monat_bis(p, 3)
+    p.click("#tag-menue-knopf")
+    expect(p.locator("#tag-menue")).to_contain_text("Selbst vergeben")
+    p.locator('#tag-menue [data-tag="heilpflanze"]').click()
+    expect(p.locator("#tag-menue")).to_be_hidden()
+    expect(p.locator("#tag-aktiv")).to_contain_text("#heilpflanze")
+    expect(p.locator("#b-monat-inhalt")).to_contain_text("Calendula officinalis")
+    p.click("#tag-menue-knopf")
+    expect(p.locator('#tag-menue [data-tag="heilpflanze"]')).to_have_count(0)  # schon aktiv
+    p.keyboard.press("Escape")
+    expect(p.locator("#tag-menue")).to_be_hidden()
 
 
 def test_vorlage_anpassen_wirkt_auf_neue_seiten(geraet):
@@ -275,7 +299,7 @@ def test_art_markieren_bekannte_art(geraet):
     assert e["markierung"] is True and len(e["arten"]) == 1 and e["ort"]["lat"] == 52.5163
     # Auf der Seite der Art erscheint die eigene Beobachtung, getrennt vom Gelesenen
     p.click("#reiter-gelesen")
-    p.locator(".seite-karte", has_text="Calendula").click()
+    gelesen_oeffnen(p, "Calendula")
     expect(p.locator("#eigene-beobachtungen")).to_contain_text("Eigene Beobachtungen (1)")
     expect(p.locator("#eigene-beobachtungen")).to_contain_text("Markiert, ohne Notiz.")
 
@@ -291,8 +315,8 @@ def test_neue_art_direkt_aus_der_suche(geraet):
     p.fill("#f-beob", "Grauer Hut an liegender Buche, Lamellen herablaufend.")
     p.click("#editor-speichern")
     p.click("#reiter-gelesen")
-    expect(p.locator(".seite-karte", has_text="Pleurotus ostreatus")).to_contain_text("Pilz")
-    p.locator(".seite-karte", has_text="Pleurotus").click()
+    expect(p.locator('#g-liste details[data-gruppe="Pilz"]')).to_contain_text("Pleurotus ostreatus")
+    gelesen_oeffnen(p, "Pleurotus")
     expect(p.locator("#eigene-beobachtungen")).to_contain_text("Grauer Hut an liegender Buche")
 
 
@@ -334,7 +358,7 @@ def test_gelesen_reist_im_archiv_mit(geraet, tmp_path):
     bericht = archiv_laden(b.page, pfad)
     assert "Gelesen: 1 neu" in bericht
     b.page.click("#reiter-gelesen")
-    b.page.locator(".seite-karte", has_text="Auricularia").click()
+    gelesen_oeffnen(b.page, "Auricularia")
     expect(b.page.locator(".seite-text")).to_contain_text("Außen behaart")
     # Standardvorlagen werden nicht doppelt angelegt
     assert zustand(b.page, "[...zustand.vorlagen.values()].filter(v => v.gruppe === 'Pilz').length") == 1
@@ -348,14 +372,14 @@ def test_weiterentwicklung_ueberschreibt_ohne_konflikt(geraet, tmp_path):
     archiv_laden(b.page, archiv_speichern(a.page, tmp_path / "1.zip"))
     # Nur B ändert, A lädt: kein Konflikt, B gewinnt
     b.page.click("#reiter-gelesen")
-    b.page.locator(".seite-karte", has_text="Thymus").click()
+    gelesen_oeffnen(b.page, "Thymus")
     b.page.click("#seite-bearbeiten")
     abschnitt_schreiben(b.page, "Lichtbedarf", "Volle Sonne, verträgt Trockenheit")
     tafel_schliessen(b.page)
     bericht = archiv_laden(a.page, archiv_speichern(b.page, tmp_path / "2.zip"))
     assert "1 aktualisiert" in bericht and "zusammenführen" not in bericht
     a.page.click("#reiter-gelesen")
-    a.page.locator(".seite-karte", has_text="Thymus").click()
+    gelesen_oeffnen(a.page, "Thymus")
     expect(a.page.locator(".seite-text")).to_contain_text("verträgt Trockenheit")
     expect(a.page.locator("#konflikt-hinweis")).to_have_count(0)
 
@@ -370,12 +394,12 @@ def test_gleichzeitige_aenderung_abschnittsweise_zusammenfuehren(geraet, tmp_pat
 
     # Beide ändern denselben Abschnitt unterschiedlich, B ändert zusätzlich einen anderen
     a.page.click("#reiter-gelesen")
-    a.page.locator(".seite-karte", has_text="Exidia").click()
+    gelesen_oeffnen(a.page, "Exidia")
     a.page.click("#seite-bearbeiten")
     abschnitt_schreiben(a.page, "Aussehen", "Schwarz, gallertartig\nOberfläche mit feinen Warzen")
     tafel_schliessen(a.page)
     b.page.click("#reiter-gelesen")
-    b.page.locator(".seite-karte", has_text="Exidia").click()
+    gelesen_oeffnen(b.page, "Exidia")
     b.page.click("#seite-bearbeiten")
     abschnitt_schreiben(b.page, "Aussehen", "Schwarz, gallertartig\nTrocken krustig")
     abschnitt_schreiben(b.page, "Klima", "Auch bei Frost zu finden")
@@ -384,7 +408,7 @@ def test_gleichzeitige_aenderung_abschnittsweise_zusammenfuehren(geraet, tmp_pat
     bericht = archiv_laden(a.page, archiv_speichern(b.page, tmp_path / "2.zip"))
     assert "zusammenführen" in bericht
     a.page.click("#reiter-gelesen")
-    a.page.locator(".seite-karte", has_text="Exidia").click()
+    gelesen_oeffnen(a.page, "Exidia")
     expect(a.page.locator("#konflikt-hinweis")).to_be_visible()
     a.page.click("#zusammenfuehren-oeffnen")
     teil = a.page.locator('.zf-teil[data-teil="abschnitt:Aussehen"]')
@@ -408,7 +432,7 @@ def test_gleichzeitige_aenderung_abschnittsweise_zusammenfuehren(geraet, tmp_pat
     bericht_b = archiv_laden(b.page, archiv_speichern(a.page, tmp_path / "3.zip"))
     assert "zusammenführen" not in bericht_b
     b.page.click("#reiter-gelesen")
-    b.page.locator(".seite-karte", has_text="Exidia").click()
+    gelesen_oeffnen(b.page, "Exidia")
     expect(b.page.locator(".seite-text")).to_contain_text("Oberfläche mit feinen Warzen")
     expect(b.page.locator("#konflikt-hinweis")).to_have_count(0)
 
@@ -423,11 +447,13 @@ def test_arten_verknuepfungen_werden_als_menge_zusammengefuehrt(geraet, tmp_path
     a.page.click("#editor-speichern")
     archiv_laden(b.page, archiv_speichern(a.page, tmp_path / "1.zip"))
     # B verknüpft die Art, A ändert danach nur den Text
+    b.page.click("#reiter-logbuch")
     b.page.locator("#liste .eintrag").first.click()
     b.page.click("#f-art-hinzu")
     b.page.locator(".art-zeile", has_text="Corvus corone").click()
     b.page.click("#editor-speichern")
     a.page.wait_for_timeout(1100)
+    a.page.click("#reiter-logbuch")
     a.page.locator("#liste .eintrag").first.click()
     a.page.fill("#f-beob", "Zwei Krähen antworten auf unseren Ruf, einmal nicht.")
     a.page.click("#editor-speichern")
@@ -440,7 +466,7 @@ def test_arten_verknuepfungen_werden_als_menge_zusammengefuehrt(geraet, tmp_path
 def test_oberflaeche_bei_handybreite_ohne_querscrollen(geraet):
     a = geraet("Ada")
     p = a.page
-    for reiter in ["#reiter-start", "#reiter-karte", "#reiter-gelesen", "#reiter-jahr", "#menue-archiv"]:
+    for reiter in ["#reiter-start", "#reiter-orte", "#reiter-karte", "#reiter-gelesen", "#reiter-logbuch", "#menue-archiv"]:
         p.click(reiter)
         breite = p.evaluate("() => document.documentElement.scrollWidth")
         assert breite <= 400, (reiter, breite)
@@ -489,7 +515,7 @@ def test_startseite_zeigt_moeglichkeiten_beobachtungen_und_gelesen(geraet):
     expect(monat.locator('[data-kategorie="ernten"]')).to_contain_text("Rubus fruticosus")
     expect(p.locator("#b-beob-zahl")).to_have_text("1")
     expect(p.locator("#liste .eintrag")).to_have_count(1)
-    p.locator("#b-gelesen > summary").click()
+    p.click("#reiter-gelesen")
     pflanze = p.locator('.gruppe-bereich[data-gruppe="Pflanze"]')
     expect(pflanze.locator("summary")).to_contain_text("2")
     pflanze.locator("summary").click()
@@ -507,6 +533,7 @@ def test_alle_beobachtungen_bleiben_erreichbar(geraet):
         await db.setzen('eintraege', e); zustand.eintraege.set(e.id, e);
       }
       allesZeichnen(); }""")
+    p.click("#reiter-logbuch")
     expect(p.locator("#liste .eintrag")).to_have_count(25)
     expect(p.locator("#liste-mehr")).to_contain_text("noch 5")
     p.click("#liste-mehr")
@@ -530,7 +557,7 @@ def test_suche_schlaegt_tags_vor_und_findet_ueber_arten(geraet):
     expect(p.locator("#suche")).to_have_value("")
     expect(p.locator("#liste .eintrag")).to_have_count(1)
     expect(p.locator("#liste")).to_contain_text("Grauer Hut an Buche.")
-    expect(p.locator("#b-gelesen-zahl")).to_have_text("1 von 2")
+    expect(p.locator("#letzte-alle")).to_contain_text("1 von 3")
     # Abgeleitete Tags: Gruppe der Art und "markierung"
     p.locator("#tag-aktiv .chip", has_text="#essbar").click()
     expect(p.locator("#liste .eintrag")).to_have_count(3)
@@ -601,9 +628,8 @@ def test_taetigkeiten_zuordnen_und_mitnehmen(geraet, tmp_path):
     a, b = geraet("Ada"), geraet("Mira")
     seite_per_js(a.page, "Pilz", "Flammulina velutipes", "Samtfußrübling", taetigkeiten=[("Fruchtkörper", [MONAT])])
     expect(a.page.locator('#b-monat [data-kategorie="beobachten"]')).to_contain_text("Flammulina")
-    a.page.click("#reiter-jahr")
     a.page.locator("#j-zuordnung > summary").click()
-    a.page.locator('.zuordnung-zeile[data-taetigkeit="Fruchtkörper"] [data-kategorie="ernten"]').click()
+    a.page.locator('.zuordnung-zeile[data-taetigkeit="Fruchtkörper"] [data-zuordnen="ernten"]').click()
     a.page.click("#reiter-start")
     expect(a.page.locator('#b-monat [data-kategorie="ernten"]')).to_contain_text("Flammulina")
     pfad = archiv_speichern(a.page, tmp_path / "a.zip")
@@ -679,7 +705,7 @@ def test_ort_anlegen_steht_auf_start_und_nicht_in_gelesen(geraet):
     expect(p.locator(".gelesen-label")).to_have_text("Notizen")
     expect(p.locator("#ort-koord")).to_contain_text("52.51630")  # Standort übernommen
     tafel_schliessen(p)
-    p.locator("#b-orte > summary").click()
+    p.click("#reiter-orte")
     expect(p.locator('#b-orte [data-bereich="offen"]')).to_contain_text("Hochbeet am Zaun")
     p.click("#reiter-gelesen")
     expect(p.locator("#g-liste")).not_to_contain_text("Hochbeet")
@@ -708,7 +734,7 @@ def test_beobachtung_am_ort_mit_vorschlag_in_der_naehe(geraet):
     p.fill("#f-beob", "Erste Keimblätter.")
     p.click("#editor-speichern")
     expect(p.locator("#liste .eintrag").first.locator(".eintrag-ortseite")).to_have_text("Topf am Fenster")
-    p.locator("#b-orte > summary").click()
+    p.click("#reiter-orte")
     p.locator(f'#b-orte [data-ort="{nah}"]').click()
     zeit = p.locator(f'#ort-zeitleiste [data-zeit="{jahreszeit_heute()}"]')
     expect(zeit).to_contain_text("Erste Keimblätter.")
@@ -746,7 +772,7 @@ def test_verschachtelte_orte_und_kartenebene(geraet):
     terrasse = ort_per_js(p, "Terrasse", koord=(52.5170, 13.3780))
     kuebel = ort_per_js(p, "Kübel links", in_id=terrasse, koord=None)
     ort_per_js(p, "Küchenfenster", lage="drinnen", koord=None)
-    p.locator("#b-orte > summary").click()
+    p.click("#reiter-orte")
     expect(p.locator(f'#b-orte [data-ort="{kuebel}"]')).to_have_attribute("style", "--tiefe:1")
     expect(p.locator('#b-orte [data-bereich="drinnen"]')).to_contain_text("Küchenfenster")
     p.evaluate("id => seiteOeffnen(id)", terrasse)
@@ -810,7 +836,7 @@ def test_fotoreihe_und_ort_im_archiv(geraet, tmp_path):
     assert "orte/Totholzstamm-am-Bach.md" in z.namelist()
     assert "**Bekannter Ort:** Totholzstamm am Bach" in z.read("eintraege.md").decode()
     archiv_laden(b.page, pfad)
-    b.page.locator("#b-orte > summary").click()
+    b.page.click("#reiter-orte")
     expect(b.page.locator("#b-orte")).to_contain_text("Totholzstamm am Bach")
     expect(b.page.locator("#liste .eintrag").first.locator(".eintrag-ortseite")).to_have_text("Totholzstamm am Bach")
     assert b.page.evaluate("Object.keys(zustand.eintraege.values().next().value).includes('ort_seite_name')") is False
@@ -1022,7 +1048,7 @@ def test_notion_import_vorschlag_und_uebernahme(geraet, tmp_path):
     tafel_schliessen(p)
     # Projekte bleiben draußen, Orte stehen nicht in Gelesen
     p.click("#reiter-gelesen")
-    expect(p.locator("#g-liste .seite-karte")).to_have_count(4)
+    expect(p.locator("#g-liste .start-seite")).to_have_count(4)
     expect(p.locator("#b-notion")).to_be_hidden()
 
     # Ein zweiter Import doppelt nichts
@@ -1043,6 +1069,7 @@ def test_notion_projekte_als_eigener_bereich(geraet, tmp_path):
     p.click("#ni-uebernehmen")
     expect(p.locator("#ni-bericht")).to_contain_text("1 aus Notion")
     p.click("#ni-fertig")
+    p.click("#reiter-logbuch")
     expect(p.locator("#b-notion")).to_be_visible()
     p.locator("#b-notion > summary").click()
     p.locator("#b-notion-inhalt .start-seite", has_text="Hochbeet bauen").click()
@@ -1152,7 +1179,7 @@ def test_startseite_gliedert_nach_familien(geraet):
     seite_mit_feldern(p, "Pflanze", "Thymus vulgaris", [("Familie", "Lamiaceae")])
     seite_mit_feldern(p, "Pflanze", "Epilobium tetragonum")
     seite_mit_feldern(p, "Pilz", "Pleurotus ostreatus", [("Familie", "Pleurotaceae")])
-    p.locator("#b-gelesen > summary").click()
+    p.click("#reiter-gelesen")
     pflanze = p.locator('.gruppe-bereich[data-gruppe="Pflanze"]')
     pflanze.locator("summary").click()
     bloecke = pflanze.locator(".familie-block")
@@ -1170,6 +1197,7 @@ def test_luecken_nachpflegen(geraet):
     seite_mit_feldern(p, "Pflanze", "Calendula officinalis", [("Familie", "Asteraceae")], [("Ernte", [6, 7])])
     seite_mit_feldern(p, "Pflanze", "Thymus vulgaris")
     p.click("#reiter-gelesen")
+    p.locator("#g-pflegen > summary").click()
     familie = p.locator("#g-luecken .chip", has_text="ohne Familie")
     expect(familie).to_contain_text("1")
     expect(p.locator("#g-luecken .chip", has_text="ohne Ernte")).to_contain_text("1")
@@ -1633,7 +1661,7 @@ def test_orte_nach_bereich(geraet, tmp_path):
     kind = ort_per_js(p, "Kübel am Zaun", in_id=topf, koord=None)
     wald = ort_per_js(p, "Waldrand")
     ort_per_js(p, "Fensterbank", lage="drinnen")
-    p.locator("#b-orte > summary").click()
+    p.click("#reiter-orte")
     offen = p.locator('#b-orte [data-bereich="offen"]')
     expect(offen).to_contain_text("Kübel am Zaun")
     expect(offen).to_contain_text("Waldrand")
@@ -1668,7 +1696,7 @@ def test_orte_nach_bereich(geraet, tmp_path):
     pfad = archiv_speichern(p, tmp_path / "bereich.zip")
     b = geraet("Mira")
     archiv_laden(b.page, pfad)
-    b.page.locator("#b-orte > summary").click()
+    b.page.click("#reiter-orte")
     expect(b.page.locator('#b-orte [data-bereich="auswaerts"]')).to_contain_text("Teich im Park")
     expect(b.page.locator('#b-orte [data-bereich="eigen"]')).to_contain_text("Kübel am Zaun")
 
@@ -1684,7 +1712,7 @@ def test_lageplan_im_eigenen_garten(geraet, tmp_path):
     Image.new("RGB", (3000, 2000), "white").save(plan)
     plan2 = tmp_path / "plan2.png"
     Image.new("RGB", (1600, 1000), "white").save(plan2)
-    p.locator("#b-orte > summary").click()
+    p.click("#reiter-orte")
     p.click("#lageplan-neu")
     expect(p.locator("#lp-ort")).to_have_value("__neu")
     p.set_input_files("#lp-datei", str(plan))
@@ -1730,7 +1758,7 @@ def test_lageplan_im_eigenen_garten(geraet, tmp_path):
     b = geraet("Mira")
     archiv_laden(b.page, pfad)
     assert b.page.evaluate(f"planFotos({garten}).length") == 2
-    b.page.locator("#b-orte > summary").click()
+    b.page.click("#reiter-orte")
     expect(b.page.locator("#lageplan-start img")).to_be_visible()
 
 
@@ -1748,7 +1776,7 @@ def test_lageplan_auf_der_startseite_ersetzen_entfernen_und_svg(geraet, tmp_path
     leer = tmp_path / "leer.png"
     leer.write_bytes(b"")
     garten = "ortVon('ort-eigener-garten')"
-    p.locator("#b-orte > summary").click()
+    p.click("#reiter-orte")
     p.click("#lageplan-neu")
     p.set_input_files("#lp-datei", str(plan))
     expect(p.locator(".seite-titel")).to_have_text("Eigener Garten")
@@ -1793,13 +1821,13 @@ def test_ortsgruppen_einklappen_und_mehrere_orte_anlegen(geraet):
     p = a.page
     ort = ort_per_js(p, "Hochbeet")
     p.evaluate(f"bereichSetzen(['{ort}'], 'eigen')")
-    p.locator("#b-orte > summary").click()
+    p.click("#reiter-orte")
     gruppe = p.locator('#b-orte details[data-bereich="eigen"]')
     expect(gruppe).to_have_attribute("open", "")
     gruppe.locator("summary").click()
     expect(gruppe).not_to_have_attribute("open", "")
     p.reload()
-    p.locator("#b-orte > summary").click()
+    p.click("#reiter-orte")
     expect(p.locator('#b-orte details[data-bereich="eigen"]')).not_to_have_attribute("open", "")
     # Mehrere auf einmal
     p.click("#neu")
@@ -2039,3 +2067,117 @@ def test_eintrag_und_seite_loeschen_rueckgaengig(geraet):
     s = p.evaluate("id => zustand.seiten.get(id)", sid)
     assert not s.get("geloescht") and len(s["medien"]) == 1
     assert p.evaluate("async id => !!(await db.holen('medien', zustand.seiten.get(id).medien[0].id))", sid)
+
+
+def test_reiter_unten_und_verteilte_startseite(geraet):
+    a = geraet("Ada")
+    p = a.page
+    reiter = p.locator(".reiter button")
+    expect(reiter).to_have_text(["Start", "Orte", "Karte", "Gelesen", "Logbuch"])
+    box = p.locator(".reiter").bounding_box()
+    assert box["y"] + box["height"] >= 855  # unten am Bildschirmrand
+    expect(p.locator("#reiter-jahr")).to_have_count(0)
+    # Start: Monat, laufende Projekte, zuletzt beobachtet, Statistik (zu)
+    expect(p.locator("#ansicht-start > details")).to_have_count(4)
+    expect(p.locator("#b-statistik")).not_to_have_attribute("open", "")
+    for i in range(5):
+        eintrag_per_js(p, f"Notiz {i}")
+    expect(p.locator("#b-letzte-inhalt .eintrag")).to_have_count(3)
+    expect(p.locator("#letzte-alle")).to_have_text("Alle im Logbuch (5)")
+    p.click("#letzte-alle")
+    expect(p.locator("#reiter-logbuch")).to_have_attribute("aria-selected", "true")
+    expect(p.locator("#liste .eintrag")).to_have_count(5)
+    # Statistik beim Aufklappen
+    p.click("#reiter-start")
+    p.locator("#b-statistik > summary").click()
+    expect(p.locator('[data-stat="beobachtungen"] .stat-zahl')).to_have_text("5")
+    expect(p.locator(".stat-monate .balken")).to_have_count(12)
+    # Orte als eigener Reiter, Filter bleibt dort
+    ort_per_js(p, "Hochbeet")
+    p.click("#reiter-orte")
+    expect(p.locator("#ansicht-orte")).to_contain_text("Hochbeet")
+    expect(p.locator("#filter")).to_be_visible()
+    p.click("#reiter-gelesen")
+    expect(p.locator("#filter")).to_be_hidden()
+
+
+def test_frueher_im_monat_beobachtet(geraet):
+    a = geraet("Ada")
+    p = a.page
+    import datetime
+    heute = datetime.date.today()
+    vor_einem_jahr = f"{heute.year - 1}-{heute.month:02d}-10T09:00:00+01:00"
+    eintrag_per_js(p, "Heute gesehen")
+    p.evaluate("""z => { const e = { id: neueId(), erstellt: z, geaendert: z, zeitpunkt: z, ort: null, beobachtung: 'Vor einem Jahr gesehen', deutung: '', tags: [], medien: [] };
+      return db.setzen('eintraege', e).then(() => { zustand.eintraege.set(e.id, e); allesZeichnen(); }); }""", vor_einem_jahr)
+    expect(p.locator("#b-frueher-zahl")).to_have_text("1")
+    p.locator("#b-frueher > summary").click()
+    expect(p.locator("#b-frueher-inhalt")).to_contain_text(f"{heute.year - 1} (1)")
+    expect(p.locator("#b-frueher-inhalt")).to_contain_text("Vor einem Jahr gesehen")
+    expect(p.locator("#b-frueher-inhalt")).not_to_contain_text("Heute gesehen")
+
+
+def test_gelesen_nach_gruppen_mit_pflegen_und_listen_tags(geraet):
+    a = geraet("Ada")
+    p = a.page
+    seite_mit_feldern(p, "Pflanze", "Calendula officinalis", [("Familie", "Asteraceae")])
+    pilz = seite_per_js(p, "Pilz", "Fungus alpha")
+    p.evaluate("async id => { await seiteAendern(id, n => { n.listen = [{ name: 'Gehölze', werte: ['Buche'] }]; }); }", pilz)
+    tafel_schliessen(p)
+    p.click("#reiter-gelesen")
+    expect(p.locator("#g-liste > details.gruppe-bereich")).to_have_count(2)
+    expect(p.locator("#g-pflegen")).not_to_have_attribute("open", "")
+    # Tags aus Auswahllisten über die Vorschläge der Suche
+    p.fill("#g-suche", "gehölze:bu")
+    p.locator("#g-suche-vorschlaege .vorschlag", has_text="#gehölze:buche").click()
+    expect(p.locator("#g-tags")).to_contain_text("#gehölze:buche")
+    expect(p.locator("#g-liste .seite-karte")).to_have_count(1)
+    expect(p.locator("#g-liste")).to_contain_text("Fungus alpha")
+    p.locator("#g-tags .chip").click()
+    expect(p.locator("#g-liste > details.gruppe-bereich")).to_have_count(2)
+    # Pflegen klappt auf, wenn eine Lücke gewählt ist
+    p.locator("#g-pflegen > summary").click()
+    p.locator("#g-luecken .chip", has_text="Pilz ohne Gehölze").click()
+    expect(p.locator("#g-liste .seite-karte")).to_have_count(0)
+
+
+def test_rundgang_am_ort_foto_video_und_grosse_videos(geraet, tmp_path):
+    from PIL import Image
+    a = geraet("Ada")
+    p = a.page
+    ort = ort_per_js(p, "Kübel am Zaun")
+    p.evaluate(f"seiteOeffnen('{ort}')")
+    rundgang = p.locator("#ort-rundgang")
+    expect(rundgang.locator(".knopf")).to_have_text(["Art markieren", "Arten abhaken", "Foto / Video", "Notiz"])
+    # Die Leiste steht vor den Angaben zum Ort
+    assert p.locator("#ort-rundgang").bounding_box()["y"] < p.locator("#ort-lage").bounding_box()["y"]
+    bild = tmp_path / "blatt.png"
+    Image.new("RGB", (80, 60), "green").save(bild)
+    p.set_input_files("#ort-foto-eingabe", str(bild))
+    expect(p.locator("#editor")).to_be_visible()
+    expect(p.locator("#medien-liste .medium")).to_have_count(1)
+    assert p.evaluate("entwurf.eintrag?.ort_seite || document.querySelector('#f-ortseite').value") == ort
+    # Großes Video: erst nach Rückfrage
+    p.evaluate("medienHinzufuegen([new File([new Uint8Array(51 * 1024 * 1024)], 'lang.mp4', { type: 'video/mp4' })])")
+    expect(p.locator("#toast")).to_contain_text("MB groß")
+    expect(p.locator("#medien-liste .medium")).to_have_count(1)
+    p.click("#toast-aktion")
+    expect(p.locator("#medien-liste .medium.video")).to_have_count(1)
+    # Kleines Video direkt
+    p.evaluate("medienHinzufuegen([new File([new Uint8Array(1024)], 'kurz.mp4', { type: 'video/mp4' })])")
+    expect(p.locator("#medien-liste .medium.video")).to_have_count(2)
+
+
+def test_pilzvorlage_bekommt_geruch(geraet):
+    a = geraet("Ada")
+    p = a.page
+    titel = p.evaluate("vorlageFuer('Pilz').ueberschriften.map(u => u.titel)")
+    assert titel.index("Geruch") == titel.index("Fleisch") + 1
+    r = p.evaluate("""async () => {
+      const v = vorlageFuer('Pilz'); const alt = { ...v, ueberschriften: v.ueberschriften.filter(u => u.titel !== 'Geruch') };
+      await db.setzen('vorlagen', alt); zustand.vorlagen.set(alt.id, alt);
+      await einstellungSetzen('anpassungen', ['pflanze-nachbarn', 'pilz-gehoelze']);
+      await vorlagenNachruesten(); await vorlagenNachruesten();
+      const n = vorlageFuer('Pilz').ueberschriften;
+      return [n.filter(u => u.titel === 'Geruch').length, n[n.findIndex(u => u.titel === 'Geruch') - 1].titel, n.find(u => u.titel === 'Geruch').ebene]; }""")
+    assert r == [1, "Fleisch", 2]

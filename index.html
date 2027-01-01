@@ -84,16 +84,42 @@ p { margin: 0; }
 /* ---------- Kopfzeile mit Reitern ---------- */
 .kopf { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papier); border-bottom: 1px solid var(--linie); }
 .kopf-innen { display: flex; align-items: flex-end; justify-content: space-between; gap: 0 12px; flex-wrap: wrap; padding-block: 14px 0; }
-.kopf-innen .reiter { flex: 1 1 100%; }
 .marke { display: flex; flex-direction: column; padding-bottom: 10px; }
 .marke-titel { font-family: var(--f-titel); font-style: italic; font-weight: 500; font-size: 1.9rem; line-height: 1; letter-spacing: -.01em; }
 .marke-zeile { color: var(--blass); font-size: .8rem; margin-top: 4px; }
-.reiter { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
-.reiter button {
-  font: 500 .95rem var(--f-text); color: var(--blass); background: none; border: 0;
-  padding: 10px 12px 12px; border-bottom: 3px solid transparent; cursor: pointer;
-}
-.reiter button[aria-selected="true"] { color: var(--tinte); border-bottom-color: var(--moos); }
+.kopf-innen { padding-block: 12px 0; }
+/* Reiter unten, in Daumenreichweite */
+.reiter { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; background: var(--papier); border-top: 1px solid var(--linie);
+  padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 -4px 14px rgba(0, 0, 0, .06); }
+.reiter-innen { display: grid; grid-template-columns: repeat(5, 1fr); }
+.reiter button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px;
+  font: 500 .74rem var(--f-text); color: var(--blass); background: none; border: 0; border-top: 3px solid transparent; padding: 6px 2px 8px; cursor: pointer; }
+.reiter button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.reiter button[aria-selected="true"] { color: var(--moos); border-top-color: var(--moos); font-weight: 600; }
+.ansicht-titel { font-size: 1.35rem; margin: 16px 0 10px; display: flex; align-items: baseline; gap: 8px; }
+.filter-zeile { display: flex; gap: 8px; align-items: flex-start; position: relative; }
+.filter-zeile .suchfeld { flex: 1; min-width: 0; }
+.tag-menue-knopf { flex: none; }
+.tag-menue { position: absolute; right: 0; top: calc(100% + 6px); z-index: 9; width: min(340px, 92vw); max-height: 60vh; overflow: auto;
+  background: var(--blatt); border: 1px solid var(--linie); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); padding: 6px; }
+.tag-menue h4 { font: 600 .75rem var(--f-text); color: var(--blass); text-transform: uppercase; letter-spacing: .06em; margin: 8px 8px 4px; }
+.tag-zeile { display: flex; justify-content: space-between; gap: 10px; width: 100%; background: none; border: 0; border-radius: 8px; padding: 9px 10px;
+  font: inherit; color: var(--tinte); text-align: left; cursor: pointer; }
+.tag-zeile:hover, .tag-zeile:focus-visible { background: var(--papier); }
+.tag-zeile.abgeleitet span:first-child { border-bottom: 1px dashed var(--blass); }
+.tag-menue .hilfe { margin: 6px 8px; }
+.statistik-zahlen { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.stat-kachel { border: 1px solid var(--linie); border-radius: 10px; padding: 10px 12px; background: var(--blatt); display: grid; gap: 2px; }
+.stat-zahl { font: 600 1.4rem var(--f-daten); }
+.stat-text { font-size: .8rem; color: var(--blass); }
+.stat-monate { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 96px; margin-top: 6px; }
+.stat-monate .balken { background: var(--moos); border-radius: 4px 4px 0 0; min-height: 2px; }
+.stat-achse { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; font: .7rem var(--f-daten); color: var(--blass); text-align: center; }
+.stat-liste { margin: 0; padding-left: 18px; }
+.letzte-alle { justify-self: start; }
+.rundgang { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.rundgang .knopf { min-height: 52px; justify-content: center; }
+.ort-aktionen { display: grid; gap: 10px; margin: 10px 0 4px; }
 
 /* ---------- Knöpfe ---------- */
 .knopf {
@@ -133,7 +159,7 @@ p { margin: 0; }
 .hinweis.warnung { border: 1px solid var(--warn); background: transparent; }
 
 /* ---------- Liste ---------- */
-main { padding-bottom: 110px; }
+main { padding-bottom: 170px; }
 .liste { display: grid; gap: 10px; padding-block: 12px; }
 .eintrag {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px;
@@ -156,7 +182,7 @@ main { padding-bottom: 110px; }
 
 /* ---------- Karte ---------- */
 .karte-rahmen {
-  position: relative; height: max(340px, 62vh); margin-top: 12px;
+  position: relative; height: max(320px, calc(100vh - 330px)); margin-top: 12px;
   border: 1px solid var(--linie); border-radius: var(--r); overflow: hidden; background: var(--kartengrund);
 }
 #karte { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -213,7 +239,7 @@ textarea { resize: vertical; line-height: 1.5; }
 /* ---------- Neue Beobachtung (schwebende Taste) ---------- */
 .neu {
   position: fixed; z-index: 6;
-  right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   display: inline-flex; align-items: center; gap: 8px;
   font: 700 1rem var(--f-text); color: var(--auf-bernstein); background: var(--bernstein);
   border: 0; border-radius: 999px; padding: 14px 20px; cursor: pointer;
@@ -265,7 +291,7 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .marke-zeile-reihe { display: flex; gap: 10px; align-items: flex-end; justify-content: space-between; flex: 1 1 100%; }
 
 /* ---------- Menü an der schwebenden Taste ---------- */
-.neu-menue { position: fixed; z-index: 7; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+.neu-menue { position: fixed; z-index: 7; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(142px + env(safe-area-inset-bottom, 0px));
   display: grid; gap: 8px; justify-items: end; }
 .neu-menue .knopf { box-shadow: 0 4px 14px rgba(0, 0, 0, .18); min-height: 46px; font-size: 1rem; }
 
@@ -571,7 +597,7 @@ li.aufgabe.erledigt > span { color: var(--blass); text-decoration: line-through;
 /* ---------- Meldung ---------- */
 .toast {
   position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
-  bottom: calc(86px + env(safe-area-inset-bottom, 0px)); max-width: min(92vw, 520px);
+  bottom: calc(144px + env(safe-area-inset-bottom, 0px)); max-width: min(92vw, 520px);
   background: var(--tinte); color: var(--papier); border-radius: 10px; padding: 10px 16px; font-size: .95rem;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
 }
@@ -591,26 +617,32 @@ li.aufgabe.erledigt > span { color: var(--blass); text-decoration: line-through;
       <span class="marke-zeile" id="kopf-zahl">Beobachtungen, privat auf diesem Gerät</span>
     </div>
     <button type="button" class="kopf-menue" id="menue-archiv" aria-label="Archiv, Sichern und Einstellungen">Archiv</button>
-    <nav class="reiter" role="tablist" aria-label="Ansicht">
-      <button type="button" role="tab" id="reiter-start" data-ansicht="start" aria-selected="true">Start</button>
-      <button type="button" role="tab" id="reiter-karte" data-ansicht="karte" aria-selected="false">Karte</button>
-      <button type="button" role="tab" id="reiter-gelesen" data-ansicht="gelesen" aria-selected="false">Gelesen</button>
-      <button type="button" role="tab" id="reiter-jahr" data-ansicht="jahr" aria-selected="false">Jahr</button>
-    </nav>
   </div>
 </header>
+
+<nav class="reiter" role="tablist" aria-label="Ansicht">
+  <div class="huelle reiter-innen">
+      <button type="button" role="tab" id="reiter-start" data-ansicht="start" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg><span>Start</span></button>
+      <button type="button" role="tab" id="reiter-orte" data-ansicht="orte" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg><span>Orte</span></button>
+      <button type="button" role="tab" id="reiter-karte" data-ansicht="karte" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Karte</span></button>
+      <button type="button" role="tab" id="reiter-gelesen" data-ansicht="gelesen" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg><span>Gelesen</span></button>
+      <button type="button" role="tab" id="reiter-logbuch" data-ansicht="logbuch" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h10a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2z"/><path d="M6 19a2 2 0 0 1 2-2h10M10 7h5M10 10.5h5"/></svg><span>Logbuch</span></button>
+  </div>
+</nav>
 
 <main class="huelle rand">
   <div id="hinweise" class="liste" hidden></div>
 
   <div class="filter" id="filter">
-    <div class="suchfeld">
-      <input type="search" id="suche" class="suche" placeholder="Suchen in allem, Tags werden vorgeschlagen …" aria-label="Suchen" autocomplete="off" aria-controls="suche-vorschlaege">
-      <div class="vorschlaege" id="suche-vorschlaege" role="listbox" aria-label="Passende Tags" hidden></div>
+    <div class="filter-zeile">
+      <div class="suchfeld">
+        <input type="search" id="suche" class="suche" placeholder="Suchen oder Tag tippen …" aria-label="Suchen" autocomplete="off" aria-controls="suche-vorschlaege">
+        <div class="vorschlaege" id="suche-vorschlaege" role="listbox" aria-label="Passende Tags" hidden></div>
+      </div>
+      <button type="button" class="knopf tag-menue-knopf" id="tag-menue-knopf" aria-expanded="false" aria-controls="tag-menue">Tags <span aria-hidden="true">▾</span></button>
+      <div class="tag-menue" id="tag-menue" role="dialog" aria-label="Tags wählen" hidden></div>
     </div>
     <div class="chips" id="tag-aktiv" aria-label="Aktive Filter"></div>
-    <div class="chips" id="tag-filter" aria-label="Häufige Tags"></div>
-    <p class="filter-hilfe" id="filter-hilfe" hidden>Gestrichelt: abgeleitet aus der verknüpften Art oder der Art des Eintrags, nicht selbst vergeben.</p>
   </div>
 
   <section id="ansicht-start" aria-labelledby="reiter-start">
@@ -623,41 +655,60 @@ li.aufgabe.erledigt > span { color: var(--blass); text-decoration: line-through;
           <button type="button" id="m-vor" aria-label="Nächster Monat">›</button>
         </div>
         <div id="b-monat-inhalt" class="bereich-inhalt"></div>
+        <details class="gruppe-bereich" id="b-frueher">
+          <summary><span id="b-frueher-titel">Früher im Monat beobachtet</span><span class="bereich-zahl" id="b-frueher-zahl"></span></summary>
+          <div class="ort-gruppe-inhalt" id="b-frueher-inhalt"></div>
+        </details>
+        <details class="gruppe-bereich" id="j-zuordnung">
+          <summary><span>Tätigkeiten zuordnen</span></summary>
+          <div class="ort-gruppe-inhalt">
+            <p class="hilfe">Welche Tätigkeit steht unter Säen, Ernten oder Beobachten?</p>
+            <div id="j-zuordnung-inhalt"></div>
+          </div>
+        </details>
       </div>
     </details>
-    <details class="bereich" id="b-beobachtungen" open>
-      <summary><span class="bereich-titel">Beobachtungen</span><span class="bereich-zahl" id="b-beob-zahl"></span></summary>
-      <div class="bereich-inhalt">
-        <div id="liste" class="liste"></div>
-        <button type="button" class="knopf" id="liste-mehr" hidden>Weitere zeigen</button>
-        <div id="leer" class="leer" hidden>
-          <h2>Noch keine Beobachtungen</h2>
-          <p>Tippe unten rechts auf <strong>Neu</strong>: eine Beobachtung aufschreiben oder eine bekannte Art markieren. Zeit und Standort werden automatisch festgehalten.</p>
-          <p>Hast du ein Archiv von einem anderen Gerät? Oben rechts unter <strong>Archiv</strong> kannst du es laden.</p>
-        </div>
-        <div id="nichts-gefunden" class="leer" hidden>
-          <p>Kein Eintrag passt zu diesem Filter.</p>
-        </div>
-      </div>
-    </details>
-    <details class="bereich" id="b-orte">
-      <summary><span class="bereich-titel">Orte</span><span class="bereich-zahl" id="b-orte-zahl"></span></summary>
-      <div class="bereich-inhalt" id="b-orte-inhalt"></div>
-    </details>
-    <details class="bereich" id="b-projekte">
-      <summary><span class="bereich-titel">Projekte</span><span class="bereich-zahl" id="b-projekte-zahl"></span></summary>
+    <details class="bereich" id="b-projekte" open>
+      <summary><span class="bereich-titel">Laufende Projekte</span><span class="bereich-zahl" id="b-projekte-zahl"></span></summary>
       <div class="bereich-inhalt" id="b-projekte-inhalt"></div>
     </details>
+    <details class="bereich" id="b-letzte" open>
+      <summary><span class="bereich-titel">Zuletzt beobachtet</span></summary>
+      <div class="bereich-inhalt" id="b-letzte-inhalt"></div>
+    </details>
+    <details class="bereich" id="b-statistik">
+      <summary><span class="bereich-titel">Statistik</span></summary>
+      <div class="bereich-inhalt" id="b-statistik-inhalt"></div>
+    </details>
+  </section>
+
+  <section id="ansicht-orte" aria-labelledby="reiter-orte" hidden>
+    <div id="b-orte">
+      <h2 class="ansicht-titel">Orte <span class="bereich-zahl" id="b-orte-zahl"></span></h2>
+      <div class="bereich-inhalt" id="b-orte-inhalt"></div>
+    </div>
+  </section>
+
+  <section id="ansicht-logbuch" aria-labelledby="reiter-logbuch" hidden>
+    <div id="b-beobachtungen">
+      <h2 class="ansicht-titel">Beobachtungen <span class="bereich-zahl" id="b-beob-zahl"></span></h2>
+      <div id="liste" class="liste"></div>
+      <button type="button" class="knopf" id="liste-mehr" hidden>Weitere zeigen</button>
+      <div id="leer" class="leer" hidden>
+        <h2>Noch keine Beobachtungen</h2>
+        <p>Tippe unten rechts auf <strong>Neu</strong>: eine Beobachtung aufschreiben oder eine bekannte Art markieren. Zeit und Standort werden automatisch festgehalten.</p>
+        <p>Hast du ein Archiv von einem anderen Gerät? Oben rechts unter <strong>Archiv</strong> kannst du es laden.</p>
+      </div>
+      <div id="nichts-gefunden" class="leer" hidden>
+        <p>Kein Eintrag passt zu diesem Filter.</p>
+      </div>
+    </div>
     <details class="bereich" id="b-notion" hidden>
       <summary><span class="bereich-titel">Aus Notion</span><span class="bereich-zahl" id="b-notion-zahl"></span></summary>
       <div class="bereich-inhalt">
         <p class="hilfe">Eure frühere Notion-Sammlung (Projekte, Aufgaben, Tagebuch), unverändert übernommen: kein Gelesenes und keine Beobachtung.</p>
         <div id="b-notion-inhalt" class="start-liste"></div>
       </div>
-    </details>
-    <details class="bereich" id="b-gelesen">
-      <summary><span class="bereich-titel">Gelesen</span><span class="bereich-zahl" id="b-gelesen-zahl"></span></summary>
-      <div class="bereich-inhalt" id="b-gelesen-inhalt"></div>
     </details>
   </section>
 
@@ -701,15 +752,15 @@ li.aufgabe.erledigt > span { color: var(--blass); text-decoration: line-through;
   <section id="ansicht-gelesen" aria-labelledby="reiter-gelesen" hidden>
     <div class="filter">
       <div class="suchfeld">
-        <input type="search" id="g-suche" class="suche" placeholder="Suchen in Gelesenem …" aria-label="In Gelesenem suchen" autocomplete="off" aria-controls="g-suche-vorschlaege">
+        <input type="search" id="g-suche" class="suche" placeholder="In Gelesenem suchen, Tag tippen …" aria-label="In Gelesenem suchen" autocomplete="off" aria-controls="g-suche-vorschlaege">
         <div class="vorschlaege" id="g-suche-vorschlaege" role="listbox" aria-label="Passende Tags" hidden></div>
       </div>
-      <div class="chips" id="g-gruppen" aria-label="Nach Gruppe filtern"></div>
-      <p class="luecken-titel">Nachpflegen: Seiten, denen noch etwas fehlt</p>
-      <div class="chips" id="g-luecken" aria-label="Seiten mit Lücken"></div>
-      <p class="luecken-titel">Tags</p>
-      <div class="chips" id="g-tags" aria-label="Nach Tags filtern"></div>
+      <div class="chips" id="g-tags" aria-label="Aktive Tags"></div>
     </div>
+    <details class="gruppe-bereich" id="g-pflegen">
+      <summary><span>Pflegen: Seiten, denen noch etwas fehlt</span><span class="bereich-zahl" id="g-pflegen-zahl"></span></summary>
+      <div class="ort-gruppe-inhalt"><div class="chips" id="g-luecken" aria-label="Seiten mit Lücken"></div></div>
+    </details>
     <p class="haltung">Gelesenes aus Quellen, mit Datum. Es kann unvollständig sein und sich ändern; was heute als essbar gilt, kann morgen anders bewertet werden.</p>
     <p class="hilfe luecken-hinweis" id="g-luecken-hinweis" hidden></p>
     <div class="knoepfe" style="margin-top:10px">
@@ -722,28 +773,6 @@ li.aufgabe.erledigt > span { color: var(--blass); text-decoration: line-through;
       <p>Hier sammelt ihr, was ihr über Pflanzen, Pilze, Insekten, Vögel, Tiere, Fische, Boden und Zusammenhänge gelesen habt. Jede Seite beginnt mit der Vorlage ihrer Gruppe.</p>
     </div>
     <div id="g-nichts" class="leer" hidden><p>Keine Seite passt zu diesem Filter.</p></div>
-  </section>
-
-  <section id="ansicht-jahr" aria-labelledby="reiter-jahr" hidden>
-    <div class="jahr-kopf">
-      <span class="kopf-label">Monat</span>
-      <div class="chips" id="j-monate" aria-label="Monat wählen"></div>
-      <span class="kopf-label">Tätigkeiten</span>
-      <div class="chips" id="j-modi" aria-label="Tätigkeiten wählen"></div>
-      <span class="kopf-label">Gruppen und Tags</span>
-      <div class="chips" id="j-gruppen" aria-label="Nach Gruppe filtern"></div>
-      <div class="chips" id="j-tags" aria-label="Nach Tags filtern"></div>
-    </div>
-    <div id="j-liste"></div>
-    <h2 id="j-beobachtet-titel" style="margin-top:24px">Beobachtet</h2>
-    <div id="j-beobachtet"></div>
-    <details class="bereich" id="j-zuordnung" style="margin-top:24px">
-      <summary><span class="bereich-titel">Tätigkeiten zuordnen</span></summary>
-      <div class="bereich-inhalt">
-        <p class="hilfe">Auf der Startseite stehen die Möglichkeiten des Monats unter Säen, Ernten und Beobachten. Hier legt ihr fest, welche Tätigkeit wohin gehört.</p>
-        <div id="j-zuordnung-inhalt"></div>
-      </div>
-    </details>
   </section>
 
   <section id="ansicht-archiv" aria-label="Archiv" hidden>
@@ -1560,18 +1589,35 @@ function tagFilterZeichnen() {
   }, '#' + t, h('span', { 'aria-hidden': 'true', text: '×' }))),
   aktiv.length > 1 ? h('button', { type: 'button', class: 'chip chip-zuruecksetzen', text: 'Alle aufheben', onclick: () => { zustand.filter.tags.clear(); allesZeichnen(); } }) : '');
   $('#tag-aktiv').hidden = aktiv.length === 0;
-  // Häufige Tags: erst eigene, dann abgeleitete, je nach Anzahl
-  const ortsnamen = new Set(sichtbareOrte().map(o => tagNorm(o.titel)));
-  const haeufig = uebersicht.filter(([t]) => !zustand.filter.tags.has(t) && !ortsnamen.has(t))
-    .sort((a, b) => (b[1].eigen - a[1].eigen) || b[1].n - a[1].n || a[0].localeCompare(b[0], 'de')).slice(0, 12);
-  $('#tag-filter').replaceChildren(...haeufig.map(([t, x]) => h('button', {
-    type: 'button', class: 'chip' + (x.eigen ? '' : ' abgeleitet'), title: x.eigen ? '' : 'abgeleitet: kommt aus Art oder Art des Eintrags',
-    onclick: () => {
-      if (!x.eigen) lokalSchreiben('logbuch.filterHilfeGesehen', String(Math.min(3, Number(lokalLesen('logbuch.filterHilfeGesehen') || 0) + 1)));
-      zustand.filter.tags.add(t); zustand.listeGrenze = 25; allesZeichnen();
-    },
-  }, '#' + t, h('span', { class: 'anzahl', text: String(x.n) }))));
-  $('#filter-hilfe').hidden = !haeufig.some(([, x]) => !x.eigen) || lokalLesen('logbuch.filterHilfeGesehen') === '3';
+  if (!$('#tag-menue').hidden) tagMenueZeichnen();
+}
+
+/** Aufklappliste aller Tags: eigene zuerst, dann abgeleitete, jeweils nach Häufigkeit */
+function tagMenueZeichnen() {
+  const uebersicht = tagUebersicht({ mitSeiten: zustand.ansicht !== 'karte' }).filter(([t]) => !zustand.filter.tags.has(t));
+  const sortiert = l => l.sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'de'));
+  const eigen = sortiert(uebersicht.filter(([, x]) => x.eigen)), abgeleitet = sortiert(uebersicht.filter(([, x]) => !x.eigen));
+  const zeile = ([t, x]) => h('button', { type: 'button', class: 'tag-zeile' + (x.eigen ? '' : ' abgeleitet'), role: 'option', 'data-tag': t,
+    onclick: () => { zustand.filter.tags.add(t); zustand.listeGrenze = 25; tagMenueSchliessen(); allesZeichnen(); } },
+    h('span', { text: '#' + t }), h('span', { class: 'daten blass', text: String(x.n) }));
+  $('#tag-menue').replaceChildren(
+    eigen.length ? h('h4', { text: 'Selbst vergeben' }) : null, ...eigen.map(zeile),
+    abgeleitet.length ? h('h4', { text: 'Abgeleitet' }) : null,
+    abgeleitet.length ? h('p', { class: 'hilfe', text: 'Aus Art, Ort, Gruppe oder Auswahllisten, nicht selbst vergeben. Mehrere Werte derselben Liste: einer genügt.' }) : null,
+    ...abgeleitet.map(zeile),
+    uebersicht.length ? null : h('p', { class: 'blass klein', text: 'Keine weiteren Tags.' }));
+}
+function tagMenueOeffnen() {
+  tagMenueZeichnen();
+  $('#tag-menue').hidden = false;
+  $('#tag-menue-knopf').setAttribute('aria-expanded', 'true');
+  $('#tag-menue .tag-zeile')?.focus();
+}
+function tagMenueSchliessen() {
+  const m = document.querySelector('#tag-menue');
+  if (!m || m.hidden) return;
+  m.hidden = true;
+  $('#tag-menue-knopf').setAttribute('aria-expanded', 'false');
 }
 
 /* ---- Vorschläge beim Tippen ----
@@ -1939,7 +1985,7 @@ const alleTaetigkeiten = () => [...new Set(sichtbareSeiten().flatMap(s => (s.tae
 
 function startZeichnen() {
   // Bei aktiver Suche: Bereiche mit Treffern öffnen
-  if (filterAktiv()) { $('#b-beobachtungen').open = true; $('#b-gelesen').open = true; $('#b-orte').open = true; $('#b-projekte').open = true; }
+  if (filterAktiv()) $('#b-projekte').open = true;
   const ortIndex = artOrtIndex();
   // Möglichkeiten im Monat
   const m = zustand.startMonat;
@@ -1965,24 +2011,74 @@ function startZeichnen() {
   projekteZeichnen();
   notizenZeichnen();
 
-  // Gelesen nach Gruppen
-  const alleSeiten = sichtbareSeiten();
-  $('#b-gelesen-zahl').textContent = seiten.length === alleSeiten.length ? String(alleSeiten.length) : `${seiten.length} von ${alleSeiten.length}`;
-  const gruppen = alleGruppen().map(g => [g, seiten.filter(s => s.gruppe === g)]).filter(([, l]) => l.length);
-  const offen = new Set(JSON.parse(lokalLesen('logbuch.offeneGruppen') || '[]'));
-  $('#b-gelesen-inhalt').replaceChildren(...(gruppen.length ? gruppen.map(([g, liste]) => {
-    const d = h('details', { class: 'gruppe-bereich', 'data-gruppe': g, open: filterAktiv() || offen.has(g) },
-      h('summary', {}, h('span', { text: g }), h('span', { class: 'bereich-zahl', text: String(liste.length) })),
-      familienGliedern(liste));
-    d.addEventListener('toggle', () => {
-      if (filterAktiv()) return;
-      const o = new Set(JSON.parse(lokalLesen('logbuch.offeneGruppen') || '[]'));
-      d.open ? o.add(g) : o.delete(g);
-      lokalSchreiben('logbuch.offeneGruppen', JSON.stringify([...o]));
-    });
-    return d;
-  }) : [h('p', { class: 'blass', text: alleSeiten.length ? 'Keine Seite passt zum Filter.' : 'Noch keine Seiten. Unten rechts „Neu“ → „Seite in Gelesen“.' })]),
-  h('button', { type: 'button', class: 'knopf-text', text: 'Nachpflegen im Reiter Gelesen', onclick: () => ansichtWechseln('gelesen') }));
+  letzteZeichnen();
+  frueherZeichnen();
+  if ($('#j-zuordnung').open) zuordnungZeichnen();
+  if ($('#b-statistik').open) statistikZeichnen();
+}
+
+/** Die letzten Beobachtungen auf der Startseite; alle stehen im Logbuch */
+function letzteZeichnen() {
+  const alle = sichtbare(), treffer = gefilterteEintraege();
+  $('#b-letzte-inhalt').replaceChildren(
+    treffer.length ? h('div', { class: 'liste' }, treffer.slice(0, 3).map(eintragKarte))
+      : h('p', { class: 'blass', text: alle.length ? 'Keine Beobachtung passt zum Filter.' : 'Noch keine Beobachtungen. Unten rechts „Neu“: eine Beobachtung aufschreiben oder eine Art markieren.' }),
+    alle.length ? h('button', { type: 'button', class: 'knopf letzte-alle', id: 'letzte-alle', text: `Alle im Logbuch (${treffer.length === alle.length ? alle.length : `${treffer.length} von ${alle.length}`})`,
+      onclick: () => ansichtWechseln('logbuch') }) : null);
+}
+
+/** Was in diesem Monat in früheren Jahren beobachtet wurde (nach Jahren) */
+function frueherZeichnen() {
+  const m = zustand.startMonat, jetzt = new Date();
+  const imMonat = gefilterteEintraege().filter(e => {
+    const d = new Date(e.zeitpunkt);
+    return d.getMonth() + 1 === m && !(d.getFullYear() === jetzt.getFullYear() && m === jetzt.getMonth() + 1);
+  });
+  $('#b-frueher-titel').textContent = `Früher im ${MONATE[m - 1]} beobachtet`;
+  $('#b-frueher-zahl').textContent = String(imMonat.length);
+  const jahre = new Map();
+  for (const e of imMonat) { const y = new Date(e.zeitpunkt).getFullYear(); jahre.set(y, [...(jahre.get(y) || []), e]); }
+  $('#b-frueher-inhalt').replaceChildren(...(imMonat.length ? [...jahre.entries()].map(([y, liste]) => h('section', { class: 'jahr-block' },
+    h('h4', { text: `${y} (${liste.length})` }),
+    h('ul', { class: 'begegnung-liste' }, liste.slice(0, 50).map(e => h('li', {}, h('button', { type: 'button', class: 'knopf-text', onclick: () => editorOeffnen(e.id) },
+      h('span', { class: 'daten', text: new Date(e.zeitpunkt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) }), ' ',
+      [artenAnzeige(e.arten).join(', '), (e.beobachtung || '').slice(0, 70)].filter(Boolean).join(' · ') || '(ohne Text)')))))) :
+    [h('p', { class: 'blass klein', text: `Aus früheren ${MONATE[m - 1]}-Monaten gibt es noch keine Einträge.` })]));
+}
+
+/** Statistik über das Logbuch (erst beim Aufklappen berechnet) */
+function statistikZeichnen() {
+  const eintraege = sichtbare(), jahr = new Date().getFullYear();
+  const diesesJahr = eintraege.filter(e => new Date(e.zeitpunkt).getFullYear() === jahr);
+  const artenIn = l => new Set(l.flatMap(e => e.arten || []).filter(id => zustand.seiten.get(id)?.typ === 'art'));
+  const orte = sichtbareOrte(), projekte = sichtbareProjekte();
+  const fotos = eintraege.reduce((n, e) => n + (e.medien || []).filter(m => m.typ === 'foto').length, 0)
+    + [...zustand.seiten.values()].filter(x => !x.geloescht).reduce((n, x) => n + (x.medien || []).filter(m => m.typ === 'foto').length, 0);
+  const kachel = (zahl, text, id) => h('div', { class: 'stat-kachel', 'data-stat': id }, h('span', { class: 'stat-zahl', text: String(zahl) }), h('span', { class: 'stat-text', text }));
+  // Beobachtungen der letzten zwölf Monate
+  const monate = [];
+  const d = new Date(); d.setDate(1);
+  for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); monate.push({ y: x.getFullYear(), m: x.getMonth(), n: 0 }); }
+  for (const e of eintraege) { const t = new Date(e.zeitpunkt); const k = monate.find(x => x.y === t.getFullYear() && x.m === t.getMonth()); if (k) k.n++; }
+  const max = Math.max(1, ...monate.map(x => x.n));
+  const haeufig = new Map();
+  for (const e of eintraege) for (const id of e.arten || []) { const a = zustand.seiten.get(id); if (a && !a.geloescht && a.typ === 'art') haeufig.set(id, (haeufig.get(id) || 0) + 1); }
+  const top = [...haeufig.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $('#b-statistik-inhalt').replaceChildren(
+    h('div', { class: 'statistik-zahlen' },
+      kachel(eintraege.length, `Beobachtungen, ${diesesJahr.length} in ${jahr}`, 'beobachtungen'),
+      kachel(artenIn(diesesJahr).size, `Arten in ${jahr} beobachtet, ${artenIn(eintraege).size} insgesamt`, 'arten'),
+      kachel(sichtbareSeiten().length, 'Seiten in Gelesen', 'gelesen'),
+      kachel(orte.length, `Orte, ${orte.filter(o => bereichVon(o) === 'eigen').length} im eigenen Garten`, 'orte'),
+      kachel(projekte.filter(p => p.status !== 'abgeschlossen').length, `laufende Projekte, ${projekte.length} insgesamt`, 'projekte'),
+      kachel(fotos, 'Fotos', 'fotos')),
+    h('h4', { text: 'Beobachtungen je Monat' }),
+    h('div', { class: 'stat-monate', role: 'img', 'aria-label': 'Beobachtungen je Monat: ' + monate.map(x => `${MONATE_KURZ[x.m]} ${x.n}`).join(', ') },
+      monate.map(x => h('div', { class: 'balken', title: `${MONATE[x.m]} ${x.y}: ${x.n}`, style: `height: ${Math.round(x.n / max * 100)}%` }))),
+    h('div', { class: 'stat-achse', 'aria-hidden': 'true' }, monate.map(x => h('span', { text: MONATE_KURZ[x.m].slice(0, 1) }))),
+    h('p', { class: 'blass klein', text: `Höchster Monat: ${max} Beobachtung${max === 1 ? '' : 'en'}.` }),
+    top.length ? h('h4', { text: 'Am häufigsten beobachtet' }) : null,
+    top.length ? h('ol', { class: 'stat-liste' }, top.map(([id, n]) => h('li', {}, artLink(zustand.seiten.get(id)), h('span', { class: 'daten blass', text: ` ${n}×` })))) : null);
 }
 
 /** Seiten einer Gruppe, nach Familie unterteilt, sobald mindestens eine Seite eine Familie hat */
@@ -2096,7 +2192,7 @@ function zuordnungZeichnen() {
   $('#j-zuordnung-inhalt').replaceChildren(...(namen.length ? namen.map(name => h('div', { class: 'zuordnung-zeile', 'data-taetigkeit': name },
     h('span', { text: name }),
     h('div', { class: 'chips' }, KATEGORIEN.map(([kat, titel]) => h('button', {
-      type: 'button', class: 'chip', 'aria-pressed': String(kategorieVon(name) === kat), 'data-kategorie': kat,
+      type: 'button', class: 'chip', 'aria-pressed': String(kategorieVon(name) === kat), 'data-zuordnen': kat,
       onclick: async () => {
         const alt = zustand.einstellungen.taetigkeitsKategorien || { zuordnung: {} };
         await einstellungSetzen('taetigkeitsKategorien', { geaendert: isoLokal(), zuordnung: { ...alt.zuordnung, [name]: kat } });
@@ -2111,10 +2207,9 @@ function allesZeichnen() {
   hinweiseZeichnen();
   if (zustand.ansicht === 'karte') { karteAuswahlZeichnen(); karteNeuZeichnen(); }
   if (zustand.ansicht === 'gelesen') gelesenZeichnen();
-  if (zustand.ansicht === 'jahr') jahrZeichnen();
 }
 
-const ANSICHTEN = ['start', 'karte', 'gelesen', 'jahr', 'archiv'];
+const ANSICHTEN = ['start', 'orte', 'karte', 'gelesen', 'logbuch', 'archiv'];
 
 function ansichtWechseln(ansicht) {
   zustand.ansicht = ansicht;
@@ -2122,12 +2217,12 @@ function ansichtWechseln(ansicht) {
   for (const a of ANSICHTEN) $('#ansicht-' + a).hidden = ansicht !== a;
   $('#menue-archiv').toggleAttribute('aria-current', ansicht === 'archiv');
   if (ansicht === 'archiv') $('#menue-archiv').setAttribute('aria-current', 'page');
-  $('#filter').hidden = !['start', 'karte'].includes(ansicht);
+  $('#filter').hidden = !['start', 'orte', 'karte', 'logbuch'].includes(ansicht);
+  tagMenueSchliessen();
   tagFilterZeichnen();
   if (ansicht === 'karte') karteAnzeigen();
   if (ansicht === 'archiv') archivAnsichtZeichnen();
   if (ansicht === 'gelesen') gelesenZeichnen();
-  if (ansicht === 'jahr') { jahrZeichnen(); zuordnungZeichnen(); }
   try { localStorage.setItem('logbuch.ansicht', ansicht); } catch (_) { /* egal */ }
   window.scrollTo(0, 0);
 }
@@ -2356,6 +2451,15 @@ async function fotosHinzufuegen(dateien) {
   medienListeZeichnen();
 }
 
+/** Fotos und Videos aus einer gemeinsamen Auswahl verteilen */
+async function medienHinzufuegen(dateien) {
+  const bilder = dateien.filter(d => d.type.startsWith('image/') || /\.(heic|heif)$/i.test(d.name));
+  const videos = dateien.filter(d => d.type.startsWith('video/') || /\.(mp4|mov|webm|3gp|m4v)$/i.test(d.name));
+  if (bilder.length) await fotosHinzufuegen(bilder);
+  for (const v of videos) videoHinzufuegen(v);
+}
+const VIDEO_GRENZE = 50 * 1024 ** 2;
+
 function tonHinzufuegen(blob, name = '') {
   if (!entwurf) return;
   const mime = basisMime(blob.type) || ENDUNG_MIME[String(name).split('.').pop().toLowerCase()] || 'audio/webm';
@@ -2364,11 +2468,17 @@ function tonHinzufuegen(blob, name = '') {
 }
 
 /** Video unverändert übernehmen (Browser können Videos nicht sinnvoll verkleinern). */
-function videoHinzufuegen(datei) {
+function videoHinzufuegen(datei, { trotzdem = false } = {}) {
   if (!entwurf || !datei) return;
+  // Große Videos belegen viel Speicher und machen das Archiv schwer: erst nachfragen
+  if (datei.size > VIDEO_GRENZE && !trotzdem) {
+    const fuer = entwurf.id;
+    meldung(`Das Video ist ${groesseText(datei.size)} groß. Es belegt so viel Platz auf dem Gerät und im Archiv. Kürzere Aufnahmen sparen Platz.`, 12000,
+      { text: 'Trotzdem hinzufügen', tun: () => { if (entwurf?.id === fuer) videoHinzufuegen(datei, { trotzdem: true }); } });
+    return;
+  }
   const mime = basisMime(datei.type) || ENDUNG_MIME[String(datei.name).split('.').pop().toLowerCase()] || 'video/mp4';
   entwurf.medien.push({ id: neueId(), eintragId: entwurf.id, typ: 'video', mime: mime.startsWith('audio/') ? mime.replace('audio/', 'video/') : mime, name: datei.name || '', blob: datei, vorschau: null, neu: true });
-  if (datei.size > 100 * 1024 ** 2) meldung(`Das Video ist ${groesseText(datei.size)} groß und belegt so viel Speicher auf dem Gerät. Kürzere Aufnahmen sparen Platz.`, 7000);
   medienListeZeichnen();
 }
 
@@ -3969,7 +4079,7 @@ const STANDARD_VORLAGEN = [
     [2, 'Nährstoffbedarf'], [2, 'Wasserbedarf'], [2, 'Nachbarschaft'], [3, 'Gute Nachbarn'], [3, 'Schlechte Nachbarn'],
     [1, 'Vermehrung'], [2, 'Aussaat'], [2, 'Ernte'], [1, 'Schnitt'], [1, 'Sonstiges'], [1, 'Quellen']] },
   { id: 'vorlage-pilz', gruppe: 'Pilz', typ: 'art', t: ['Fruchtkörper', 'Ernte'], f: ['Familie'], u: [
-    [1, 'Aussehen'], [2, 'Hut'], [2, 'Stiel'], [2, 'Lamellen'], [2, 'Sporen'], [2, 'Fleisch'], [2, 'Sonstiges'],
+    [1, 'Aussehen'], [2, 'Hut'], [2, 'Stiel'], [2, 'Lamellen'], [2, 'Sporen'], [2, 'Fleisch'], [2, 'Geruch'], [2, 'Sonstiges'],
     [1, 'Lebensraum'], [2, 'Klima'], [2, 'Im Ökosystem'], [2, 'Kultursubstrat'],
     [1, 'Mögliche Verwechslungen'], [1, 'Quellen']], l: [{ name: 'Gehölze', werte: GEHOELZE }] },
   { id: 'vorlage-insekt', gruppe: 'Insekt', typ: 'art', t: ['Aktiv', 'Flugzeit'], f: ['Familie'], u: [
@@ -4006,6 +4116,7 @@ function standardVorlage(roh) {
    einmal je Gerät; was jemand schon selbst ergänzt hat, wird nicht doppelt eingefügt. */
 async function vorlagenNachruesten() {
   await vorlagePflanzeNachbarn();
+  await vorlagePilzGeruch();
   const erledigt = new Set(zustand.einstellungen.anpassungen || []);
   if (erledigt.has('pilz-gehoelze')) return;
   const v = zustand.vorlagen.get('vorlage-pilz');
@@ -4016,6 +4127,24 @@ async function vorlagenNachruesten() {
     await db.setzen('vorlagen', neu); zustand.vorlagen.set(neu.id, neu);
   }
   await einstellungSetzen('anpassungen', [...new Set([...(zustand.einstellungen.anpassungen || []), 'pilz-gehoelze'])]);
+}
+/** Geruch unter Aussehen: nach „Fleisch“, sonst am Ende von „Aussehen“; nur wenn es ihn noch nicht gibt */
+async function vorlagePilzGeruch() {
+  const erledigt = new Set(zustand.einstellungen.anpassungen || []);
+  if (erledigt.has('pilz-geruch')) return;
+  const v = zustand.vorlagen.get('vorlage-pilz');
+  const u = v?.ueberschriften || [];
+  if (v && !v.geloescht && !u.some(x => /^geruch$/i.test(x.titel.trim()))) {
+    const aussehen = u.findIndex(x => /^aussehen$/i.test(x.titel.trim()));
+    const fleisch = u.findIndex(x => /^fleisch$/i.test(x.titel.trim()));
+    let pos = u.length, ebene = 2;
+    if (fleisch >= 0) { pos = fleisch + 1; while (pos < u.length && u[pos].ebene > u[fleisch].ebene) pos++; ebene = u[fleisch].ebene; }
+    else if (aussehen >= 0) { pos = aussehen + 1; while (pos < u.length && u[pos].ebene > u[aussehen].ebene) pos++; ebene = Math.min(3, u[aussehen].ebene + 1); }
+    // Zeitstempel bleibt, wie bei den Gehölzen: dieselbe Anpassung auf jedem Gerät, ohne eigene Änderungen zu überstimmen
+    const neu = { ...v, ueberschriften: [...u.slice(0, pos), { ebene, titel: 'Geruch' }, ...u.slice(pos)] };
+    await db.setzen('vorlagen', neu); zustand.vorlagen.set(neu.id, neu);
+  }
+  await einstellungSetzen('anpassungen', [...new Set([...(zustand.einstellungen.anpassungen || []), 'pilz-geruch'])]);
 }
 async function vorlagePflanzeNachbarn() {
   const erledigt = new Set(zustand.einstellungen.anpassungen || []);
@@ -4813,8 +4942,7 @@ function gelesenGefiltert(ohneLuecke = false) {
   const luecke = !ohneLuecke && LUECKEN.find(l => l.id === f.luecke);
   return sichtbareSeiten()
     .filter(s => !luecke || luecke.passt(s))
-    .filter(s => !f.gruppe || s.gruppe === f.gruppe)
-    .filter(s => [...f.tags].every(t => (s.tags || []).includes(t)))
+    .filter(s => !f.tags.size || tagsPassen([...f.tags], tagsSeite(s)))
     .filter(s => !q || [s.titel, s.name, s.gruppe, (s.tags || []).join(' '), s.text, (s.felder || []).map(x => `${x.name} ${x.wert}`).join(' ')]
       .join(' ').toLowerCase().includes(q))
     .sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
@@ -4846,29 +4974,39 @@ function chipReihe(box, eintraege, istAn, umschalten) {
 function gelesenZeichnen() {
   const f = zustand.gelesenFilter;
   const seiten = sichtbareSeiten();
-  const gruppenZahl = new Map();
-  for (const s of seiten) gruppenZahl.set(s.gruppe, (gruppenZahl.get(s.gruppe) || 0) + 1);
-  chipReihe($('#g-gruppen'), alleGruppen().map(g => [g, g, gruppenZahl.get(g) || 0]), g => f.gruppe === g,
-    g => { f.gruppe = f.gruppe === g ? null : g; gelesenZeichnen(); });
-  const tagZahl = new Map();
-  for (const s of seiten) for (const t of s.tags || []) tagZahl.set(t, (tagZahl.get(t) || 0) + 1);
-  for (const t of [...f.tags]) if (!tagZahl.has(t)) f.tags.delete(t);
-  // Nur die häufigsten Tags (und die gewählten); der Rest auf Wunsch
-  const alleTags = [...tagZahl.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'));
-  const gezeigt = f.alleTags ? alleTags : alleTags.filter(([t], i) => i < 12 || f.tags.has(t));
-  chipReihe($('#g-tags'), gezeigt.map(([t, n]) => [t, '#' + t, n]),
-    t => f.tags.has(t), t => { f.tags.has(t) ? f.tags.delete(t) : f.tags.add(t); gelesenZeichnen(); });
-  if (alleTags.length > 12) $('#g-tags').append(h('button', { type: 'button', class: 'chip chip-zuruecksetzen', id: 'g-alle-tags',
-    text: f.alleTags ? 'weniger zeigen' : `alle ${alleTags.length} zeigen`, onclick: () => { f.alleTags = !f.alleTags; gelesenZeichnen(); } }));
+  const bekannt = new Set(seiten.flatMap(x => [...tagsSeite(x)]));
+  for (const t of [...f.tags]) if (!bekannt.has(t)) f.tags.delete(t);
+  // Aktive Tags als Chips (antippen entfernt); neue kommen über die Vorschläge der Suche
+  $('#g-tags').replaceChildren(...[...f.tags].map(t => h('button', { type: 'button', class: 'chip aktiv', 'aria-pressed': 'true', 'aria-label': `Filter #${t} entfernen`,
+    onclick: () => { f.tags.delete(t); gelesenZeichnen(); } }, '#' + t, h('span', { 'aria-hidden': 'true', text: '×' }))));
+  $('#g-tags').hidden = !f.tags.size;
   // Lücken: Anzahl bezogen auf die übrigen Filter, eine Lücke zur Zeit
   const ohneLuecke = gelesenGefiltert(true);
   chipReihe($('#g-luecken'), LUECKEN.map(l => [l.id, l.text, ohneLuecke.filter(l.passt).length]), id => f.luecke === id,
     id => { f.luecke = f.luecke === id ? null : id; gelesenZeichnen(); });
+  if (f.luecke) $('#g-pflegen').open = true;
+  $('#g-pflegen-zahl').textContent = f.luecke ? '1 gewählt' : '';
   const treffer = gelesenGefiltert();
   const luecke = LUECKEN.find(l => l.id === f.luecke);
   $('#g-luecken-hinweis').hidden = !luecke;
   if (luecke) $('#g-luecken-hinweis').textContent = `${treffer.length} Seite${treffer.length === 1 ? '' : 'n'} ${luecke.text}. Antippen öffnet die Seite gleich zum Ergänzen.`;
-  $('#g-liste').replaceChildren(...treffer.map(x => seitenKarte(x, luecke)));
+  const gefiltert = !!(f.text.trim() || f.tags.size || f.luecke);
+  if (gefiltert) $('#g-liste').replaceChildren(...treffer.map(x => seitenKarte(x, luecke)));
+  else {
+    // Ohne Filter: nach Gruppen und Familien wie früher auf der Startseite, Gruppen einklappbar
+    const offen = new Set(JSON.parse(lokalLesen('logbuch.offeneGruppen') || '[]'));
+    $('#g-liste').replaceChildren(...alleGruppen().map(g => [g, treffer.filter(x => x.gruppe === g)]).filter(([, l]) => l.length).map(([g, liste]) => {
+      const d = h('details', { class: 'gruppe-bereich', 'data-gruppe': g, open: offen.has(g) },
+        h('summary', {}, h('span', { text: g }), h('span', { class: 'bereich-zahl', text: String(liste.length) })),
+        familienGliedern(liste));
+      d.addEventListener('toggle', () => {
+        const o = new Set(JSON.parse(lokalLesen('logbuch.offeneGruppen') || '[]'));
+        d.open ? o.add(g) : o.delete(g);
+        lokalSchreiben('logbuch.offeneGruppen', JSON.stringify([...o]));
+      });
+      return d;
+    }));
+  }
   $('#g-leer').hidden = seiten.length > 0;
   $('#g-nichts').hidden = !(seiten.length > 0 && treffer.length === 0);
 }
@@ -4964,8 +5102,8 @@ function seiteAnsichtBauen(sa) {
     } })));
 
   if (istOrtSeite) {
-    teile.push(sa.kopf ? ortKopfFormular(s, sa) : ortKopfAnzeige(s, sa));
     teile.push(ortAktionen(s));
+    teile.push(sa.kopf ? ortKopfFormular(s, sa) : ortKopfAnzeige(s, sa));
     teile.push(lageplanBlock(s, sa));
     teile.push(zeitleisteBlock(s));
     teile.push(fotoreiheBlock(s));
@@ -5634,13 +5772,24 @@ function lageplanBlock(o, sa) {
 function ortAktionen(o) {
   // Im eigenen Garten führt jeder Ort ohne eigenen Plan zum Gartenplan – um zu sehen, an welchem Topf man steht
   const gp = bereichVon(o) === 'eigen' && !planFotos(o).length ? gartenPlaene() : [];
-  return h('div', { class: 'knoepfe ort-aktionen' },
-    h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'ort-beobachtung', text: 'Beobachtung hier', onclick: () => editorOeffnen(null, null, { ortSeite: o.id }) }),
-    h('button', { type: 'button', class: 'knopf', id: 'ort-markieren', text: 'Art hier markieren',
-      onclick: () => artWahlOeffnen(id => editorOeffnen(null, null, { arten: [id], kompakt: true, markierung: true, ortSeite: o.id }), 'Art markieren') }),
+  // Foto oder Video: gleich auswählen bzw. aufnehmen, dann öffnet sich die Beobachtung am Ort mit dem Bild
+  const foto = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, hidden: true, id: 'ort-foto-eingabe', onchange: async ev => {
+    const dateien = [...ev.target.files]; ev.target.value = '';
+    if (!dateien.length) return;
+    await editorOeffnen(null, null, { ortSeite: o.id });
+    await medienHinzufuegen(dateien);
+  } });
+  return h('div', { class: 'ort-aktionen' },
+    h('div', { class: 'rundgang', id: 'ort-rundgang', role: 'group', 'aria-label': 'Hier am Ort erfassen' },
+      h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'ort-markieren', text: 'Art markieren',
+        onclick: () => artWahlOeffnen(id => editorOeffnen(null, null, { arten: [id], kompakt: true, markierung: true, ortSeite: o.id }), 'Art markieren') }),
+      h('button', { type: 'button', class: 'knopf', id: 'ort-abhaken', text: 'Arten abhaken', onclick: () => artenBearbeitenDialog(o) }),
+      h('label', { class: 'knopf', id: 'ort-foto' }, 'Foto / Video', foto),
+      h('button', { type: 'button', class: 'knopf', id: 'ort-beobachtung', text: 'Notiz', onclick: () => editorOeffnen(null, null, { ortSeite: o.id }) })),
+    h('div', { class: 'knoepfe' },
     h('button', { type: 'button', class: 'knopf', id: 'ort-unterort', text: 'Ort darin anlegen', onclick: () => neuerOrtDialog({ in: o.id, lage: o.lage }) }),
     ortKoordinaten(o) ? h('button', { type: 'button', class: 'knopf', id: 'ort-auf-karte', text: 'Auf der Karte', onclick: () => ortAufKarte(o) }) : null,
-    gp.length ? h('button', { type: 'button', class: 'knopf', id: 'ort-lageplan-zeigen', text: 'Lageplan', onclick: () => vollbildOeffnen(gp.map(x => planBild(x.ort, x.plan)), 0) }) : null);
+    gp.length ? h('button', { type: 'button', class: 'knopf', id: 'ort-lageplan-zeigen', text: 'Lageplan', onclick: () => vollbildOeffnen(gp.map(x => planBild(x.ort, x.plan)), 0) }) : null));
 }
 
 function ortAufKarte(o) {
@@ -6234,56 +6383,6 @@ function artenChipsZeichnen() {
 /* ---------------------------------------------------------------------------
    13. Jahr: was im gewählten Monat ansteht, und was in diesem Monat beobachtet wurde
    --------------------------------------------------------------------------- */
-function jahrZeichnen() {
-  const j = zustand.jahr;
-  chipReihe($('#j-monate'), MONATE_KURZ.map((m, i) => [i + 1, m, null]), m => j.monat === m, m => { j.monat = m; jahrZeichnen(); });
-  const seiten = sichtbareSeiten();
-  const taetZahl = new Map();
-  for (const s of seiten) for (const t of s.taetigkeiten || []) if ((t.monate || []).length) taetZahl.set(t.name, (taetZahl.get(t.name) || 0) + 1);
-  for (const m of [...j.modi]) if (!taetZahl.has(m)) j.modi.delete(m);
-  const taetNamen = [...taetZahl.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'));
-  chipReihe($('#j-modi'), taetNamen.map(([n, z]) => [n, n, z]), n => j.modi.has(n), n => { j.modi.has(n) ? j.modi.delete(n) : j.modi.add(n); jahrZeichnen(); });
-  chipReihe($('#j-gruppen'), alleGruppen().map(g => [g, g, null]), g => j.gruppe === g, g => { j.gruppe = j.gruppe === g ? null : g; jahrZeichnen(); });
-  const tagZahl = new Map();
-  for (const s of seiten) for (const t of s.tags || []) tagZahl.set(t, (tagZahl.get(t) || 0) + 1);
-  for (const t of [...j.tags]) if (!tagZahl.has(t)) j.tags.delete(t);
-  chipReihe($('#j-tags'), [...tagZahl.entries()].sort((a, b) => b[1] - a[1]).map(([t, n]) => [t, '#' + t, n]), t => j.tags.has(t), t => { j.tags.has(t) ? j.tags.delete(t) : j.tags.add(t); jahrZeichnen(); });
-
-  const passend = seiten.filter(s => !j.gruppe || s.gruppe === j.gruppe).filter(s => [...j.tags].every(t => (s.tags || []).includes(t)));
-  const namen = (j.modi.size ? taetNamen.filter(([n]) => j.modi.has(n)) : taetNamen).map(([n]) => n);
-  const bloecke = [];
-  for (const name of namen) {
-    const treffer = passend.filter(s => (s.taetigkeiten || []).some(t => t.name === name && (t.monate || []).includes(j.monat)))
-      .sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
-    if (!treffer.length) continue;
-    bloecke.push(h('section', { class: 'jahr-block' }, h('h3', { text: `${name} (${treffer.length})` }),
-      h('div', { class: 'liste' }, treffer.map(s => {
-        const t = s.taetigkeiten.find(x => x.name === name);
-        return h('button', { type: 'button', class: 'eintrag jahr-zeile', onclick: () => seiteOeffnen(s.id) },
-          h('div', { class: 'eintrag-text' },
-            h('div', { class: 'eintrag-kopf' }, h('span', { class: 'eintrag-ort' + (s.typ === 'art' ? ' wiss' : ''), text: s.titel }), deName(s) ? h('span', { class: 'blass', text: deName(s) }) : null),
-            monatsLeiste(t.monate, j.monat),
-            h('p', { class: 'eintrag-meta daten', text: `${s.gruppe} · ${name}: ${monateText(t.monate)}` })));
-      }))));
-  }
-  $('#j-liste').replaceChildren(...(bloecke.length ? bloecke : [h('div', { class: 'leer' },
-    h('p', { text: taetNamen.length ? `Für ${MONATE[j.monat - 1]} passt nichts zu dieser Auswahl.` : 'Noch keine Tätigkeiten eingetragen.' }),
-    h('p', { class: 'blass', text: 'Tätigkeiten mit Monaten trägst du bei einer Seite in Gelesen unter „Bearbeiten“ → „Kopf bearbeiten“ ein, z. B. Aussaat März–April.' }))]));
-
-  // Beobachtet in diesem Monat, nach Jahren
-  const imMonat = sichtbare().filter(e => e.zeitpunkt && new Date(e.zeitpunkt).getMonth() + 1 === j.monat)
-    .sort((a, b) => zeitWert(b.zeitpunkt) - zeitWert(a.zeitpunkt));
-  $('#j-beobachtet-titel').textContent = `Im ${MONATE[j.monat - 1]} beobachtet`;
-  const jahre = new Map();
-  for (const e of imMonat) { const y = new Date(e.zeitpunkt).getFullYear(); if (!jahre.has(y)) jahre.set(y, []); jahre.get(y).push(e); }
-  $('#j-beobachtet').replaceChildren(...(imMonat.length ? [...jahre.entries()].map(([y, liste]) => h('section', { class: 'jahr-block' },
-    h('h4', { text: `${y} (${liste.length})` }),
-    h('ul', { class: 'begegnung-liste' }, liste.slice(0, 50).map(e => h('li', {}, h('button', { type: 'button', class: 'knopf-text', onclick: () => editorOeffnen(e.id) },
-      h('span', { class: 'daten', text: new Date(e.zeitpunkt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) }), ' ',
-      [artenAnzeige(e.arten).join(', '), (e.beobachtung || '').slice(0, 70)].filter(Boolean).join(' · ') || '(ohne Text)')))))) :
-    [h('p', { class: 'blass', text: 'In diesem Monat gibt es noch keine Einträge.' })]));
-}
-
 /* ---------------------------------------------------------------------------
    14. Seiten zusammenführen
    Regeln: gleiche Fassung -> nichts zu tun. Kennt die eine Seite die Fassung der
@@ -6552,6 +6651,11 @@ function seiteAlsMarkdown(s) {
    --------------------------------------------------------------------------- */
 function ereignisseVerbinden() {
   for (const b of document.querySelectorAll('.reiter button')) b.addEventListener('click', () => ansichtWechseln(b.dataset.ansicht));
+  $('#tag-menue-knopf').addEventListener('click', () => ($('#tag-menue').hidden ? tagMenueOeffnen() : tagMenueSchliessen()));
+  document.addEventListener('click', ev => { if (!ev.target.closest('#tag-menue, #tag-menue-knopf')) tagMenueSchliessen(); });
+  $('#tag-menue').addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); tagMenueSchliessen(); $('#tag-menue-knopf').focus(); } });
+  $('#j-zuordnung').addEventListener('toggle', () => { if ($('#j-zuordnung').open) zuordnungZeichnen(); });
+  $('#b-statistik').addEventListener('toggle', () => { if ($('#b-statistik').open) statistikZeichnen(); });
   // Suche: Text filtert, das gerade getippte Wort schlägt Tags vor; ein gewählter Tag wird zum Filter
   const suchVorschlaege = () => {
     const wort = $('#suche').value.split(/\s+/).pop();
@@ -6581,7 +6685,7 @@ function ereignisseVerbinden() {
   $('#liste-mehr').addEventListener('click', () => { zustand.listeGrenze += 25; listeZeichnen(); });
   $('#m-zurueck').addEventListener('click', () => { zustand.startMonat = (zustand.startMonat + 10) % 12 + 1; startZeichnen(); });
   $('#m-vor').addEventListener('click', () => { zustand.startMonat = zustand.startMonat % 12 + 1; startZeichnen(); });
-  for (const id of ['b-monat', 'b-beobachtungen', 'b-orte', 'b-projekte', 'b-notion', 'b-gelesen']) {
+  for (const id of ['b-monat', 'b-projekte', 'b-letzte', 'b-notion']) {
     const d = $('#' + id);
     const gemerkt = lokalLesen('logbuch.bereich.' + id);
     if (gemerkt !== null) d.open = gemerkt === '1';
@@ -6638,8 +6742,12 @@ function ereignisseVerbinden() {
   $('#menue-archiv').addEventListener('click', () => ansichtWechseln(zustand.ansicht === 'archiv' ? 'start' : 'archiv'));
   // Gelesen: dieselben Vorschläge, aus den Tags der Seiten
   const gVorschlaege = () => {
+    // Eigene Tags und abgeleitete (Gruppe, Auswahllisten wie gehölze:buche)
     const zahl = new Map();
-    for (const s of sichtbareSeiten()) for (const t of s.tags || []) zahl.set(t, { n: (zahl.get(t)?.n || 0) + 1, eigen: true });
+    for (const s of sichtbareSeiten()) {
+      const eigen = new Set((s.tags || []).map(tagNorm));
+      for (const t of tagsSeite(s)) { if (t === 'gelesen') continue; const x = zahl.get(t) || { n: 0, eigen: false }; x.n++; x.eigen = x.eigen || eigen.has(t); zahl.set(t, x); }
+    }
     const wort = $('#g-suche').value.split(/\s+/).pop();
     vorschlaegeZeigen($('#g-suche-vorschlaege'), passendeTags(wort, [...zahl.entries()], zustand.gelesenFilter.tags), t => {
       zustand.gelesenFilter.tags.add(t);
@@ -6726,7 +6834,7 @@ async function start() {
   ereignisseVerbinden();
   let ansicht = 'start';
   try { ansicht = localStorage.getItem('logbuch.ansicht') || 'start'; } catch (_) { /* Standard */ }
-  if (ansicht === 'liste') ansicht = 'start'; // früherer Name der Startseite
+  if (ansicht === 'liste' || ansicht === 'jahr') ansicht = 'start'; // frühere Namen, der Jahreskalender steckt jetzt im Start
   allesZeichnen();
   ansichtWechseln(ANSICHTEN.includes(ansicht) ? ansicht : 'start');
   // Offline-Fähigkeit: Service Worker nur in der installierten Fassung (https), nicht in der Vorschau
