@@ -209,6 +209,26 @@ Projekte und Aufgaben sowie Notion-Beispielseiten. Die Exporte sind Deflate-ZIPs
 - G2. Bestehende Funktionen (Beobachtungen, Karte, Archiv, Auszug) werden bei jeder Stufe mitgetestet.
 - G3. Weiterhin eine Datei, keine Abhängigkeiten, offline nutzbar.
 
+## Nach dem ersten echten Import (1. Januar 2027)
+
+Rückmeldungen nach dem Import des Notion-Exports, umgesetzt:
+
+- P1. Auf der Startseite sind die Gruppen in Gelesen nach dem Feld „Familie“ unterteilt, sobald
+  eine Seite der Gruppe eine Familie hat; der Rest steht unter „Familie nicht eingetragen“. Das gilt
+  für alle Gruppen: Pilze haben Familien genauso (z. B. Pleurotaceae), Insekten auch (…idae).
+- P2. Der Reiter „Gelesen“ dient dem Pflegen: Lückenlisten „ohne Familie“, „ohne Ernte“ (Pflanzen
+  und Pilze), „ohne Foto“, „ohne Quelle“, „nie geprüft“ mit Anzahl. Antippen öffnet die Seite im
+  Bearbeiten, bei Familie und Ernte direkt im Kopf mit dem fehlenden Feld. So lässt sich Stück für
+  Stück nachtragen. Der Kopf schlägt fehlende Felder der Vorlage vor, bei Lebewesen immer „Familie“.
+- P3. Titelbild: oben auf jeder Seite als Banner, wählbar beim Bearbeiten („Als Titelbild“), sonst
+  das erste Foto; bei Orten sonst das neueste Foto einer Beobachtung dort. Notion-Titelbilder
+  (Cover) stehen nicht im Markdown-Export; Bilder oben im Text kamen als Fotos mit.
+- P4. Abschnitte lassen sich beim Bearbeiten mit ↑ ↓ verschieben, samt Unterabschnitten und nur
+  innerhalb ihres übergeordneten Abschnitts.
+- P5. Orte ohne Koordinaten: „Hier messen“ und „Von Hand eintragen“ direkt auf der Ortsseite.
+- P6. Die Sicherung ist mit dem Import etwa 68 MB groß; allein eine einzelne angehängte ZIP-Datei
+  macht rund 15 MB aus. Dateien zeigen ihre Größe und lassen sich entfernen.
+
 ## Vorschlag für neue Vorlagen
 
 **Vogel:** Aussehen (Männchen, Weibchen, Jungvogel) · Stimme und Rufe · Lebensraum · Nahrung ·

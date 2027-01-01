@@ -137,18 +137,19 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `titel` | Meist der wissenschaftliche Name. |
 | `name` | Deutscher Name, darf leer sein. |
 | `tags` | Schlagwörter (laut Quellen). |
-| `felder` | Liste `{name, wert}` freier Angaben, z. B. `Indikator`. |
+| `felder` | Liste `{name, wert}` freier Angaben, z. B. `Indikator`. Das Feld `Familie` (z. B. `Asteraceae`) gliedert die Startseite. |
 | `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
 | `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. `[[Titel]]` verweist auf eine andere Seite. |
 | `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
 | `medien` | Fotos und Dateien der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Fotos optional mit `datum` (Aufnahme- oder Hinzufügedatum, für die Fotoreihe) und `ungefaehr: true`, wenn das Datum nur geschätzt ist (z. B. aus einer Überschrift „Mai 2024“ beim Notion-Import). Dateien (`typ: "datei"`, z. B. PDF) haben zusätzlich `name`, den ursprünglichen Dateinamen; im Archiv behalten sie dessen Endung. |
+| `titelbild` | Optional: id des Fotos aus `medien`, das oben auf der Seite steht. Fehlt es, gilt das erste Foto. |
 | `lage` | Nur bei Orten: `"draussen"` oder `"drinnen"`. |
 | `koordinaten` | Nur bei Orten: `null` oder `{lat, lon, genauigkeit_m}`. Fehlen sie, gilt die Stelle des übergeordneten Ortes. |
 | `in` | Nur bei Orten: id des übergeordneten Ortes (z. B. ein Topf auf der Terrasse) oder `null`. |
 | `erstellt`, `geaendert`, `autor`, `bearbeitet_von` | wie bei Einträgen. |
 | `fassung` | UUID dieses Standes; jede Änderung bekommt eine neue. |
 | `vorfahren` | ids früherer Stände (die letzten 1000). |
-| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `koordinaten`, `in`. |
+| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `koordinaten`, `in`, `titelbild`. |
 | `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
 | `geloescht` | Grabstein wie bei Einträgen. |
 

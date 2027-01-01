@@ -40,6 +40,10 @@ was selbst gedeutet und was von außen übernommen ist.
   vor dem Übernehmen zeigt die App alle Seiten mit Vorschlag (Art und Gruppe, bekannter Ort, Thema,
   „Aus Notion“) zum Abhaken. Töpfe werden Orte mit Zeitleiste, Monatslisten werden Tätigkeiten,
   Links werden Verweise, Fotos und PDFs kommen mit. Ein zweiter Import doppelt nichts.
+- **Pflegen**: Der Reiter Gelesen zeigt Lückenlisten (ohne Familie, ohne Ernte, ohne Foto, ohne
+  Quelle, nie geprüft); antippen öffnet die Seite gleich an der passenden Stelle. Auf der Startseite
+  sind die Gruppen nach Familien unterteilt. Seiten zeigen oben ein Titelbild (wählbar), Abschnitte
+  lassen sich beim Bearbeiten verschieben, und Orte bekommen ihre Koordinaten direkt auf ihrer Seite.
 - **Lernmodus** (standardmäßig an): Arten erscheinen mit ihrem Fachnamen; der deutsche Name zeigt
   sich auf der Seite erst nach Antippen, damit sich die Fachnamen einprägen. Die Suche findet Arten
   weiterhin auch unter ihrem deutschen Namen.

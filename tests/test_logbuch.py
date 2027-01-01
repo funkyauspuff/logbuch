@@ -1120,3 +1120,121 @@ def test_html_hervorhebungen_aus_notion(geraet):
     expect(text.locator("strong")).to_have_text("Kohl")
     expect(text.locator("br")).to_have_count(1)
     expect(text).not_to_contain_text("<u>")
+
+
+# ---------------------------------------------------------------- Pflegen: Familien, Lücken, Titelbild, Abschnitte, Koordinaten
+
+def seite_mit_feldern(page, gruppe, titel, felder=(), taetigkeiten=(), text=None):
+    return page.evaluate("""async ([gruppe, titel, felder, taet, text]) => {
+      const s = seiteAusVorlage(vorlageFuer(gruppe), titel);
+      s.felder = felder.map(([name, wert]) => ({ name, wert })); s.taetigkeiten = taet.map(([name, monate]) => ({ name, monate }));
+      if (text != null) s.text = text;
+      await seiteSpeichernRoh(s); allesZeichnen(); return s.id; }""", [gruppe, titel, [list(f) for f in felder], [list(t) for t in taetigkeiten], text])
+
+
+def foto_an_seite(page, sid):
+    return page.evaluate("""async id => {
+      const c = document.createElement('canvas'); c.width = c.height = 8;
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      const m = { id: neueId(), eintragId: id, typ: 'foto', mime: 'image/png', name: '', blob };
+      await db.setzen('medien', m);
+      await seiteAendern(id, n => { n.medien = [...(n.medien || []), { id: m.id, typ: 'foto', mime: 'image/png', bytes: blob.size }]; });
+      return m.id; }""", sid)
+
+
+def test_startseite_gliedert_nach_familien(geraet):
+    a = geraet("Ada")
+    p = a.page
+    seite_mit_feldern(p, "Pflanze", "Calendula officinalis", [("Familie", "Asteraceae")])
+    seite_mit_feldern(p, "Pflanze", "Tanacetum vulgare", [("Familie", "Asteraceae")])
+    seite_mit_feldern(p, "Pflanze", "Thymus vulgaris", [("Familie", "Lamiaceae")])
+    seite_mit_feldern(p, "Pflanze", "Epilobium tetragonum")
+    seite_mit_feldern(p, "Pilz", "Pleurotus ostreatus", [("Familie", "Pleurotaceae")])
+    p.locator("#b-gelesen > summary").click()
+    pflanze = p.locator('.gruppe-bereich[data-gruppe="Pflanze"]')
+    pflanze.locator("summary").click()
+    bloecke = pflanze.locator(".familie-block")
+    expect(bloecke).to_have_count(3)
+    expect(bloecke.nth(0)).to_have_attribute("data-familie", "Asteraceae")
+    expect(bloecke.nth(0).locator(".start-seite")).to_have_count(2)
+    expect(bloecke.nth(1)).to_have_attribute("data-familie", "Lamiaceae")
+    expect(bloecke.nth(2)).to_contain_text("Familie nicht eingetragen")
+    expect(bloecke.nth(2)).to_contain_text("Epilobium tetragonum")
+
+
+def test_luecken_nachpflegen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    seite_mit_feldern(p, "Pflanze", "Calendula officinalis", [("Familie", "Asteraceae")], [("Ernte", [6, 7])])
+    seite_mit_feldern(p, "Pflanze", "Thymus vulgaris")
+    p.click("#reiter-gelesen")
+    familie = p.locator("#g-luecken .chip", has_text="ohne Familie")
+    expect(familie).to_contain_text("1")
+    expect(p.locator("#g-luecken .chip", has_text="ohne Ernte")).to_contain_text("1")
+    familie.click()
+    expect(p.locator("#g-liste .seite-karte")).to_have_count(1)
+    expect(p.locator("#g-luecken-hinweis")).to_contain_text("1 Seite ohne Familie")
+    # Antippen öffnet den Kopf mit leerem Feld "Familie"
+    p.locator("#g-liste .seite-karte").click()
+    feld = p.locator('#kopf-formular [data-feld="Familie"]')
+    expect(feld).to_be_focused()
+    feld.fill("Lamiaceae")
+    p.click("#kopf-speichern")
+    tafel_schliessen(p)
+    expect(p.locator("#g-liste .seite-karte")).to_have_count(0)
+    expect(familie).to_contain_text("0")
+    # Ohne Ernte: die Tätigkeit ist schon angelegt, Monate antippen
+    familie.click()
+    p.locator("#g-luecken .chip", has_text="ohne Ernte").click()
+    p.locator("#g-liste .seite-karte").click()
+    zeile = p.locator("#kopf-formular .taet-zeile").last
+    expect(zeile.locator("input").first).to_have_value("Ernte")
+    zeile.locator(".monat-chip", has_text="Mai").click()
+    p.click("#kopf-speichern")
+    tafel_schliessen(p)
+    expect(p.locator("#g-luecken .chip", has_text="ohne Ernte")).to_contain_text("0")
+
+
+def test_titelbild_als_banner(geraet):
+    a = geraet("Ada")
+    p = a.page
+    sid = seite_mit_feldern(p, "Pflanze", "Calendula officinalis")
+    erstes = foto_an_seite(p, sid)
+    zweites = foto_an_seite(p, sid)
+    p.evaluate("id => seiteOeffnen(id)", sid)
+    expect(p.locator("#seite-banner")).to_have_attribute("data-medium", erstes)
+    p.click("#seite-bearbeiten")
+    p.locator(f'.titelbild-knopf[data-medium="{zweites}"]').click()
+    expect(p.locator("#seite-banner")).to_have_attribute("data-medium", zweites)
+    expect(p.locator(f'.titelbild-knopf[data-medium="{zweites}"]')).to_have_attribute("aria-pressed", "true")
+
+
+def test_abschnitte_verschieben(geraet):
+    a = geraet("Ada")
+    p = a.page
+    sid = seite_mit_feldern(p, "Zusammenhänge", "Wurmkompost", text="# Würmer\n\nRote\n\n# Futter\n\n## Gut\n\nKaffeesatz\n\n## Schlecht\n\nZitrus\n\n# Ernte\n\nNach drei Monaten\n")
+    p.evaluate("id => seiteOeffnen(id)", sid)
+    p.click("#seite-bearbeiten")
+    expect(p.locator('[data-hoch="Würmer"]')).to_be_disabled()
+    expect(p.locator('[data-hoch="Gut"]')).to_be_disabled()      # nicht aus "Futter" hinaus
+    p.locator('[data-hoch="Futter"]').click()                     # samt Unterabschnitten nach oben
+    expect(p.locator('[data-hoch="Futter"]')).to_be_disabled()
+    p.locator('[data-runter="Gut"]').click()
+    expect(p.locator('[data-runter="Gut"]')).to_be_disabled()
+    text = p.evaluate("id => zustand.seiten.get(id).text", sid)
+    reihe = [z for z in text.split("\n") if z.startswith("#")]
+    assert reihe == ["# Futter", "## Schlecht", "## Gut", "# Würmer", "# Ernte"], reihe
+    assert "Kaffeesatz" in text.split("## Gut")[1]
+
+
+def test_ort_koordinaten_nachtraeglich_messen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    ort = ort_per_js(p, "Fensterbank Küche", lage="drinnen", koord=None)
+    p.evaluate("id => seiteOeffnen(id)", ort)
+    expect(p.locator("#ort-koord")).to_contain_text("keine")
+    p.click("#ort-hier-messen")
+    expect(p.locator("#ort-koord")).to_contain_text("52.51630")
+    assert p.evaluate("id => zustand.seiten.get(id).koordinaten.lat", ort) == 52.5163
+    p.click("#ort-von-hand")
+    expect(p.locator("#o-lat")).to_have_value("52.516300")
