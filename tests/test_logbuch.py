@@ -245,7 +245,7 @@ def test_verlauf_und_wiederherstellen(geraet):
     p.locator(".verlauf summary").click()
     p.locator(".verlauf li button").first.click()
     expect(p.locator("#tafel")).to_contain_text("Nur zum Lesen")
-    p.get_by_role("button", name="Diese Fassung wiederherstellen").click()
+    p.get_by_role("button", name="Ganze Fassung wiederherstellen").click()
     expect(p.locator(".seite-text")).to_contain_text("samtig, dunkel")
     expect(p.locator(".seite-text")).not_to_contain_text("schwarzbraun")
 
@@ -1946,3 +1946,96 @@ def test_bestand_in_derselben_sekunde_bleibt_in_reihenfolge(geraet):
       await bestandSpeichern(ort, { da: [art] });
       const s = artenStandAmOrt(ort); return [s.aktuell.length, s.frueher.length]; }""", [ort, art])
     assert r == [1, 0]
+
+
+TEXT_PILZ = "# Aussehen\nbraun\n# Lebensraum\nauf Holz\n# Mögliche Verwechslungen\nÄhnlich dem Testling, aber mit Ring."
+
+
+def test_rueckgaengig_abschnitt_und_mehrere_schritte(geraet):
+    a = geraet("Ada")
+    p = a.page
+    sid = seite_per_js(p, "Pilz", "Fungus alpha")
+    p.evaluate("async ([id, t]) => { await seiteAendern(id, n => { n.text = t; }, { ohneRueckgaengig: true }); seiteOeffnen(id); }", [sid, TEXT_PILZ])
+    expect(p.locator("#rueckgaengig-leiste")).to_have_count(0)
+    p.click("#seite-bearbeiten")
+    # Versehentlich entfernt – gleich zurück über die Meldung
+    p.locator('button[data-abschnitt="Mögliche Verwechslungen"]').first.click()
+    entfernen = p.get_by_role("button", name="Abschnitt entfernen")
+    entfernen.click()
+    p.get_by_role("button", name="Wirklich entfernen?").click()
+    expect(p.locator("#toast")).to_contain_text("Abschnitt „Mögliche Verwechslungen“ entfernt.")
+    expect(p.locator("#rueckgaengig-leiste")).to_contain_text("Abschnitt „Mögliche Verwechslungen“ entfernt")
+    p.click("#toast-aktion")
+    expect(p.locator("#toast")).to_contain_text("Rückgängig: Abschnitt „Mögliche Verwechslungen“ entfernt.")
+    assert p.evaluate("id => zustand.seiten.get(id).text", sid) == TEXT_PILZ
+    expect(p.locator("#rueckgaengig-leiste")).to_have_count(0)
+    # Zwei Änderungen, zweimal zurück – über die Leiste oben auf der Seite
+    abschnitt_schreiben(p, "Aussehen", "hellbraun")
+    abschnitt_schreiben(p, "Lebensraum", "auf Laubholz")
+    expect(p.locator("#rueckgaengig-leiste")).to_contain_text("„Lebensraum“ geändert")
+    p.click("#seite-rueckgaengig")
+    expect(p.locator("#rueckgaengig-leiste")).to_contain_text("„Aussehen“ geändert")
+    p.click("#seite-rueckgaengig")
+    expect(p.locator("#rueckgaengig-leiste")).to_have_count(0)
+    assert p.evaluate("id => zustand.seiten.get(id).text", sid) == TEXT_PILZ
+    # Was rückgängig gemacht wurde, steht im Verlauf
+    assert p.evaluate("id => zustand.seiten.get(id).verlauf.some(f => f.inhalt.text.includes('auf Laubholz'))", sid)
+    # Ist die Seite inzwischen anders geändert worden (etwa durch ein Archiv), wird nichts überschrieben
+    abschnitt_schreiben(p, "Aussehen", "dunkel")
+    p.evaluate("async id => { const s = zustand.seiten.get(id); await seiteSpeichernRoh({ ...s, text: s.text + '\\nvom anderen Gerät', fassung: neueId() }); tafelNeu(); }", sid)
+    p.click("#seite-rueckgaengig")
+    expect(p.locator("#toast")).to_contain_text("inzwischen anders geändert")
+    assert "vom anderen Gerät" in p.evaluate("id => zustand.seiten.get(id).text", sid)
+
+
+def test_verlauf_einzelnen_abschnitt_zurueckholen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    sid = seite_per_js(p, "Pilz", "Fungus beta")
+    p.evaluate("async ([id, t]) => { await seiteAendern(id, n => { n.text = t; }, { ohneRueckgaengig: true }); }", [sid, TEXT_PILZ])
+    # Später, in einer anderen Sitzung: Abschnitt fehlt, anderes wurde weiter bearbeitet
+    p.evaluate("""async id => {
+      await seiteAendern(id, n => { const t = abschnitteAus(n.text); t.abschnitte.splice(2, 1); t.abschnitte[0].inhalt = 'hellbraun, neu beschrieben'; n.text = textAus(t); },
+        { immerSichern: true, ohneRueckgaengig: true });
+      seiteOeffnen(id); }""", sid)
+    p.locator(".verlauf summary").click()
+    p.locator(".verlauf li button").first.click()
+    zeile = p.locator('.zurueck-zeile[data-zurueck="Mögliche Verwechslungen"]')
+    expect(zeile).to_contain_text("fehlt jetzt")
+    expect(p.locator('.zurueck-zeile[data-zurueck="Aussehen"]')).to_contain_text("steht jetzt anders da")
+    zeile.get_by_role("button", name="Zurückholen").click()
+    expect(p.locator("#toast")).to_contain_text("„Mögliche Verwechslungen“ zurückgeholt.")
+    teile = p.evaluate("id => abschnitteAus(zustand.seiten.get(id).text).abschnitte.map(a => [a.titel, a.inhalt.trim()])", sid)
+    assert teile == [["Aussehen", "hellbraun, neu beschrieben"], ["Lebensraum", "auf Holz"], ["Mögliche Verwechslungen", "Ähnlich dem Testling, aber mit Ring."]]
+
+
+def test_eintrag_und_seite_loeschen_rueckgaengig(geraet):
+    a = geraet("Ada")
+    p = a.page
+    ort = ort_per_js(p, "Kübel am Zaun")
+    eintrag_am_ort(p, "Knospen", ort, foto=True)
+    eid = p.evaluate("sichtbare()[0].id")
+    p.evaluate("id => editorOeffnen(id)", eid)
+    p.click("#eintrag-loeschen")
+    p.click("#eintrag-loeschen")
+    expect(p.locator("#toast")).to_contain_text("Eintrag gelöscht.")
+    assert p.evaluate("id => !!zustand.eintraege.get(id).geloescht", eid)
+    p.click("#toast-aktion")
+    expect(p.locator("#toast")).to_have_text("Eintrag wiederhergestellt.")
+    e = p.evaluate("id => zustand.eintraege.get(id)", eid)
+    assert e["beobachtung"] == "Knospen" and not e.get("geloescht")
+    assert p.evaluate("async id => !!(await db.holen('medien', zustand.eintraege.get(id).medien[0].id))", eid)
+    # Seite löschen und zurückholen, samt Foto
+    sid = seite_per_js(p, "Pilz", "Fungus gamma")
+    bilder_an_seite(p, sid, [(300, 200)])
+    p.evaluate("id => seiteOeffnen(id)", sid)
+    p.click("#seite-bearbeiten")
+    p.click("#seite-loeschen")
+    p.click("#seite-loeschen")
+    expect(p.locator("#toast")).to_contain_text("Seite gelöscht.")
+    p.click("#toast-aktion")
+    expect(p.locator("#toast")).to_have_text("Seite wiederhergestellt.")
+    expect(p.locator(".seite-titel")).to_have_text("Fungus gamma")
+    s = p.evaluate("id => zustand.seiten.get(id)", sid)
+    assert not s.get("geloescht") and len(s["medien"]) == 1
+    assert p.evaluate("async id => !!(await db.holen('medien', zustand.seiten.get(id).medien[0].id))", sid)

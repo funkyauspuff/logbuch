@@ -41,6 +41,9 @@ was selbst gedeutet und was von außen übernommen ist.
   nummerierten Töpfen (auch als SVG). Er steht oben in der Gartengruppe und lässt sich dort ersetzen
   oder entfernen, jeder Topf führt zu ihm, und frühere Pläne bleiben mit Datum erhalten. Die Gruppen
   lassen sich einklappen, und mehrere Orte lassen sich auf einmal anlegen.
+- **Rückgängig**: Änderungen an Seiten lassen sich zurücknehmen, auch mehrere Schritte; nach dem
+  Entfernen eines Abschnitts, einer Seite oder eines Eintrags steht „Rückgängig“ gleich in der Meldung.
+  Im Verlauf lassen sich einzelne Abschnitte einer älteren Fassung zurückholen.
 - **Arten am Ort**: „Arten bearbeiten“ hält fest, was nicht mehr da ist oder neu dazukam, als Eintrag
   mit Zeitpunkt; der Ort zeigt den aktuellen Stand und darunter „Früher hier“. Mit „Bestand aufgenommen“
   wird eine vollständige Bestandsaufnahme daraus.
