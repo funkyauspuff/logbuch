@@ -47,8 +47,12 @@ was selbst gedeutet und was von außen übernommen ist.
   in Vorlagen festlegbar und auf jeder Seite erweiterbar; gefiltert wird mit `standort:halbschatten`.
   Textfelder mit Komma-Werten (etwa „Indikator“ aus Notion) lassen sich in Listen umwandeln.
 - **Fotos im Text und Inhaltsverzeichnis**: Fotos lassen sich an jeder Stelle eines Abschnitts
-  einfügen; längere Seiten zeigen oben ein Inhaltsverzeichnis, und beim Hochscrollen erscheint
-  „↑ Inhalt“.
+  einfügen; jede Seite mit Abschnitten zeigt oben ein Inhaltsverzeichnis, und beim Hochscrollen
+  erscheint „↑ Inhalt“.
+- **Gliederung**: drei gut unterscheidbare Überschriftenebenen; „+“ fügt neben einer Überschrift
+  einen Abschnitt ein, Unterabschnitte wandern beim Ändern der Ebene mit, und „Ebenen wie in der
+  Vorlage“ gleicht importierte Seiten an ihre Vorlage an. Im Vorlagen-Editor lassen sich Zeilen
+  ziehen und an beliebiger Stelle einfügen.
 - **Pflegen**: Der Reiter Gelesen zeigt Lückenlisten (ohne Familie, ohne Ernte, ohne Foto, ohne
   Quelle, nie geprüft); antippen öffnet die Seite gleich an der passenden Stelle. Auf der Startseite
   sind die Gruppen nach Familien unterteilt. Seiten zeigen oben ein Titelbild (wählbar), Abschnitte

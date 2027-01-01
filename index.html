@@ -298,10 +298,15 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .seite-text { display: grid; gap: 14px; }
 .abschnitt { display: grid; gap: 6px; }
 .abschnitt-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.abschnitt-kopf h3 { font-size: 1.3rem; }
-.abschnitt-kopf h4 { font-size: 1.1rem; }
-.abschnitt-kopf h5 { font-size: 1rem; margin: 0; font-family: var(--f-text); font-weight: 700; }
-.abschnitt-kopf.ebene-1 { border-top: 1px solid var(--linie); padding-top: 10px; }
+/* Drei deutlich verschiedene Ebenen: groß mit Linie, mittel mit Randstrich, klein als Beschriftung */
+.abschnitt-kopf h3 { font-size: 1.5rem; font-weight: 700; }
+.abschnitt-kopf h4 { font-size: 1.15rem; font-weight: 600; }
+.abschnitt-kopf h5 { font: 700 .8rem var(--f-text); letter-spacing: .07em; text-transform: uppercase; color: var(--blass); margin: 0; }
+.abschnitt-kopf.ebene-1 { border-top: 2px solid var(--linie); padding-top: 14px; margin-top: 22px; }
+.abschnitt-kopf.ebene-2 { border-left: 3px solid var(--moos); padding-left: 10px; margin-top: 14px; }
+.abschnitt-kopf.ebene-3 { padding-left: 13px; margin-top: 10px; }
+.abschnitt.ebene-3 > .md { padding-left: 13px; }
+.abschnitt.ebene-2 > .md { padding-left: 13px; }
 .abschnitt-formular, .kopf-formular { display: grid; gap: 10px; background: var(--blatt); border: 1px solid var(--linie); border-radius: var(--r); padding: 12px; }
 .abschnitt-werkzeug { display: grid; gap: 8px; }
 .md { display: grid; gap: 8px; overflow-wrap: anywhere; }
@@ -341,7 +346,14 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .feld-zeile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 6px; align-items: center; }
 .taet-zeile { display: grid; gap: 6px; border: 1px solid var(--linie); border-radius: 8px; padding: 8px; }
 .taet-kopf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
-.vorlage-zeile { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto auto auto; gap: 4px; align-items: center; }
+.vorlage-zeile { display: grid; grid-template-columns: 38px 3.4rem minmax(0, 1fr) 40px 40px; gap: 6px; align-items: center; border-radius: 8px; }
+.vorlage-zeile .griff { touch-action: none; cursor: grab; width: 38px; height: 42px; border: 0; border-radius: 8px; background: none; color: var(--blass); font-size: 1.2rem; }
+.vorlage-zeile .griff:focus-visible { outline: 2px solid var(--moos); }
+.vorlage-zeile .einfuegen, .vorlage-zeile .weg-zeile { width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); cursor: pointer; font-size: 1.05rem; }
+.vorlage-zeile .weg-zeile { color: var(--blass); border-style: dashed; }
+.vorlage-zeile.zieht { background: var(--blatt); box-shadow: 0 8px 20px rgba(0, 0, 0, .2); position: relative; z-index: 5; }
+.vorlage-zeile.ziel-davor { box-shadow: inset 0 3px 0 var(--moos); }
+.vorlage-zeile.ziel-danach { box-shadow: inset 0 -3px 0 var(--moos); }
 .vorlage-zeile.ebene-2 { padding-left: 14px; }
 .vorlage-zeile.ebene-3 { padding-left: 28px; }
 .seite-fuss { margin-top: 8px; }
@@ -456,7 +468,8 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
   font: 600 .72rem var(--f-text); background: var(--blatt); color: var(--tinte); cursor: pointer; }
 .medium .titelbild-knopf[aria-pressed="true"] { background: var(--moos); color: var(--blatt); }
 .verschieben { display: inline-flex; gap: 2px; margin-left: auto; }
-.verschieben button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); cursor: pointer; font-size: .95rem; line-height: 1; }
+.verschieben button, .abschnitt-kopf .plus { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); cursor: pointer; font-size: .95rem; line-height: 1; }
+.abschnitt-kopf .plus { border-radius: 8px; border: 1px solid var(--linie); background: var(--blatt); color: var(--moos); cursor: pointer; font-size: 1.1rem; line-height: 1; flex: none; }
 .verschieben button:disabled { opacity: .3; cursor: default; }
 .koord-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 
@@ -476,6 +489,11 @@ li.aufgabe.erledigt > span { color: var(--blass); text-decoration: line-through;
 .inhalt-nav h3 { font: 600 .75rem var(--f-text); letter-spacing: .06em; text-transform: uppercase; color: var(--blass); margin: 0 0 6px; }
 .inhalt-nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .inhalt-nav li.ebene-2 { padding-left: 16px; font-size: .92rem; }
+.inhalt-nav li.ebene-3 { padding-left: 32px; font-size: .84rem; }
+.inhalt-nav li.ebene-3 a { color: var(--blass); }
+.inhalt-nav > summary { list-style: none; cursor: pointer; font: 600 .75rem var(--f-text); letter-spacing: .06em; text-transform: uppercase; color: var(--blass); }
+.inhalt-nav > summary::-webkit-details-marker { display: none; }
+.inhalt-nav[open] > summary { margin-bottom: 6px; }
 .inhalt-nav a { color: var(--tinte); text-decoration: none; }
 .inhalt-nav a:hover { color: var(--moos); text-decoration: underline; }
 .abschnitt { scroll-margin-top: 12px; }
@@ -2999,6 +3017,10 @@ async function notionUebernehmen(lauf, autorZuordnung, fortschritt = () => {}) {
       const m = k >= 0 && /^#\s+(.{1,60})$/.exec(zeilen[k].trim());
       if (m && !m[1].includes(':') && !vorlagenTitel.has(m[1].trim().toLowerCase())) { s.name = m[1].trim(); zeilen.splice(k, 1); }
     }
+    // Überschriften angleichen: beginnen sie erst bei ## (weil der Name darüber stand), rücken alle auf
+    const ebenen = zeilen.map(z => (/^(#{1,6})\s/.exec(z) || [])[1]?.length).filter(Boolean);
+    const versatz = ebenen.length ? Math.min(...ebenen) - 1 : 0;
+    if (versatz > 0) zeilen = zeilen.map(z => z.replace(/^(#{2,6})(\s)/, (g, raute, leer) => raute.slice(versatz) + leer));
     const medien = [];
     let ueberschriftDatum = null;
     const neueZeilen = [];
@@ -3602,7 +3624,7 @@ const STANDARD_VORLAGEN = [
   { id: 'vorlage-pflanze', gruppe: 'Pflanze', typ: 'art', t: ['Aussaat', 'Pflanzen', 'Blüte', 'Ernte', 'Rückschnitt'], f: ['Indikator'], u: [
     [1, 'Essbarkeit'], [2, 'Essbare Pflanzenteile'], [2, 'Wirkstoffe'], [2, 'Heilwirkung'], [2, 'Zubereitung'],
     [1, 'Standort'], [2, 'Bodenansprüche'], [2, 'Auswirkung auf den Boden und umliegende Pflanzen'], [2, 'Lichtbedarf'],
-    [2, 'Nährstoffbedarf'], [2, 'Wasserbedarf'], [2, 'Nachbarschaft'],
+    [2, 'Nährstoffbedarf'], [2, 'Wasserbedarf'], [2, 'Nachbarschaft'], [3, 'Gute Nachbarn'], [3, 'Schlechte Nachbarn'],
     [1, 'Vermehrung'], [2, 'Aussaat'], [2, 'Ernte'], [1, 'Schnitt'], [1, 'Sonstiges'], [1, 'Quellen']] },
   { id: 'vorlage-pilz', gruppe: 'Pilz', typ: 'art', t: ['Fruchtkörper', 'Ernte'], f: ['Familie'], u: [
     [1, 'Aussehen'], [2, 'Hut'], [2, 'Stiel'], [2, 'Lamellen'], [2, 'Sporen'], [2, 'Fleisch'], [2, 'Sonstiges'],
@@ -3638,6 +3660,27 @@ function standardVorlage(roh) {
 }
 
 /** Legt fehlende Standardvorlagen an (nur ids, die es noch nie gab; gelöschte bleiben gelöscht). */
+/* Einmalige Anpassungen gespeicherter Vorlagen (z. B. neue Standardüberschriften). Jede läuft
+   einmal je Gerät; was jemand schon selbst ergänzt hat, wird nicht doppelt eingefügt. */
+async function vorlagenNachruesten() {
+  const erledigt = new Set(zustand.einstellungen.anpassungen || []);
+  if (erledigt.has('pflanze-nachbarn')) return;
+  const v = zustand.vorlagen.get('vorlage-pflanze');
+  if (v && !v.geloescht) {
+    const u = v.ueberschriften || [];
+    const k = u.findIndex(x => /^nachbarschaft$/i.test(x.titel.trim()));
+    const hat = t => u.some(x => x.titel.trim().toLowerCase() === t);
+    if (k >= 0 && !hat('gute nachbarn') && !hat('schlechte nachbarn')) {
+      let ende = k + 1;
+      while (ende < u.length && u[ende].ebene > u[k].ebene) ende++;
+      const e = Math.min(3, u[k].ebene + 1);
+      const neu = { ...v, ueberschriften: [...u.slice(0, ende), { ebene: e, titel: 'Gute Nachbarn' }, { ebene: e, titel: 'Schlechte Nachbarn' }, ...u.slice(ende)], geaendert: isoLokal() };
+      await db.setzen('vorlagen', neu); zustand.vorlagen.set(neu.id, neu);
+    }
+  }
+  await einstellungSetzen('anpassungen', [...erledigt, 'pflanze-nachbarn']);
+}
+
 async function standardVorlagenAnlegen() {
   for (const roh of STANDARD_VORLAGEN) {
     if (zustand.vorlagen.has(roh.id)) continue;
@@ -4353,6 +4396,9 @@ function seiteAnsichtBauen(sa) {
   const textBox = h('div', { class: 'seite-text' }, h('h3', { class: 'gelesen-label', text: istOrtSeite || istNotiz || istProjekt ? 'Notizen' : 'Gelesen' }));
   // Aufgaben (- [ ] …) lassen sich direkt abhaken; gezählt wird je Abschnitt, gefunden über den Schlüssel
   const schluessel = abschnittSchluessel(t.abschnitte);
+  // Angezeigte Ebene relativ zur flachsten Überschrift der Seite (Notion-Seiten beginnen oft bei ##)
+  const basisEbene = t.abschnitte.length ? Math.min(...t.abschnitte.map(a => a.ebene)) : 1;
+  const zeigEbene = a => Math.min(3, a.ebene - basisEbene + 1);
   const mitAufgaben = key => ({ ...kontext, aufgaben: { zaehler: 0, umschalten: (n, an) => aufgabeUmschalten(s.id, key, n, an) } });
   if (sa.abschnitt === -1) textBox.append(abschnittFormular(s, sa, -1, { ebene: 1, titel: '', inhalt: t.einleitung }));
   else if (t.einleitung) textBox.append(h('div', { class: 'md' }, markdownKnoten(t.einleitung, mitAufgaben(''))));
@@ -4361,19 +4407,22 @@ function seiteAnsichtBauen(sa) {
   t.abschnitte.forEach((a, i) => {
     if (!sa.bearbeiten && !sichtbar[i]) return;
     if (sa.abschnitt === i) { textBox.append(abschnittFormular(s, sa, i, a)); return; }
-    const kopf = h('div', { class: 'abschnitt-kopf ebene-' + a.ebene },
-      h('h' + (a.ebene + 2), { text: a.titel }),
+    const kopf = h('div', { class: 'abschnitt-kopf ebene-' + zeigEbene(a) },
+      h('h' + (zeigEbene(a) + 2), { text: a.titel }),
       sa.bearbeiten ? h('span', { class: 'verschieben' },
         h('button', { type: 'button', text: '↑', 'aria-label': `„${a.titel}“ nach oben`, 'data-hoch': a.titel, disabled: abschnittNachbar(t.abschnitte, i, -1) < 0, onclick: () => abschnittVerschieben(s, abschnittSchluessel(t.abschnitte)[i], -1) }),
         h('button', { type: 'button', text: '↓', 'aria-label': `„${a.titel}“ nach unten`, 'data-runter': a.titel, disabled: abschnittNachbar(t.abschnitte, i, 1) < 0, onclick: () => abschnittVerschieben(s, abschnittSchluessel(t.abschnitte)[i], 1) })) : null,
+      sa.bearbeiten ? h('button', { type: 'button', class: 'plus', text: '+', title: 'Abschnitt darunter einfügen', 'aria-label': `Abschnitt unter „${a.titel}“ einfügen`, 'data-darunter': a.titel,
+        onclick: () => abschnittDarunter(s, sa, schluessel[i]) }) : null,
       sa.bearbeiten ? h('button', { type: 'button', class: 'knopf-text klein', text: 'Bearbeiten', 'data-abschnitt': a.titel, onclick: () => { sa.abschnitt = i; tafelNeu(); } }) : null);
-    textBox.append(h('section', { class: 'abschnitt', id: 'abschnitt-' + i }, kopf,
+    textBox.append(h('section', { class: 'abschnitt ebene-' + zeigEbene(a), id: 'abschnitt-' + i }, kopf,
       a.inhalt ? h('div', { class: 'md' }, markdownKnoten(a.inhalt, mitAufgaben(schluessel[i]))) : (sa.bearbeiten ? h('p', { class: 'blass klein', text: 'leer' }) : null)));
   });
-  // Inhaltsverzeichnis ab drei sichtbaren Abschnitten (Ebene 1 und 2), nur beim Lesen
-  const verzeichnis = t.abschnitte.map((a, i) => ({ a, i })).filter(({ a, i }) => a.ebene <= 2 && sichtbar[i]);
-  if (!sa.bearbeiten && verzeichnis.length >= 3) teile.push(h('nav', { class: 'inhalt-nav', id: 'seite-inhalt', 'aria-label': 'Inhalt' }, h('h3', { text: 'Inhalt' }),
-    h('ol', {}, verzeichnis.map(({ a, i }) => h('li', { class: 'ebene-' + a.ebene }, h('a', { href: '#abschnitt-' + i, onclick: ev => {
+  // Inhaltsverzeichnis auf jeder Seite mit Abschnitten, alle drei Ebenen; aufklappbar, offen
+  const verzeichnis = t.abschnitte.map((a, i) => ({ a, i })).filter(({ i }) => sa.bearbeiten || sichtbar[i]);
+  if (verzeichnis.length) teile.push(h('details', { class: 'inhalt-nav', id: 'seite-inhalt', open: lokalLesen('logbuch.inhaltZu') !== '1',
+    ontoggle: ev => lokalSchreiben('logbuch.inhaltZu', ev.currentTarget.open ? '0' : '1') }, h('summary', { text: `Inhalt · ${verzeichnis.length}` }),
+    h('ol', {}, verzeichnis.map(({ a, i }) => h('li', { class: 'ebene-' + zeigEbene(a) }, h('a', { href: '#abschnitt-' + i, onclick: ev => {
       ev.preventDefault(); document.getElementById('abschnitt-' + i)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } }, a.titel))))));
   if (!t.abschnitte.length && !t.einleitung && !sa.bearbeiten) textBox.append(h('p', { class: 'blass', text: 'Noch kein Text. Tippe auf „Bearbeiten“.' }));
@@ -4531,6 +4580,20 @@ function kopfFormular(s, sa) {
       h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'kopf-speichern', text: 'Speichern', onclick: speichern })));
 }
 
+/** Neuen Abschnitt unter einem Abschnitt (nach dessen Unterabschnitten) einfügen und gleich öffnen */
+async function abschnittDarunter(s, sa, schluessel) {
+  let index = -1;
+  await seiteAendern(s.id, n => {
+    const tt = abschnitteAus(n.text), a = tt.abschnitte;
+    const i = abschnittSchluessel(a).indexOf(schluessel);
+    if (i < 0) return;
+    const ende = abschnittEnde(a, i);
+    a.splice(ende, 0, { ebene: a[i].ebene, titel: 'Neuer Abschnitt', inhalt: '' });
+    index = ende; n.text = textAus(tt);
+  });
+  if (index >= 0) { sa.abschnitt = index; tafelNeu(); }
+}
+
 /** Aufgabe n im Abschnitt (Schlüssel, '' = Einleitung) abhaken oder wieder öffnen */
 async function aufgabeUmschalten(id, key, n, an) {
   await seiteAendern(id, x => {
@@ -4572,7 +4635,13 @@ async function abschnittVerschieben(s, schluessel, richtung) {
 /** Formular für einen Abschnitt (i = -1: Einleitung) */
 function abschnittFormular(s, sa, i, a) {
   const titel = h('input', { id: 'a-titel', value: a.titel, 'aria-label': 'Überschrift' });
-  const ebene = h('select', { id: 'a-ebene', 'aria-label': 'Ebene' }, [1, 2, 3].map(n => h('option', { value: String(n), selected: a.ebene === n, text: ['Abschnitt', 'Unterabschnitt', 'Unter-Unterabschnitt'][n - 1] })));
+  // Ebenen relativ zur flachsten Überschrift; beim Speichern wird die Seite auf 1–3 angeglichen
+  const alle = abschnitteAus(zustand.seiten.get(s.id)?.text || '').abschnitte;
+  const basis = alle.length ? Math.min(...alle.map(x => x.ebene)) : 1;
+  const relativ = Math.min(3, a.ebene - basis + 1);
+  const ebene = h('select', { id: 'a-ebene', 'aria-label': 'Ebene' }, [1, 2, 3].map(n => h('option', { value: String(n), selected: relativ === n, text: ['Abschnitt', 'Unterabschnitt', 'Unter-Unterabschnitt'][n - 1] })));
+  const hatUnter = i >= 0 && i + 1 < alle.length && alle[i + 1].ebene > alle[i].ebene;
+  const mitUnter = h('input', { type: 'checkbox', id: 'a-mit-unter', checked: true });
   const text = h('textarea', { id: 'a-text', rows: String(Math.max(5, Math.min(20, a.inhalt.split('\n').length + 2))), 'aria-label': 'Text des Abschnitts' });
   text.value = a.inhalt;
   let scharf = false;
@@ -4585,7 +4654,15 @@ function abschnittFormular(s, sa, i, a) {
     await seiteAendern(s.id, n => {
       const t = abschnitteAus(n.text);
       if (i === -1) t.einleitung = text.value;
-      else t.abschnitte[i] = { ebene: Number(ebene.value), titel: titel.value.trim().replace(/^#+\s*/, '') || 'Ohne Titel', inhalt: text.value };
+      else {
+        const b = t.abschnitte.length ? Math.min(...t.abschnitte.map(x => x.ebene)) : 1;
+        const ende = abschnittEnde(t.abschnitte, i);
+        for (const x of t.abschnitte) x.ebene = x.ebene - b + 1; // angleichen: flachste Ebene wird 1
+        const alt = t.abschnitte[i].ebene, neu = Number(ebene.value), d = neu - alt;
+        // Unterabschnitte rücken mit, damit die Gliederung erhalten bleibt
+        if (d && mitUnter.checked) for (let k = i + 1; k < ende; k++) t.abschnitte[k].ebene = Math.max(1, Math.min(3, t.abschnitte[k].ebene + d));
+        t.abschnitte[i] = { ebene: neu, titel: titel.value.trim().replace(/^#+\s*/, '') || 'Ohne Titel', inhalt: text.value };
+      }
       n.text = textAus(t);
     });
     sa.abschnitt = null; tafelNeu();
@@ -4622,6 +4699,7 @@ function abschnittFormular(s, sa, i, a) {
     text,
     h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf-text', id: 'a-foto', text: 'Foto einfügen', onclick: () => { fotoWahl.hidden = !fotoWahl.hidden; if (!fotoWahl.hidden) fotoWahlZeichnen(); } })),
     fotoWahl,
+    hatUnter ? h('label', { class: 'zeile-schalter' }, mitUnter, h('span', { text: 'Unterabschnitte beim Ändern der Ebene mitnehmen' })) : null,
     h('p', { class: 'hilfe', text: 'Markdown: **fett**, *kursiv*, - Liste, - [ ] Aufgabe, [Text](https://…), [[Name einer anderen Seite]].' }),
     h('div', { class: 'knoepfe' },
       i === -1 ? null : entfernen,
@@ -4630,32 +4708,77 @@ function abschnittFormular(s, sa, i, a) {
       h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'abschnitt-speichern', text: 'Speichern', onclick: speichern })));
 }
 
-/** Fehlende Überschriften aus der Vorlage nachtragen, neuen Abschnitt anhängen */
+/**
+ * Überschriften einer Seite mit denen der Vorlage abgleichen, nach Titel und in
+ * Reihenfolge (doppelte Titel wie „Ernährung“ unter Larve und Imago werden der
+ * Reihe nach zugeordnet). Liefert die Ebenen, die die Seite nach der Vorlage hätte:
+ * getroffene Überschriften bekommen die Ebene der Vorlage, eigene wandern mit ihrer
+ * Oberüberschrift. Nichts wird umbenannt, verschoben oder gelöscht.
+ */
+function vorlageAbgleich(abschnitte, ueberschriften) {
+  const norm = x => String(x || '').trim().toLowerCase();
+  const getroffen = new Set(), treffer = abschnitte.map(() => -1);
+  let zeiger = 0;
+  abschnitte.forEach((a, i) => {
+    const t = norm(a.titel);
+    let k = ueberschriften.findIndex((u, j) => j >= zeiger && !getroffen.has(j) && norm(u.titel) === t);
+    if (k < 0) k = ueberschriften.findIndex((u, j) => !getroffen.has(j) && norm(u.titel) === t);
+    if (k >= 0) { treffer[i] = k; getroffen.add(k); zeiger = k + 1; }
+  });
+  const basis = abschnitte.length ? Math.min(...abschnitte.map(a => a.ebene)) : 1;
+  const ebenen = [], stapel = [];
+  abschnitte.forEach((a, i) => {
+    const alt = a.ebene - basis + 1;
+    while (stapel.length && stapel[stapel.length - 1].alt >= alt) stapel.pop();
+    let neu = treffer[i] >= 0 ? ueberschriften[treffer[i]].ebene : alt + (stapel.length ? stapel[stapel.length - 1].delta : 0);
+    neu = Math.max(1, Math.min(3, neu, (i ? ebenen[i - 1] : 0) + 1));
+    ebenen.push(neu);
+    stapel.push({ alt, delta: neu - alt });
+  });
+  return { ebenen, getroffen, treffer };
+}
+
+/** Fehlende Überschriften aus der Vorlage nachtragen, Ebenen angleichen, neuen Abschnitt anhängen */
 function abschnittWerkzeug(s, sa, t) {
   const vorlage = vorlageFuer(s.gruppe);
-  const vorhanden = new Set(abschnittSchluessel(t.abschnitte));
-  const vorlageSchluessel = abschnittSchluessel(vorlage?.ueberschriften || []);
-  const fehlend = (vorlage?.ueberschriften || []).map((u, k) => ({ u, k, key: vorlageSchluessel[k] })).filter(x => !vorhanden.has(x.key));
+  const abgleich = vorlageAbgleich(t.abschnitte, vorlage?.ueberschriften || []);
+  const fehlend = (vorlage?.ueberschriften || []).map((u, k) => ({ u, k })).filter(x => !abgleich.getroffen.has(x.k));
+  // Nur angeboten, wenn sich die Gliederung wirklich ändert (verglichen relativ zur flachsten Überschrift)
+  const basis = t.abschnitte.length ? Math.min(...t.abschnitte.map(a => a.ebene)) : 1;
+  const anders = t.abschnitte.map((a, i) => ({ a, neu: abgleich.ebenen[i] })).filter(x => x.a.ebene - basis + 1 !== x.neu);
+  const angleichen = async () => {
+    await seiteAendern(s.id, n => {
+      const tt = abschnitteAus(n.text);
+      const ab = vorlageAbgleich(tt.abschnitte, vorlage.ueberschriften);
+      tt.abschnitte.forEach((a, i) => { a.ebene = ab.ebenen[i]; });
+      n.text = textAus(tt);
+    });
+    tafelNeu(); meldung('Gliederung wie in der Vorlage. Die vorige Fassung steht im Verlauf.');
+  };
   const einfuegen = async x => {
     await seiteAendern(s.id, n => {
       const tt = abschnitteAus(n.text);
-      const keys = abschnittSchluessel(tt.abschnitte);
-      // Nach dem letzten vorhandenen Vorgänger aus der Vorlage einfügen, sonst ans Ende
-      let pos = tt.abschnitte.length;
-      for (let k = x.k - 1; k >= 0; k--) {
-        const idx = keys.lastIndexOf(vorlageSchluessel[k]);
-        if (idx >= 0) {
-          pos = idx + 1;
-          while (pos < tt.abschnitte.length && tt.abschnitte[pos].ebene > tt.abschnitte[idx].ebene && tt.abschnitte[idx].ebene < x.u.ebene) pos++;
-          break;
-        }
-      }
+      // Ebenen auf 1 beginnen lassen (ändert die Anzeige nicht), damit die Ebene aus der Vorlage passt
+      const b = tt.abschnitte.length ? Math.min(...tt.abschnitte.map(a => a.ebene)) : 1;
+      tt.abschnitte.forEach(a => { a.ebene -= b - 1; });
+      const ab = vorlageAbgleich(tt.abschnitte, vorlage.ueberschriften);
+      // Vor dem nächsten vorhandenen Nachfolger aus der Vorlage einfügen, sonst hinter dem Vorgänger samt Unterabschnitten, sonst ans Ende
+      let vor = -1;
+      for (let k = x.k - 1; k >= 0 && vor < 0; k--) vor = ab.treffer.indexOf(k);
+      let pos = -1;
+      for (let k = x.k + 1; k < vorlage.ueberschriften.length && pos < 0; k++) { const j = ab.treffer.indexOf(k); if (j > vor) pos = j; }
+      if (pos < 0 && vor >= 0) { pos = vor + 1; while (pos < tt.abschnitte.length && tt.abschnitte[pos].ebene > tt.abschnitte[vor].ebene) pos++; }
+      if (pos < 0) pos = tt.abschnitte.length;
       tt.abschnitte.splice(pos, 0, { ebene: x.u.ebene, titel: x.u.titel, inhalt: '' });
       n.text = textAus(tt);
     });
     tafelNeu();
   };
+  const beispiel = anders.find(x => x.neu > 1) || anders[0];
   return h('div', { class: 'abschnitt-werkzeug' },
+    anders.length ? h('p', { class: 'hilfe', id: 'ebenen-hinweis', text: `${anders.length === 1 ? 'Eine Überschrift steht' : anders.length + ' Überschriften stehen'} auf einer anderen Ebene als in der Vorlage „${vorlage.gruppe}“`
+      + (beispiel ? ` (z. B. „${beispiel.a.titel}“ als ${['Abschnitt', 'Unterabschnitt', 'Unter-Unterabschnitt'][beispiel.neu - 1]}).` : '.') }) : null,
+    anders.length ? h('button', { type: 'button', class: 'knopf', id: 'ebenen-angleichen', text: 'Ebenen wie in der Vorlage', onclick: angleichen }) : null,
     fehlend.length ? h('p', { class: 'hilfe', text: 'Aus der Vorlage nachtragen:' }) : null,
     fehlend.length ? h('div', { class: 'chips' }, fehlend.map(x => h('button', { type: 'button', class: 'chip', text: '+ ' + x.u.titel, onclick: () => einfuegen(x) }))) : null,
     h('button', { type: 'button', class: 'knopf', id: 'abschnitt-neu', text: 'Abschnitt hinzufügen', onclick: async () => {
@@ -5147,13 +5270,45 @@ function vorlageFormular(id) {
   const taet = h('input', { id: 'v-taetigkeiten', value: v.taetigkeiten.join(', '), placeholder: 'Aussaat, Ernte' });
   const felder = h('input', { id: 'v-felder', value: v.felder.join(', '), placeholder: 'Familie' });
   const liste = h('div', { class: 'zeilen' });
-  const zeichnen = () => liste.replaceChildren(...v.ueberschriften.map((u, i) => h('div', { class: 'vorlage-zeile ebene-' + u.ebene },
-    h('select', { 'aria-label': 'Ebene', onchange: ev => { u.ebene = Number(ev.target.value); zeichnen(); } },
-      [1, 2, 3].map(n => h('option', { value: String(n), text: String(n), selected: u.ebene === n }))),
-    h('input', { value: u.titel, 'aria-label': 'Überschrift', oninput: ev => { u.titel = ev.target.value; } }),
-    h('button', { type: 'button', class: 'knopf-text klein', 'aria-label': 'nach oben', text: '↑', onclick: () => { if (i) { [v.ueberschriften[i - 1], v.ueberschriften[i]] = [v.ueberschriften[i], v.ueberschriften[i - 1]]; zeichnen(); } } }),
-    h('button', { type: 'button', class: 'knopf-text klein', 'aria-label': 'nach unten', text: '↓', onclick: () => { if (i < v.ueberschriften.length - 1) { [v.ueberschriften[i + 1], v.ueberschriften[i]] = [v.ueberschriften[i], v.ueberschriften[i + 1]]; zeichnen(); } } }),
-    h('button', { type: 'button', class: 'knopf-text klein', 'aria-label': 'entfernen', text: '✕', onclick: () => { v.ueberschriften.splice(i, 1); zeichnen(); } }))));
+  // Zeilen ziehen (Maus und Finger über Pointer-Ereignisse), mit Pfeiltasten am Griff verschieben,
+  // "+" fügt darunter eine neue Überschrift gleicher Ebene ein
+  const verschieben = (von, nach) => { const [x] = v.ueberschriften.splice(von, 1); v.ueberschriften.splice(nach, 0, x); zeichnen(); liste.children[nach]?.querySelector('.griff')?.focus(); };
+  const zeichnen = () => liste.replaceChildren(...v.ueberschriften.map((u, i) => {
+    const griff = h('button', { type: 'button', class: 'griff', 'aria-label': `„${u.titel || 'Überschrift'}“ verschieben: ziehen oder Pfeiltasten`, text: '⠿', 'data-griff': String(i),
+      onkeydown: ev => {
+        if (ev.key === 'ArrowUp' && i > 0) { ev.preventDefault(); verschieben(i, i - 1); }
+        if (ev.key === 'ArrowDown' && i < v.ueberschriften.length - 1) { ev.preventDefault(); verschieben(i, i + 1); }
+      } });
+    const zeile = h('div', { class: 'vorlage-zeile ebene-' + u.ebene, 'data-index': String(i) }, griff,
+      h('select', { 'aria-label': 'Ebene', onchange: ev => { u.ebene = Number(ev.target.value); zeichnen(); } },
+        [1, 2, 3].map(n => h('option', { value: String(n), text: String(n), selected: u.ebene === n }))),
+      h('input', { value: u.titel, 'aria-label': 'Überschrift', oninput: ev => { u.titel = ev.target.value; } }),
+      h('button', { type: 'button', class: 'einfuegen', text: '+', title: 'Darunter einfügen', 'aria-label': `Überschrift unter „${u.titel}“ einfügen`, onclick: () => {
+        v.ueberschriften.splice(i + 1, 0, { ebene: u.ebene, titel: '' }); zeichnen(); liste.children[i + 1]?.querySelector('input')?.focus();
+      } }),
+      h('button', { type: 'button', class: 'weg-zeile', text: '✕', title: 'Entfernen', 'aria-label': `„${u.titel}“ entfernen`, onclick: () => { v.ueberschriften.splice(i, 1); zeichnen(); } }));
+    griff.addEventListener('pointerdown', ev => {
+      ev.preventDefault(); griff.setPointerCapture(ev.pointerId);
+      const startY = ev.clientY, zeilen = [...liste.children];
+      let ziel = i;
+      zeile.classList.add('zieht');
+      const markieren = () => zeilen.forEach((z, k) => { z.classList.toggle('ziel-davor', k === ziel && ziel < i); z.classList.toggle('ziel-danach', k === ziel && ziel > i); });
+      const bewegen = e => {
+        zeile.style.transform = `translateY(${e.clientY - startY}px)`;
+        ziel = i;
+        zeilen.forEach((z, k) => { if (k === i) return; const r = z.getBoundingClientRect(), mitte = r.top + r.height / 2;
+          if (k < i && e.clientY < mitte) ziel = Math.min(ziel, k); if (k > i && e.clientY > mitte) ziel = Math.max(ziel, k); });
+        markieren();
+      };
+      const ende = () => {
+        griff.removeEventListener('pointermove', bewegen); griff.removeEventListener('pointerup', ende); griff.removeEventListener('pointercancel', ende);
+        zeile.style.transform = ''; zeile.classList.remove('zieht');
+        if (ziel !== i) verschieben(i, ziel); else markieren();
+      };
+      griff.addEventListener('pointermove', bewegen); griff.addEventListener('pointerup', ende); griff.addEventListener('pointercancel', ende);
+    });
+    return zeile;
+  }));
   zeichnen();
   const benutzt = alt ? (istOrtVorlage ? 1 : sichtbareSeiten().filter(s => s.gruppe === alt.gruppe).length) : 0;
   return [tafelKopf(alt ? 'Vorlage' : 'Neue Gruppe'),
@@ -5161,7 +5316,7 @@ function vorlageFormular(id) {
     h('label', {}, 'Gruppe', gruppe),
     h('label', {}, 'Art der Seiten', typ),
     h('h3', { text: 'Überschriften' }),
-    h('p', { class: 'hilfe', text: 'Ebene 1 ist ein Abschnitt, 2 und 3 sind Unterabschnitte.' }),
+    h('p', { class: 'hilfe', text: 'Ebene 1 ist ein Abschnitt, 2 und 3 sind Unterabschnitte. Am Griff ⠿ ziehen zum Sortieren (oder Pfeiltasten), „+“ fügt darunter eine neue Überschrift ein.' }),
     liste,
     h('button', { type: 'button', class: 'knopf', id: 'v-ueberschrift-neu', text: 'Überschrift hinzufügen', onclick: () => { v.ueberschriften.push({ ebene: 1, titel: '' }); zeichnen(); } }),
     h('label', {}, 'Vorgeschlagene Tätigkeiten, mit Komma getrennt', taet),
@@ -5762,6 +5917,7 @@ async function start() {
   try { for (const x of await db.alle('seiten')) zustand.seiten.set(x.id, x); } catch (_) { /* leer */ }
   try { for (const x of await db.alle('vorlagen')) zustand.vorlagen.set(x.id, x); } catch (_) { /* leer */ }
   await standardVorlagenAnlegen();
+  await vorlagenNachruesten();
   ereignisseVerbinden();
   let ansicht = 'start';
   try { ansicht = localStorage.getItem('logbuch.ansicht') || 'start'; } catch (_) { /* Standard */ }
