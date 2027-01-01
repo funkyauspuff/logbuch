@@ -1813,3 +1813,50 @@ def test_ortsgruppen_einklappen_und_mehrere_orte_anlegen(geraet):
     expect(p.locator("#tafel")).to_be_hidden()
     neu = p.evaluate("sichtbareOrte().filter(o => o.titel.startsWith('Kübel')).map(o => [o.titel, o.bereich, o.koordinaten])")
     assert neu == [["Kübel 16", "eigen", None], ["Kübel 17", "eigen", None]]
+
+
+def test_pilzvorlage_gehoelze_filter_und_hinweise(geraet):
+    a = geraet("Ada")
+    p = a.page
+    # Neue Geräte haben die Liste gleich; ältere Vorlagen bekommen sie einmal, ohne neueren Zeitstempel
+    assert "Buche" in p.evaluate("vorlageFuer('Pilz').listen.find(l => l.name === 'Gehölze').werte")
+    r = p.evaluate("""async () => {
+      const v = vorlageFuer('Pilz'); const alt = { ...v, listen: [] };
+      await db.setzen('vorlagen', alt); zustand.vorlagen.set(alt.id, alt);
+      await einstellungSetzen('anpassungen', ['pflanze-nachbarn']);
+      await vorlagenNachruesten(); await vorlagenNachruesten();
+      const n = vorlageFuer('Pilz');
+      return [n.listen.filter(l => l.name === 'Gehölze').length, n.geaendert === v.geaendert]; }""")
+    assert r == [1, True]
+    # Erkennen im Text: gebeugt und als Wortanfang, aber nicht in fremden Wörtern
+    faelle = [["unter Erlen am Bach", "Erle", True], ["ein Erlebnis", "Erle", False], ["in Kiefernwäldern", "Kiefer", True],
+              ["zum Lindern", "Linde", False], ["laut Buch", "Buche", False], ["auf Buchenholz", "Buche", True]]
+    assert p.evaluate("f => f.map(([t, w]) => imTextErwaehnt(t, w))", faelle) == [x[2] for x in faelle]
+    # Drei Pilze an verschiedenen Gehölzen
+    ids = {}
+    for titel, baum in [("Fungus alpha", "Buche"), ("Fungus beta", "Eiche"), ("Fungus gamma", "Kiefer")]:
+        ids[titel] = seite_per_js(p, "Pilz", titel)
+        p.evaluate("async ([id, b]) => { await seiteAendern(id, n => { n.listen = [{ name: 'Gehölze', werte: [b] }]; }); }", [ids[titel], baum])
+    seite_per_js(p, "Pilz", "Fungus delta")
+    # Werte derselben Liste: ODER; zusammen mit der Gruppe: UND
+    treffer = p.evaluate("""() => { zustand.filter.tags = new Set(['gehölze:buche', 'gehölze:eiche', 'pilz']);
+      const t = startSeitenGefiltert().map(s => s.titel); zustand.filter.tags = new Set(); return t; }""")
+    assert treffer == ["Fungus alpha", "Fungus beta"]
+    # Pflegen kennt Pilze ohne Gehölze
+    assert p.evaluate("sichtbareSeiten().filter(LUECKEN.find(l => l.id === 'gehoelze').passt).map(s => s.titel)") == ["Fungus delta"]
+    # Kopf bearbeiten: im Text erwähnte Gehölze sind markiert, gewählt wird nur per Tipp
+    gid = ids["Fungus gamma"]
+    p.evaluate("async id => { await seiteAendern(id, n => { n.text = '# Lebensraum\\nAn Buchenholz, selten unter Kiefern.'; }); seiteOeffnen(id); }", gid)
+    p.click("#seite-bearbeiten")
+    p.click("#kopf-bearbeiten")
+    liste = p.locator('[data-liste="Gehölze"]')
+    expect(liste.locator(".liste-erwaehnt")).to_contain_text("Buche")
+    expect(liste.locator('.chip-erwaehnt[data-wert="Buche"]')).to_have_attribute("aria-pressed", "false")
+    expect(liste.locator('.chip-erwaehnt[data-wert="Kiefer"]')).to_have_count(0)  # schon gewählt
+    liste.locator('[data-wert="Buche"]').click()
+    expect(liste.locator('[data-wert="Buche"]')).to_have_attribute("aria-pressed", "true")
+    p.click("#kopf-speichern")
+    expect(p.locator("#kopf-formular")).to_have_count(0)
+    p.wait_for_function("id => zustand.seiten.get(id).listen.find(l => l.name === 'Gehölze').werte.length === 2", arg=gid)
+    werte = p.evaluate("id => zustand.seiten.get(id).listen.find(l => l.name === 'Gehölze').werte", gid)
+    assert sorted(werte) == ["Buche", "Kiefer"]

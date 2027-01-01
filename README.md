@@ -53,6 +53,8 @@ was selbst gedeutet und was von außen übernommen ist.
 - **Auswahllisten**: eigene Listen mit Werten zum Antippen, z. B. „Standort: Sonne, Halbschatten“,
   in Vorlagen festlegbar und auf jeder Seite erweiterbar; gefiltert wird mit `standort:halbschatten`.
   Textfelder mit Komma-Werten (etwa „Indikator“ aus Notion) lassen sich in Listen umwandeln.
+  Mehrere Werte derselben Liste im Filter bedeuten „einer davon“: `gehölze:buche` und
+  `gehölze:eiche` zeigen die Pilze an Buche oder Eiche. Die Vorlage Pilz bringt die Liste „Gehölze“ mit.
 - **Fotos im Text und Inhaltsverzeichnis**: Fotos lassen sich an jeder Stelle eines Abschnitts
   einfügen; jede Seite mit Abschnitten zeigt oben ein Inhaltsverzeichnis, und beim Hochscrollen
   erscheint „↑ Inhalt“.
