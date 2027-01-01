@@ -23,10 +23,15 @@ was selbst gedeutet und was von außen übernommen ist.
   Siehe [ARCHIVFORMAT.md](ARCHIVFORMAT.md).
 - **Zusammenführen**: Archive mehrerer Geräte oder Personen lassen sich laden.
   Einträge werden über ihre UUID erkannt; die neuere Fassung gewinnt; Löschungen übertragen sich.
-- **Start**: geordneter Überblick mit Suche über alles. Aufklappbare Bereiche: Möglichkeiten
-  des Monats (Säen, Ernten, Beobachten), alle Beobachtungen (seitenweise, keine geht verloren)
-  und Gelesen nach Gruppen. Das Gerät merkt sich, was offen ist.
-- **Tags mit Vorschlägen**: Beim Tippen in Suche und Tag-Feldern erscheinen vorhandene Tags.
+- **Fünf Reiter unten**, in Daumenreichweite: Start, Orte, Karte, Gelesen, Logbuch; das Archiv
+  oben rechts.
+- **Start**: Möglichkeiten des Monats (Säen, Ernten, Beobachten; Monat blätterbar, dazu was früher
+  in diesem Monat beobachtet wurde, und welche Tätigkeit wohin gehört), laufende Projekte, die
+  letzten drei Beobachtungen und eine aufklappbare Statistik. Das Gerät merkt sich, was offen ist.
+- **Logbuch**: alle Beobachtungen mit Suche, seitenweise, keine geht verloren; dazu die frühere
+  Notion-Sammlung.
+- **Tags mit Vorschlägen**: Beim Tippen in Suche und Tag-Feldern erscheinen vorhandene Tags; alle
+  Tags stehen außerdem in der Aufklappliste „Tags ▾“ neben der Suche.
   Abgeleitete Tags (`beobachtung`, `markierung`, die Gruppe und die Tags einer verknüpften Art)
   bildet die App beim Filtern selbst; so findet „pilz + essbar“ auch Beobachtungen ohne eigene Tags.
 - **Karte zur Orientierung**: Filter mit Tag-Kombinationen, Monatsmodus („Ernten im Oktober“),
@@ -70,9 +75,9 @@ was selbst gedeutet und was von außen übernommen ist.
   einen Abschnitt ein, Unterabschnitte wandern beim Ändern der Ebene mit, und „Ebenen wie in der
   Vorlage“ gleicht importierte Seiten an ihre Vorlage an. Im Vorlagen-Editor lassen sich Zeilen
   ziehen und an beliebiger Stelle einfügen.
-- **Pflegen**: Der Reiter Gelesen zeigt Lückenlisten (ohne Familie, ohne Ernte, ohne Foto, ohne
-  Quelle, nie geprüft); antippen öffnet die Seite gleich an der passenden Stelle. Auf der Startseite
-  sind die Gruppen nach Familien unterteilt. Seiten zeigen oben ein Titelbild (wählbar), Abschnitte
+- **Pflegen**: Der Reiter Gelesen zeigt die Seiten nach Gruppen und Familien (einklappbar) und unter
+  „Pflegen“ Lückenlisten (ohne Familie, ohne Ernte, ohne Foto, ohne Quelle, nie geprüft, Pilz ohne
+  Gehölze); antippen öffnet die Seite gleich an der passenden Stelle. Seiten zeigen oben ein Titelbild (wählbar), Abschnitte
   lassen sich beim Bearbeiten verschieben, und Orte bekommen ihre Koordinaten direkt auf ihrer Seite.
 - **Lernmodus** (standardmäßig an): Arten erscheinen mit ihrem Fachnamen; der deutsche Name zeigt
   sich auf der Seite erst nach Antippen, damit sich die Fachnamen einprägen. Die Suche findet Arten
@@ -84,9 +89,8 @@ was selbst gedeutet und was von außen übernommen ist.
   eigenen Beobachtungen der Art direkt auf der Seite.
 - **Art markieren**: bekannte Art wählen, Ort, Zeit und Wetter kommen automatisch. Neue Arten
   lassen sich direkt aus der Suche anlegen.
-- **Jahr**: Monat wählen und sehen, was ansteht (Aussaat, Ernte, Fruchtkörper …), gefiltert
-  nach Tätigkeit, Gruppe und Tags; dazu alles, was in diesem Monat beobachtet wurde. Hier wird
-  auch festgelegt, welche Tätigkeit auf der Startseite zu Säen, Ernten oder Beobachten gehört.
+- **Am Ort erfassen**: Oben auf jeder Ortsseite stehen „Art markieren“, „Arten abhaken“,
+  „Foto / Video“ und „Notiz“ für den Rundgang. Videos über 50 MB kommen erst nach Rückfrage dazu.
 - **Zusammenführen mit Vergleich**: Wurde dieselbe Seite auf zwei Geräten geändert, zeigt die
   App beide Fassungen Abschnitt für Abschnitt und man wählt A, B oder beide.
 - **Auszüge**: Ausgewählte Einträge lassen sich ohne Ort, Namen und Wetter weitergeben, auf Wunsch mit den verknüpften Seiten aus Gelesen; Fotos und Ton werden dabei von Metadaten befreit. Bekannte Orte gehen nie mit.

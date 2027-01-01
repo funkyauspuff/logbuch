@@ -308,6 +308,25 @@ Nach dem ersten eigenen Lageplan (1. Januar 2027, abends):
   (neue Fassung), damit das Zusammenführen stimmt; hat sich die Seite inzwischen anders geändert (etwa
   durch ein geladenes Archiv), wird nichts überschrieben. Für später: Im Verlauf lassen sich einzelne
   Abschnitte einer älteren Fassung zurückholen, ohne den Rest der Seite anzutasten.
+
+Verteilen statt einer zu mächtigen Startseite (1. Januar 2027, später Abend):
+
+- P25. Reiter unten in Daumenreichweite: Start · Orte · Karte · Gelesen · Logbuch, mit Symbolen.
+  Der Reiter Jahr entfällt; sein Inhalt steckt in „Möglichkeiten im Monat“ (Monat blättern, „Früher
+  im Monat beobachtet“ nach Jahren, „Tätigkeiten zuordnen“). Archiv bleibt oben rechts.
+- P26. Start: Möglichkeiten im Monat, laufende Projekte, die letzten drei Beobachtungen („Alle im
+  Logbuch“), Statistik zum Aufklappen (Beobachtungen, Arten, Seiten, Orte, Projekte, Fotos;
+  Beobachtungen je Monat der letzten zwölf Monate; häufigste Arten).
+- P27. Orte und Logbuch als eigene Reiter; die Suche mit Filter gilt dort, auf Start und der Karte.
+- P28. Gelesen im Stil der früheren Startseite: nach Gruppen und Familien, Gruppen einklappbar;
+  mit Suche oder Filter die Trefferliste. Lücken unter „Pflegen“ (eingeklappt). Tags, auch aus
+  Auswahllisten (gehölze:buche), über die Vorschläge der Suche.
+- P29. Keine Tag-Wolke mehr unter der Suche: Vorschläge beim Tippen und eine Aufklappliste „Tags ▾“
+  (selbst vergebene, dann abgeleitete, nach Häufigkeit); aktive Filter als kleine Chips.
+- P30. Rundgang am Ort ohne eigenen Modus: oben auf der Ortsseite „Art markieren“, „Arten
+  abhaken“, „Foto / Video“ (öffnet gleich die Beobachtung am Ort mit dem Bild) und „Notiz“. Videos
+  über 50 MB erst nach Rückfrage.
+- P31. Vorlage Pilz mit „Geruch“ unter Aussehen (nach „Fleisch“); vorhandene Vorlagen einmal ergänzt.
 - Später: Die Karte zeigt die Möglichkeiten des gewählten Monats (dafür fehlen noch Daten).
 
 ## Vorschlag für neue Vorlagen
@@ -347,6 +366,7 @@ mit Stand) · Mögliche Verwechslungen · Quellen
 5. **Projekte mit Checklisten** (H) – *umgesetzt am 1. Januar 2027*, zusammen mit Auswahllisten,
    Fotos im Text und Inhaltsverzeichnis (P7–P10)
 6. **Gliederung** (P11–P14), **Garten und Bilder** (P15–P20) und **Gehölze bei Pilzen** (P21–P23) und **Rückgängig** (P24) – *umgesetzt am 1. Januar 2027*
+7. **Verteilte Oberfläche** (P25–P31) – *umgesetzt am 1. Januar 2027*
 
 ## Entscheidungen
 
