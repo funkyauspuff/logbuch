@@ -38,8 +38,9 @@ was selbst gedeutet und was von außen übernommen ist.
   eigene Dokumentation und stehen deshalb nicht in Gelesen.
 - **Eigener Garten und auswärts**: Orte gehören zum eigenen Garten oder liegen auswärts; Unterorte
   erben das. Für den Garten lässt sich ein **Lageplan** einsetzen, etwa eine Zeichnung mit
-  nummerierten Töpfen. Er steht oben in der Gartengruppe, jeder Topf führt zu ihm, und frühere
-  Pläne bleiben mit Datum erhalten.
+  nummerierten Töpfen (auch als SVG). Er steht oben in der Gartengruppe und lässt sich dort ersetzen
+  oder entfernen, jeder Topf führt zu ihm, und frühere Pläne bleiben mit Datum erhalten. Die Gruppen
+  lassen sich einklappen, und mehrere Orte lassen sich auf einmal anlegen.
 - **Vollbild**: Jedes Foto öffnet sich beim Antippen im Original. Mit zwei Fingern, Doppeltipp
   oder Mausrad lässt es sich vergrößern, um auch kleine Zahlen zu lesen.
 - **Aus Notion übernehmen**: Ein Notion-Export („Markdown & CSV“ als ZIP) wird im Browser gelesen;

@@ -1732,3 +1732,84 @@ def test_lageplan_im_eigenen_garten(geraet, tmp_path):
     assert b.page.evaluate(f"planFotos({garten}).length") == 2
     b.page.locator("#b-orte > summary").click()
     expect(b.page.locator("#lageplan-start img")).to_be_visible()
+
+
+def test_lageplan_auf_der_startseite_ersetzen_entfernen_und_svg(geraet, tmp_path):
+    from PIL import Image
+    a = geraet("Ada")
+    p = a.page
+    ort = ort_per_js(p, "Hochbeet")
+    p.evaluate(f"bereichSetzen(['{ort}'], 'eigen')")
+    plan = tmp_path / "plan.png"
+    Image.new("RGB", (900, 900), "white").save(plan)
+    svg = tmp_path / "plan.svg"
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">'
+                   '<rect width="1200" height="800" fill="#eee"/><text x="300" y="300" font-size="40">1</text></svg>')
+    leer = tmp_path / "leer.png"
+    leer.write_bytes(b"")
+    garten = "ortVon('ort-eigener-garten')"
+    p.locator("#b-orte > summary").click()
+    p.click("#lageplan-neu")
+    p.set_input_files("#lp-datei", str(plan))
+    expect(p.locator(".seite-titel")).to_have_text("Eigener Garten")
+    tafel_schliessen(p)
+    # Dieselbe Datei noch einmal über die Startseite: wird ein neuer Plan
+    p.set_input_files("#lp-start-datei", str(plan))
+    expect(p.locator("#toast")).to_contain_text("Neuer Lageplan eingesetzt")
+    assert p.evaluate(f"planFotos({garten}).length") == 2
+    # Entfernen direkt auf der Startseite, mit Nachfrage
+    p.click("#lp-start-weg")
+    expect(p.locator("#lp-start-weg")).to_have_text("Wirklich entfernen?")
+    p.click("#lp-start-weg")
+    expect(p.locator("#toast")).to_contain_text("jetzt gilt der vorige")
+    p.click("#lp-start-weg")
+    p.click("#lp-start-weg")
+    expect(p.locator("#lageplan-neu")).to_be_visible()
+    assert p.evaluate(f"planFotos({garten}).length") == 0
+    # Danach wieder einsetzen (so ging es auf dem Handy nicht weiter)
+    p.click("#lageplan-neu")
+    expect(p.locator("#lp-ort")).to_have_value("ort-eigener-garten")
+    p.set_input_files("#lp-datei", str(plan))
+    expect(p.locator(".seite-titel")).to_have_text("Eigener Garten")
+    expect(p.locator("#ort-lageplan img")).to_be_visible()
+    tafel_schliessen(p)
+    # Leere Datei: sichtbare Meldung statt stillem Abbruch
+    p.set_input_files("#lp-start-datei", str(leer))
+    expect(p.locator("#toast")).to_contain_text("ließ sich nicht einsetzen")
+    # SVG: bleibt Vektor und lässt sich weit vergrößern
+    p.set_input_files("#lp-start-datei", str(svg))
+    expect(p.locator("#toast")).to_contain_text("Neuer Lageplan eingesetzt")
+    assert p.evaluate(f"planFotos({garten})[0].mime") == "image/svg+xml"
+    p.locator("#lageplan-start img").click()
+    expect(p.locator("#vollbild")).not_to_have_class(re.compile("laedt"))
+    assert p.evaluate("document.querySelector('.vb-bild').naturalWidth") == 1200
+    for _ in range(6):
+        p.click("#vb-groesser")
+    expect(p.locator("#vollbild")).to_have_attribute("data-zoom", "10.00")
+
+
+def test_ortsgruppen_einklappen_und_mehrere_orte_anlegen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    ort = ort_per_js(p, "Hochbeet")
+    p.evaluate(f"bereichSetzen(['{ort}'], 'eigen')")
+    p.locator("#b-orte > summary").click()
+    gruppe = p.locator('#b-orte details[data-bereich="eigen"]')
+    expect(gruppe).to_have_attribute("open", "")
+    gruppe.locator("summary").click()
+    expect(gruppe).not_to_have_attribute("open", "")
+    p.reload()
+    p.locator("#b-orte > summary").click()
+    expect(p.locator('#b-orte details[data-bereich="eigen"]')).not_to_have_attribute("open", "")
+    # Mehrere auf einmal
+    p.click("#neu")
+    p.click("#neu-ort")
+    p.click("#no-mehrere")
+    expect(p.locator("#no-titel")).to_be_hidden()
+    p.fill("#no-namen", "Kübel 16\nKübel 17\nKübel 17\nhochbeet\n")
+    p.select_option("#no-bereich", "eigen")
+    p.click("#no-anlegen")
+    expect(p.locator("#toast")).to_have_text("2 Orte angelegt, 1 gab es schon.")
+    expect(p.locator("#tafel")).to_be_hidden()
+    neu = p.evaluate("sichtbareOrte().filter(o => o.titel.startsWith('Kübel')).map(o => [o.titel, o.bereich, o.koordinaten])")
+    assert neu == [["Kübel 16", "eigen", None], ["Kübel 17", "eigen", None]]
