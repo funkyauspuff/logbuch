@@ -301,6 +301,13 @@ Nach dem ersten eigenen Lageplan (1. Januar 2027, abends):
 - P23. Listenwerte, zu denen es eine Seite in Gelesen gibt (Titel oder deutscher Name, genau gleich),
   führen zu ihr; die Seite zeigt umgekehrt, wo sie eingetragen ist („In „Gehölze“ bei …“). Aus „Buche“
   wird so ein Verweis, sobald eine Seite „Buche“ unter ihren Namen hat (z. B. „Rotbuche, Buche“).
+- P24. Rückgängig: Jede Änderung an einer Seite lässt sich in derselben Sitzung zurücknehmen, auch
+  mehrere Schritte nacheinander („Zuletzt: Abschnitt „…“ entfernt · ↶ Rückgängig“ oben auf der Seite).
+  Nach dem Entfernen eines Abschnitts, einer Seite oder eines Eintrags bietet die Meldung „Rückgängig“
+  an; gelöschte Seiten und Einträge kommen samt Fotos zurück. Rückgängig ist selbst eine Änderung
+  (neue Fassung), damit das Zusammenführen stimmt; hat sich die Seite inzwischen anders geändert (etwa
+  durch ein geladenes Archiv), wird nichts überschrieben. Für später: Im Verlauf lassen sich einzelne
+  Abschnitte einer älteren Fassung zurückholen, ohne den Rest der Seite anzutasten.
 - Später: Die Karte zeigt die Möglichkeiten des gewählten Monats (dafür fehlen noch Daten).
 
 ## Vorschlag für neue Vorlagen
@@ -339,7 +346,7 @@ mit Stand) · Mögliche Verwechslungen · Quellen
    veraltet sind; mit Anhangtyp „Datei“ – *umgesetzt am 31. Dezember 2026*
 5. **Projekte mit Checklisten** (H) – *umgesetzt am 1. Januar 2027*, zusammen mit Auswahllisten,
    Fotos im Text und Inhaltsverzeichnis (P7–P10)
-6. **Gliederung** (P11–P14), **Garten und Bilder** (P15–P20) und **Gehölze bei Pilzen** (P21–P23) – *umgesetzt am 1. Januar 2027*
+6. **Gliederung** (P11–P14), **Garten und Bilder** (P15–P20) und **Gehölze bei Pilzen** (P21–P23) und **Rückgängig** (P24) – *umgesetzt am 1. Januar 2027*
 
 ## Entscheidungen
 

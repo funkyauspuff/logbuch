@@ -576,6 +576,12 @@ li.aufgabe.erledigt > span { color: var(--blass); text-decoration: line-through;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
 }
 @media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .2s; } }
+.toast:not([hidden]) { display: flex; align-items: center; gap: 14px; }
+.toast-aktion { background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 5px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.rueckgaengig-leiste { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 2px 10px; margin: 6px 0; border: 1px dashed var(--linie); border-radius: 8px; }
+.zurueckholen { display: grid; gap: 8px; margin-top: 16px; }
+.zurueck-zeile { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linie); }
+.zurueck-vorschau { grid-column: 1 / -1; font-size: .85rem; color: var(--blass); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 
 <header class="kopf">
@@ -1327,11 +1333,13 @@ const basisMime = m => String(m || '').split(';')[0].trim().toLowerCase();
 const endungFuer = mime => MIME_ENDUNG[basisMime(mime)] || 'bin';
 
 let toastTimer = null;
-function meldung(text, ms = 3800) {
+function meldung(text, ms = 3800, aktion = null) {
   const t = $('#toast');
-  t.textContent = text; t.hidden = false;
+  t.replaceChildren(h('span', { text }), aktion ? h('button', { type: 'button', class: 'toast-aktion', id: 'toast-aktion', text: aktion.text,
+    onclick: async () => { t.hidden = true; clearTimeout(toastTimer); await aktion.tun(); } }) : '');
+  t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+  toastTimer = setTimeout(() => { t.hidden = true; }, aktion ? Math.max(ms, 9000) : ms);
 }
 
 /** Läuft die Seite als Vorschau innerhalb von claude.ai? (Dort sind Standort, Mikrofon, Kartenbild gesperrt.) */
@@ -2563,11 +2571,19 @@ async function eintragLoeschen() {
     return;
   }
   loeschKnopfEntschaerfen();
-  const e = entwurf.eintrag;
-  await grabsteinSetzen(e, isoLokal());
+  const e = zustand.eintraege.get(entwurf.eintrag.id) || entwurf.eintrag;
+  const medien = await db.medienVon(e.id).catch(() => []);
+  const zeit = isoLokal();
+  await grabsteinSetzen(e, zeit);
   editorSchliessen();
   allesZeichnen();
-  meldung('Eintrag gelöscht.');
+  meldung('Eintrag gelöscht.', 9000, { text: 'Rückgängig', tun: async () => {
+    for (const m of medien) await db.setzen('medien', m);
+    // Sicher später als der Grabstein, damit er beim Zusammenführen gewinnt
+    const zurueck = { ...e, geaendert: isoLokal(new Date(Math.max(Date.now(), zeitWert(zeit) + 1000))) };
+    await db.setzen('eintraege', zurueck); zustand.eintraege.set(zurueck.id, zurueck);
+    allesZeichnen(); meldung('Eintrag wiederhergestellt.');
+  } });
 }
 
 /** Ersetzt einen Eintrag durch einen Grabstein und löscht seine Medien. */
@@ -4655,6 +4671,69 @@ function listeKnoten(zeilen, kontext) {
 /* ---- Seiten anlegen, speichern, löschen ---- */
 const inhaltVon = s => Object.fromEntries(INHALT_FELDER.map(k => [k, s[k] ?? null]));
 const inhaltGleich = (a, b) => JSON.stringify(inhaltVon(a)) === JSON.stringify(inhaltVon(b));
+/* ---- Rückgängig ----
+   Jede Änderung an einer Seite kommt auf einen Stapel (nur für diese Sitzung). Rückgängig stellt den Inhalt
+   davor wieder her – als neue Änderung, damit das Zusammenführen stimmt; der rückgängig gemachte Stand
+   steht danach im Verlauf. Für später gibt es den Verlauf mit „Einzelne Abschnitte zurückholen“. */
+const rueckgaengigStapel = [];
+const RUECKGAENGIG_MAX = 60;
+function inhaltSetzen(n, inhalt) {
+  for (const k of INHALT_FELDER) n[k] = inhalt[k] == null ? null : JSON.parse(JSON.stringify(inhalt[k]));
+}
+/** Abschnitte nach Titel und Vorkommen („Ernährung#2“), damit Umhängen nicht als Löschen zählt */
+const abschnittTitelSchluessel = liste => { const z = new Map(); return liste.map(a => { const k = a.titel.trim().toLowerCase(); const n = (z.get(k) || 0) + 1; z.set(k, n); return `${k}#${n}`; }); };
+/** Kurz beschreiben, was sich zwischen zwei Ständen einer Seite geändert hat */
+function aenderungBeschreiben(a, b) {
+  const teile = [];
+  const ta = abschnitteAus(a.text || ''), tb = abschnitteAus(b.text || '');
+  const ka = abschnittTitelSchluessel(ta.abschnitte), kb = abschnittTitelSchluessel(tb.abschnitte);
+  ta.abschnitte.forEach((x, i) => { if (!kb.includes(ka[i])) teile.push(`Abschnitt „${x.titel}“ entfernt`); });
+  tb.abschnitte.forEach((x, i) => {
+    const j = ka.indexOf(kb[i]);
+    if (j < 0) teile.push(`Abschnitt „${x.titel}“ hinzugefügt`);
+    else if (ta.abschnitte[j].inhalt.trim() !== x.inhalt.trim()) teile.push(`„${x.titel}“ geändert`);
+  });
+  if ((ta.einleitung || '').trim() !== (tb.einleitung || '').trim()) teile.push('Einleitung geändert');
+  if (!teile.length && (a.text || '') !== (b.text || '')) teile.push('Gliederung geändert');
+  if (a.titel !== b.titel) teile.push('Titel geändert');
+  const kopf = ['name', 'gruppe', 'tags', 'felder', 'taetigkeiten', 'listen', 'geprueft', 'lage', 'bereich', 'koordinaten', 'in', 'status', 'beginn', 'ende', 'verknuepft', 'titelbild'];
+  if (kopf.some(k => JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null))) teile.push('Kopf geändert');
+  if (JSON.stringify(a.medien ?? null) !== JSON.stringify(b.medien ?? null)) teile.push('Fotos oder Dateien geändert');
+  if (!teile.length) teile.push('Seite geändert');
+  return teile.slice(0, 2).join(', ') + (teile.length > 2 ? ' …' : '');
+}
+/** Letzte Änderung einer Seite rückgängig machen; mehrfach antippen geht weiter zurück */
+async function rueckgaengig(id) {
+  let i = -1;
+  for (let k = rueckgaengigStapel.length - 1; k >= 0; k--) if (rueckgaengigStapel[k].id === id) { i = k; break; }
+  if (i < 0) return false;
+  const x = rueckgaengigStapel[i];
+  const jetzt = zustand.seiten.get(id);
+  const aufraeumen = () => { for (let k = rueckgaengigStapel.length - 1; k >= 0; k--) if (rueckgaengigStapel[k].id === id) rueckgaengigStapel.splice(k, 1); };
+  if (!jetzt || jetzt.geloescht || jetzt.fassung !== x.fassung) {
+    aufraeumen();
+    if (!$('#tafel').hidden) tafelNeu();
+    meldung('Die Seite wurde inzwischen anders geändert, etwa durch ein geladenes Archiv. Frühere Stände findest du unten im Verlauf.', 8000);
+    return false;
+  }
+  rueckgaengigStapel.splice(i, 1);
+  const neu = await seiteAendern(id, n => inhaltSetzen(n, x.vorher), { immerSichern: true, ohneRueckgaengig: true });
+  // Der nächstältere Schritt dieser Seite bezieht sich jetzt auf den wiederhergestellten Stand
+  for (let k = i - 1; k >= 0; k--) if (rueckgaengigStapel[k].id === id) { if (rueckgaengigStapel[k].fassung === x.vorherFassung) rueckgaengigStapel[k].fassung = neu.fassung; break; }
+  allesZeichnen();
+  if (!$('#tafel').hidden) tafelNeu();
+  meldung(`Rückgängig: ${x.was}.`);
+  return true;
+}
+function rueckgaengigLeiste(s) {
+  let x = null;
+  for (let k = rueckgaengigStapel.length - 1; k >= 0 && !x; k--) if (rueckgaengigStapel[k].id === s.id) x = rueckgaengigStapel[k];
+  if (!x) return null;
+  return h('div', { class: 'rueckgaengig-leiste', id: 'rueckgaengig-leiste' },
+    h('span', { class: 'blass klein', text: 'Zuletzt: ' + x.was }),
+    h('button', { type: 'button', class: 'knopf-text klein', id: 'seite-rueckgaengig', text: '↶ Rückgängig', onclick: () => rueckgaengig(s.id) }));
+}
+
 const schnappschuss = s => ({ fassung: s.fassung, geaendert: s.geaendert, bearbeitet_von: s.bearbeitet_von || '', inhalt: JSON.parse(JSON.stringify(inhaltVon(s))) });
 
 function seiteAusVorlage(vorlage, titel, name = '') {
@@ -4687,7 +4766,7 @@ function seiteAendern(id, aendern, optionen) {
   seitenKette = lauf.catch(() => {});
   return lauf;
 }
-async function seiteAendernJetzt(id, aendern, { immerSichern = false } = {}) {
+async function seiteAendernJetzt(id, aendern, { immerSichern = false, ohneRueckgaengig = false } = {}) {
   const alt = zustand.seiten.get(id);
   if (!alt || alt.geloescht) return null;
   const neu = JSON.parse(JSON.stringify(alt));
@@ -4701,15 +4780,30 @@ async function seiteAendernJetzt(id, aendern, { immerSichern = false } = {}) {
   neu.geaendert = jetzt;
   neu.bearbeitet_von = name;
   await seiteSpeichernRoh(neu);
+  if (!ohneRueckgaengig) {
+    rueckgaengigStapel.push({ id, vorher: JSON.parse(JSON.stringify(inhaltVon(alt))), vorherFassung: alt.fassung, fassung: neu.fassung, was: aenderungBeschreiben(alt, neu) });
+    if (rueckgaengigStapel.length > RUECKGAENGIG_MAX) rueckgaengigStapel.shift();
+  }
   return neu;
 }
 
 async function seiteLoeschen(id) {
   const s = zustand.seiten.get(id);
-  if (!s) return;
+  if (!s) return null;
   const stein = { id: s.id, erstellt: s.erstellt, geaendert: isoLokal(), geloescht: true, fassung: neueId(), vorfahren: [...(s.vorfahren || []), s.fassung].slice(-VORFAHREN_MAX) };
-  for (const m of await db.medienVon(s.id).catch(() => [])) { await db.loeschen('medien', m.id); urlsFreigeben(m.id); }
+  const medien = await db.medienVon(s.id).catch(() => []);
+  for (const m of medien) { await db.loeschen('medien', m.id); urlsFreigeben(m.id); }
   await seiteSpeichernRoh(stein);
+  return { seite: s, stein, medien };
+}
+/** Gelöschte Seite zurückholen: als neue Fassung nach dem Grabstein, mit ihren Medien */
+async function seiteZurueckholen({ seite, stein, medien }) {
+  for (const m of medien) await db.setzen('medien', m);
+  const zurueck = { ...seite, fassung: neueId(), vorfahren: [...(seite.vorfahren || []), seite.fassung, stein.fassung].slice(-VORFAHREN_MAX),
+    geaendert: isoLokal(new Date(Math.max(Date.now(), zeitWert(stein.geaendert) + 1000))) };
+  await seiteSpeichernRoh(zurueck);
+  allesZeichnen();
+  return zurueck;
 }
 
 /* ---- Übersicht "Gelesen" ---- */
@@ -4858,6 +4952,7 @@ function seiteAnsichtBauen(sa) {
     vollbildZiel(img, { id: bannerId, laden: () => db.holen('medien', bannerId), alt: 'Titelbild' });
     teile.splice(1, 0, h('div', { class: 'banner', id: 'seite-banner', 'data-medium': bannerId }, img));
   }
+  teile.push(rueckgaengigLeiste(s));
   if (istOrtSeite) teile.push(h('div', { class: 'herkunft' }, h('span', { text: 'Eigene Dokumentation · was ihr hier angelegt, gepflanzt und gesehen habt' })));
   else if (istNotiz) teile.push(h('div', { class: 'herkunft' }, h('span', { text: 'Aus Notion übernommen · frühere Sammlung, weder Gelesenes noch Beobachtung' })));
   else if (istProjekt) teile.push(h('div', { class: 'herkunft' }, h('span', { text: 'Projekt · eure Planung und Dokumentation' })));
@@ -4936,7 +5031,10 @@ function seiteAnsichtBauen(sa) {
       type: 'button', class: 'knopf knopf-gefahr' + (sa.loeschScharf ? ' scharf' : ''), id: 'seite-loeschen', text: sa.loeschScharf ? 'Wirklich löschen?' : (istOrtSeite ? 'Ort löschen' : 'Seite löschen'),
       onclick: async () => {
         if (!sa.loeschScharf) { sa.loeschScharf = true; tafelNeu(); setTimeout(() => { sa.loeschScharf = false; if (zustand.seiteAnsicht === sa) tafelNeu(); }, 4000); return; }
-        await seiteLoeschen(s.id); tafelZurueck(); meldung(istOrtSeite ? 'Ort gelöscht. Beobachtungen bleiben, nur ohne Ort.' : 'Seite gelöscht.');
+        const weg = await seiteLoeschen(s.id); tafelZurueck();
+        meldung(istOrtSeite ? 'Ort gelöscht. Beobachtungen bleiben, nur ohne Ort.' : 'Seite gelöscht.', 9000, weg ? { text: 'Rückgängig', tun: async () => {
+          const z = await seiteZurueckholen(weg); seiteOeffnen(z.id); meldung(istOrtSeite ? 'Ort wiederhergestellt.' : 'Seite wiederhergestellt.');
+        } } : null);
       },
     })));
   }
@@ -5158,6 +5256,7 @@ function abschnittFormular(s, sa, i, a) {
     if (!scharf) { scharf = true; ev.currentTarget.textContent = 'Wirklich entfernen?'; ev.currentTarget.classList.add('scharf'); return; }
     await seiteAendern(s.id, n => { const t = abschnitteAus(n.text); t.abschnitte.splice(i, 1); n.text = textAus(t); });
     sa.abschnitt = null; tafelNeu();
+    meldung(`Abschnitt „${a.titel}“ entfernt.`, 9000, { text: 'Rückgängig', tun: () => rueckgaengig(s.id) });
   } });
   const speichern = async () => {
     await seiteAendern(s.id, n => {
@@ -5835,6 +5934,48 @@ function verlaufBlock(s) {
       `${datumText(f.geaendert)}${f.bearbeitet_von ? ' · ' + f.bearbeitet_von : ''}`)))));
 }
 
+/** Abschnitte einer älteren Fassung, die jetzt fehlen oder anders sind, einzeln zurückholen */
+function abschnitteZurueckholen(id, inhalt) {
+  const s = zustand.seiten.get(id);
+  if (!s || s.geloescht) return null;
+  const alt = abschnitteAus(inhalt.text || ''), jetzt = abschnitteAus(s.text || '');
+  const ka = abschnittTitelSchluessel(alt.abschnitte), kj = abschnittTitelSchluessel(jetzt.abschnitte);
+  const liste = alt.abschnitte.map((a, i) => {
+    const j = kj.indexOf(ka[i]);
+    return { a, i, art: j < 0 ? 'fehlt' : (a.inhalt.trim() && jetzt.abschnitte[j].inhalt.trim() !== a.inhalt.trim() ? 'anders' : null) };
+  }).filter(x => x.art);
+  if (!liste.length) return h('p', { class: 'hilfe', text: 'Alle Abschnitte dieser Fassung stehen unverändert auf der Seite.' });
+  const holen = async x => {
+    await seiteAendern(id, n => {
+      const t = abschnitteAus(n.text || ''), k = abschnittTitelSchluessel(t.abschnitte);
+      const j = k.indexOf(ka[x.i]);
+      if (j >= 0) t.abschnitte[j].inhalt = x.a.inhalt;
+      else {
+        // Hinter dem nächsten Vorgänger aus der alten Fassung, der noch da ist; war er die Oberüberschrift, direkt darunter
+        let pos = 0;
+        for (let v = x.i - 1; v >= 0; v--) {
+          const jj = k.indexOf(ka[v]);
+          if (jj < 0) continue;
+          pos = jj + 1;
+          if (x.a.ebene <= t.abschnitte[jj].ebene) while (pos < t.abschnitte.length && t.abschnitte[pos].ebene > t.abschnitte[jj].ebene) pos++;
+          break;
+        }
+        t.abschnitte.splice(pos, 0, { ebene: x.a.ebene, titel: x.a.titel, inhalt: x.a.inhalt });
+      }
+      n.text = textAus(t);
+    });
+    tafelZurueck();
+    meldung(`„${x.a.titel}“ zurückgeholt.`, 9000, { text: 'Rückgängig', tun: () => rueckgaengig(id) });
+  };
+  return h('section', { class: 'zurueckholen', id: 'zurueckholen' },
+    h('h3', { text: 'Einzelne Abschnitte zurückholen' }),
+    h('p', { class: 'hilfe', text: 'Der Rest der Seite bleibt, wie er ist.' }),
+    liste.map(x => h('div', { class: 'zurueck-zeile', 'data-zurueck': x.a.titel },
+      h('span', {}, h('strong', { text: x.a.titel }), h('span', { class: 'blass klein', text: x.art === 'fehlt' ? ' · fehlt jetzt' : ' · steht jetzt anders da' })),
+      h('button', { type: 'button', class: 'knopf', text: 'Zurückholen', onclick: () => holen(x) }),
+      h('span', { class: 'zurueck-vorschau', text: x.a.inhalt.replace(/\s+/g, ' ').trim().slice(0, 140) || '(leer)' }))));
+}
+
 /** Ältere Fassung lesen und auf Wunsch wiederherstellen */
 function fassungAnsicht(id, f) {
   const s = zustand.seiten.get(id);
@@ -5845,9 +5986,10 @@ function fassungAnsicht(id, f) {
     h('h2', { class: 'seite-titel' + (inhalt.typ === 'art' ? ' wiss' : ''), text: inhalt.titel }),
     inhalt.name ? h('p', { class: 'seite-name', text: inhalt.name }) : null,
     h('div', { class: 'md' }, markdownKnoten(inhalt.text || '', s ? medienKontext(s) : {})),
-    h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf', text: 'Diese Fassung wiederherstellen', onclick: async () => {
-      await seiteAendern(id, n => { Object.assign(n, JSON.parse(JSON.stringify(inhalt))); }, { immerSichern: true });
-      tafelZurueck(); meldung('Fassung wiederhergestellt. Die bisherige steht im Verlauf.');
+    abschnitteZurueckholen(id, inhalt),
+    h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf', id: 'fassung-wiederherstellen', text: 'Ganze Fassung wiederherstellen', onclick: async () => {
+      await seiteAendern(id, n => inhaltSetzen(n, inhalt), { immerSichern: true });
+      tafelZurueck(); meldung('Fassung wiederhergestellt. Die bisherige steht im Verlauf.', 9000, { text: 'Rückgängig', tun: () => rueckgaengig(id) });
     } })),
   ];
 }
