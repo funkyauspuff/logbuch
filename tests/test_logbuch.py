@@ -1362,10 +1362,16 @@ def test_feld_in_auswahlliste_umwandeln(geraet):
     p.click("#g-vorlagen")
     p.select_option("#fl-feld", "Indikator")
     p.click("#fl-umwandeln")
-    expect(p.locator(".toast")).to_contain_text("auf 1 Seiten")
+    expect(p.locator(".toast")).to_contain_text("1 Seite, 1 Vorlage")
     s = p.evaluate("id => zustand.seiten.get(id)", sid)
     assert [f["name"] for f in s["felder"]] == ["Familie"]
     assert s["listen"] == [{"name": "Indikator", "werte": ["Lehmig", "Volle Sonne"]}]
+    # Die Vorlage hat jetzt eine Liste statt des Feldes; neue Seiten bekommen kein leeres Feld mehr
+    v = p.evaluate("vorlageFuer('Pflanze')")
+    assert "Indikator" not in v["felder"] and any(l["name"] == "Indikator" for l in v["listen"])
+    neu = seite_mit_feldern(p, "Pflanze", "Thymus vulgaris")
+    p.evaluate("id => seiteOeffnen(id, { bearbeiten: true, kopf: true })", neu)
+    expect(p.locator('#k-listen .liste-zeile[data-liste="Indikator"] [data-wert="Lehmig"]')).to_be_visible()
 
 
 def test_foto_im_text_und_inhaltsverzeichnis(geraet):
@@ -1396,3 +1402,30 @@ def test_foto_im_text_und_inhaltsverzeichnis(geraet):
     p.click("#seite-bearbeiten")
     expect(p.locator("#abschnitt-1 img.md-bild")).to_have_count(1)
     expect(p.locator(".seite-fotos .medium")).to_have_count(0)  # nicht doppelt in der Fotoleiste
+
+
+def test_auswahllisten_vorschlaege_beim_tippen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    p.evaluate("""async () => { const s = seiteAusVorlage(vorlageFuer('Pflanze'), 'Calendula officinalis');
+      s.listen = [{ name: 'Indikator', werte: ['Lehmig', 'Volle Sonne'] }]; await seiteSpeichernRoh(s); }""")
+    thymian = seite_mit_feldern(p, "Pflanze", "Thymus vulgaris")
+    p.evaluate("id => seiteOeffnen(id, { bearbeiten: true, kopf: true })", thymian)
+    # Vorhandenen Listennamen vorschlagen
+    p.fill("#k-liste-neu", "ind")
+    p.locator("#k-liste-vorschlaege .vorschlag", has_text="Indikator").click()
+    zeile = p.locator('#k-listen .liste-zeile[data-liste="Indikator"]')
+    expect(zeile).to_be_visible()
+    # Werte beim Tippen vorschlagen
+    zeile.locator(".listen-neu").fill("sonn")
+    zeile.locator(".vorschlaege .vorschlag", has_text="Volle Sonne").click()
+    expect(zeile.locator('[data-wert="Volle Sonne"]')).to_have_attribute("aria-pressed", "true")
+    # Andere Schreibweise ergibt keine Doppelung
+    zeile.locator(".listen-neu").fill("lehmig")
+    zeile.locator(".listen-neu").press("Enter")
+    expect(zeile.locator('[data-wert="Lehmig"]')).to_have_attribute("aria-pressed", "true")
+    expect(zeile.locator('[data-wert="lehmig"]')).to_have_count(0)
+    p.click("#kopf-speichern")
+    expect(p.locator("#seite-listen")).to_contain_text("Lehmig")
+    listen = p.evaluate("id => zustand.seiten.get(id).listen", thymian)
+    assert listen == [{"name": "Indikator", "werte": ["Volle Sonne", "Lehmig"]}]
