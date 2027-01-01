@@ -137,7 +137,7 @@ nicht bewertet.
 - K2. In Tag-Feldern (Beobachtung, Kopf einer Seite) werden vorhandene Tags beim Tippen
   vorgeschlagen, damit keine Doppelungen durch Tippfehler entstehen (z. B. „growzellt“).
 
-### H. Projekte
+### H. Projekte (Stufe 5, umgesetzt)
 - H1. Ein Projekt hat Titel, Text (abschnittsweise bearbeitbar), Tags und verknüpfte Orte, Arten
   und Seiten.
 - H2. Beobachtungen von verschiedenen Orten lassen sich einem Projekt zuordnen; das Projekt zeigt
@@ -229,6 +229,18 @@ Rückmeldungen nach dem Import des Notion-Exports, umgesetzt:
 - P6. Die Sicherung ist mit dem Import etwa 68 MB groß; allein eine einzelne angehängte ZIP-Datei
   macht rund 15 MB aus. Dateien zeigen ihre Größe und lassen sich entfernen.
 
+- P7. Projekte zeigen nur ausdrücklich zugeordnete Beobachtungen (im Editor unter „Projekte“ oder
+  über „Beobachtung zum Projekt“), nicht automatisch alles an ihren Orten. Aufgaben sind Listenpunkte
+  mit Kästchen im Text und lassen sich direkt beim Lesen abhaken, auf jeder Seite.
+- P8. Auswahllisten: benannte Listen mit Werten zum Antippen (wie Mehrfachauswahl in Notion),
+  festlegbar in Vorlagen („Name: Wert, Wert“ je Zeile) und auf jeder Seite um Listen und Werte
+  erweiterbar; neue Werte stehen danach überall zur Wahl. Sie wirken als Tags `name:wert`.
+  Vorhandene Textfelder mit Komma-Werten lassen sich in der Vorlagen-Übersicht umwandeln; neue
+  Notion-Importe machen Mehrfachwerte gleich zu Listen.
+- P9. Fotos im Text: „Foto einfügen“ beim Bearbeiten eines Abschnitts setzt ein vorhandenes oder
+  neues Foto an die Stelle des Cursors. Der Notion-Import lässt Bilder jetzt an ihrer Stelle.
+- P10. Inhaltsverzeichnis oben ab drei Abschnitten; beim Hochscrollen unterhalb erscheint „↑ Inhalt“.
+
 ## Vorschlag für neue Vorlagen
 
 **Vogel:** Aussehen (Männchen, Weibchen, Jungvogel) · Stimme und Rufe · Lebensraum · Nahrung ·
@@ -263,7 +275,8 @@ mit Stand) · Mögliche Verwechslungen · Quellen
 3. **Bekannte Orte mit Zeitleiste und Kartenebene** (D1–D9, E5) – *umgesetzt am 31. Dezember 2026*
 4. **Notion-Import** (F) – vorgezogen, weil die Töpfe als Orte schon da sind und die Notion-Projekte
    veraltet sind; mit Anhangtyp „Datei“ – *umgesetzt am 31. Dezember 2026*
-5. **Projekte mit Checklisten** (H)
+5. **Projekte mit Checklisten** (H) – *umgesetzt am 1. Januar 2027*, zusammen mit Auswahllisten,
+   Fotos im Text und Inhaltsverzeichnis (P7–P10)
 
 ## Entscheidungen
 
