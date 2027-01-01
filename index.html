@@ -2978,7 +2978,9 @@ async function notionUebernehmen(lauf, autorZuordnung, fortschritt = () => {}) {
         continue;
       }
       // Mehrere Werte mit Komma (Notion-Mehrfachauswahl) werden eine Auswahlliste, einzelne ein Feld
-      if (typ !== 'notiz' && wert.includes(', ')) s.listen = listenVereinen(s.listen, [{ name: k.replace(/\s*\(\d+\)$/, ''), werte: wert.split(',') }]);
+      const listenName = k.replace(/\s*\(\d+\)$/, '');
+      const schonListe = [...listenZaehlung().keys()].some(x => x.toLowerCase() === listenName.toLowerCase());
+      if (typ !== 'notiz' && (wert.includes(', ') || schonListe)) s.listen = listenVereinen(s.listen, [{ name: listenName, werte: wert.split(',') }]);
       else s.felder.push({ name: k.replace(/\s*\(\d+\)$/, ''), wert });
     }
     if (familie.length) s.felder.unshift({ name: 'Familie', wert: familie.join(', ') });
@@ -3688,6 +3690,31 @@ function listenWerteAngebot(name) {
   for (const v of zustand.vorlagen.values()) if (!v.geloescht) for (const l of v.listen || []) if (l.name.toLowerCase() === k) l.werte.forEach(w => werte.add(w));
   for (const x of zustand.seiten.values()) if (!x.geloescht) for (const l of x.listen || []) if (l.name.toLowerCase() === k) l.werte.forEach(w => werte.add(w));
   return [...werte].sort((a, b) => a.localeCompare(b, 'de'));
+}
+/** Wie oft ein Wert einer Liste bzw. ein Listenname auf Seiten vorkommt (für Vorschläge) */
+function listenZaehlung(name = null) {
+  const m = new Map();
+  for (const x of zustand.seiten.values()) if (!x.geloescht) for (const l of x.listen || []) {
+    if (name == null) m.set(l.name, (m.get(l.name) || 0) + 1);
+    else if (l.name.toLowerCase() === name.toLowerCase()) for (const w of l.werte) m.set(w, (m.get(w) || 0) + 1);
+  }
+  if (name == null) for (const v of zustand.vorlagen.values()) if (!v.geloescht) for (const l of v.listen || []) if (!m.has(l.name)) m.set(l.name, 0);
+  return m;
+}
+/** Vorschläge unter einem Eingabefeld: passende Einträge aus "angebot" (Text, Anzahl), Wahl ruft waehlen(text) */
+function listenVorschlaegeAnbinden(input, box, angebot, waehlen) {
+  const zeigen = () => {
+    const w = input.value.trim().toLowerCase();
+    const passend = w ? angebot().filter(([t]) => t.toLowerCase().includes(w))
+      .sort((a, b) => (b[0].toLowerCase().startsWith(w) - a[0].toLowerCase().startsWith(w)) || b[1] - a[1] || a[0].localeCompare(b[0], 'de')).slice(0, 8) : [];
+    box.replaceChildren(...passend.map(([t, n]) => h('button', { type: 'button', role: 'option', class: 'vorschlag', onmousedown: ev => ev.preventDefault(),
+      onclick: () => { box.hidden = true; waehlen(t); } }, h('span', { text: t }), h('span', { class: 'blass klein', text: n ? `${n}×` : 'Vorlage' }))));
+    box.hidden = !passend.length;
+  };
+  input.addEventListener('input', zeigen);
+  input.addEventListener('focus', zeigen);
+  input.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 150));
+  input.addEventListener('keydown', ev => { if (ev.key === 'Escape') box.hidden = true; });
 }
 const listenTags = x => (x.listen || []).flatMap(l => (l.werte || []).map(w => `${tagNorm(l.name)}:${tagNorm(w)}`));
 function listenVereinen(a, b) {
@@ -4410,16 +4437,32 @@ function kopfFormular(s, sa) {
       const holen = () => finden() || (listen.push({ name, werte: [] }), finden());
       const werte = finden()?.werte || [];
       const angebot = [...new Set([...listenWerteAngebot(name), ...werte])].sort((a, b) => a.localeCompare(b, 'de'));
-      const neu = h('input', { class: 'listen-neu', placeholder: 'neuer Wert', 'aria-label': `Neuer Wert für ${name}`, autocomplete: 'off' });
-      const dazu = () => { const w = neu.value.trim(); if (!w) return; const l = holen(); if (!l.werte.includes(w)) l.werte.push(w); listenZeichnen(); };
+      const neu = h('input', { class: 'listen-neu', placeholder: 'Wert suchen oder neu', 'aria-label': `Neuer Wert für ${name}`, autocomplete: 'off' });
+      const neuBox = h('div', { class: 'vorschlaege', role: 'listbox', hidden: true });
+      // Gibt es den Wert schon (auch anders geschrieben), wird der vorhandene gewählt statt einer Doppelung
+      const waehlen = roh => { const w = roh.trim(); if (!w) return; const gleich = angebot.find(x => x.toLowerCase() === w.toLowerCase()) || w;
+        const l = holen(); if (!l.werte.includes(gleich)) l.werte.push(gleich); listenZeichnen(); listenBox.querySelector(`[data-liste="${CSS.escape(name)}"] .listen-neu`)?.focus(); };
+      const dazu = () => waehlen(neu.value);
+      listenVorschlaegeAnbinden(neu, neuBox, () => [...listenZeichnenZahl(name)].filter(([t]) => !(finden()?.werte || []).includes(t)), waehlen);
       neu.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); dazu(); } });
       return h('div', { class: 'liste-zeile', 'data-liste': name }, h('span', { class: 'kopf-label', text: name }),
         angebot.length ? h('div', { class: 'chips' }, angebot.map(w => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(werte.includes(w)), 'data-wert': w,
           onclick: () => { const l = holen(); l.werte = l.werte.includes(w) ? l.werte.filter(x => x !== w) : [...l.werte, w]; listenZeichnen(); } }, w))) : null,
-        h('div', { class: 'reihe-neu' }, neu, h('button', { type: 'button', class: 'knopf-text', text: 'Hinzufügen', onclick: dazu })));
+        h('div', { class: 'reihe-neu' }, h('div', { class: 'suchfeld' }, neu, neuBox), h('button', { type: 'button', class: 'knopf-text', text: 'Hinzufügen', onclick: dazu })));
     }));
   };
+  /** Werte einer Liste mit Anzahl; Werte aus Vorlagen ohne Vorkommen mit 0 */
+  const listenZeichnenZahl = name => { const m = listenZaehlung(name); for (const w of listenWerteAngebot(name)) if (!m.has(w)) m.set(w, 0); return m; };
   const listeNeuName = h('input', { id: 'k-liste-neu', placeholder: 'z. B. Standort', 'aria-label': 'Name einer neuen Auswahlliste', autocomplete: 'off' });
+  const listeNeuBox = h('div', { class: 'vorschlaege', id: 'k-liste-vorschlaege', role: 'listbox', hidden: true });
+  const listeDazu = roh => {
+    const vorhanden = [...listenZaehlung().keys()].find(x => x.toLowerCase() === roh.trim().toLowerCase());
+    const nm = vorhanden || roh.trim(); if (!nm) return;
+    if (!listen.some(l => l.name.toLowerCase() === nm.toLowerCase())) listen.push({ name: nm, werte: [] });
+    listeNeuName.value = ''; listenZeichnen();
+    listenBox.querySelector(`[data-liste="${CSS.escape(nm)}"] .listen-neu`)?.focus();
+  };
+  listenVorschlaegeAnbinden(listeNeuName, listeNeuBox, () => [...listenZaehlung()].filter(([t]) => !listen.some(l => l.name.toLowerCase() === t.toLowerCase())), listeDazu);
   // Aus einer Lückenliste geöffnet: das fehlende Feld bzw. die Tätigkeit gleich anlegen
   const fokus = sa.fokus; sa.fokus = null;
   if (fokus === 'Familie' && !felder.some(f => /^famili/i.test(f.name))) felder.unshift({ name: 'Familie', wert: '' });
@@ -4481,11 +4524,8 @@ function kopfFormular(s, sa) {
     h('h3', { text: 'Auswahllisten' }),
     h('p', { class: 'hilfe', text: 'Eigene Listen mit Werten zum Antippen, z. B. Standort: Sonne, Halbschatten. Neue Werte stehen danach auch auf anderen Seiten zur Wahl. Gesucht und gefiltert wird mit „standort:halbschatten“.' }),
     listenBox,
-    h('div', { class: 'reihe-neu' }, listeNeuName, h('button', { type: 'button', class: 'knopf', id: 'k-liste-dazu', text: 'Liste hinzufügen', onclick: () => {
-      const nm = listeNeuName.value.trim(); if (!nm) return;
-      if (!listen.some(l => l.name.toLowerCase() === nm.toLowerCase())) listen.push({ name: nm, werte: [] });
-      listeNeuName.value = ''; listenZeichnen();
-    } })),
+    h('div', { class: 'reihe-neu' }, h('div', { class: 'suchfeld' }, listeNeuName, listeNeuBox),
+      h('button', { type: 'button', class: 'knopf', id: 'k-liste-dazu', text: 'Liste hinzufügen', onclick: () => listeDazu(listeNeuName.value) })),
     h('div', { class: 'knoepfe' },
       h('button', { type: 'button', class: 'knopf', text: 'Abbrechen', onclick: () => { sa.kopf = false; tafelNeu(); } }),
       h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'kopf-speichern', text: 'Speichern', onclick: speichern })));
@@ -5067,11 +5107,13 @@ function vorlagenUebersicht() {
 function feldZuListeBlock() {
   const zahl = new Map();
   for (const s of sichtbareSeiten()) for (const f of s.felder || []) if (String(f.wert || '').trim()) zahl.set(f.name, (zahl.get(f.name) || 0) + 1);
-  const namen = [...zahl.entries()].filter(([n]) => !/^(familie|orte)$/i.test(n)).sort((a, b) => b[1] - a[1]);
+  // Auch Felder, die nur noch in Vorlagen stehen (z. B. nachdem die Seiten schon umgewandelt sind)
+  for (const v of vorlagenListe()) for (const f of v.felder || []) if (!zahl.has(f)) zahl.set(f, 0);
+  const namen = [...zahl.entries()].filter(([n]) => !/^(familie|orte)$/i.test(n)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'));
   if (!namen.length) return null;
-  const wahl = h('select', { id: 'fl-feld' }, namen.map(([n, k]) => h('option', { value: n, text: `${n} (${k} Seiten)` })));
+  const wahl = h('select', { id: 'fl-feld' }, namen.map(([n, k]) => h('option', { value: n, text: k ? `${n} (${k} Seiten)` : `${n} (nur in Vorlagen)` })));
   return h('section', { class: 'ort-block', id: 'feld-zu-liste' }, h('h3', { text: 'Feld in Auswahlliste umwandeln' }),
-    h('p', { class: 'hilfe', text: 'Macht aus einem Textfeld auf allen Seiten eine Auswahlliste: Werte werden am Komma getrennt und sind danach antippbar und filterbar. Jede Seite behält ihren Verlauf.' }),
+    h('p', { class: 'hilfe', text: 'Macht aus einem Textfeld auf allen Seiten und in den Vorlagen eine Auswahlliste: Werte werden am Komma getrennt und sind danach antippbar und filterbar. Jede Seite behält ihren Verlauf.' }),
     h('div', { class: 'reihe-neu' }, wahl, h('button', { type: 'button', class: 'knopf', id: 'fl-umwandeln', text: 'Umwandeln', onclick: async () => {
       const name = wahl.value; let n = 0;
       for (const s of sichtbareSeiten()) {
@@ -5083,7 +5125,14 @@ function feldZuListeBlock() {
         });
         n++;
       }
-      meldung(`„${name}“ ist auf ${n} Seiten jetzt eine Auswahlliste.`); tafelNeu(); allesZeichnen();
+      // Vorlagen: Feld raus, Liste rein, damit neue Seiten gleich die Liste bekommen
+      let v = 0;
+      for (const vorlage of vorlagenListe()) {
+        if (!(vorlage.felder || []).includes(name)) continue;
+        const neu = { ...vorlage, felder: vorlage.felder.filter(x => x !== name), listen: listenVereinen(vorlage.listen, [{ name, werte: [] }]), geaendert: isoLokal() };
+        await db.setzen('vorlagen', neu); zustand.vorlagen.set(neu.id, neu); v++;
+      }
+      meldung(`„${name}“ ist jetzt eine Auswahlliste: ${n} Seite${n === 1 ? '' : 'n'}, ${v} Vorlage${v === 1 ? '' : 'n'}.`); tafelNeu(); allesZeichnen();
     } })));
 }
 

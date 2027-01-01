@@ -235,8 +235,10 @@ Rückmeldungen nach dem Import des Notion-Exports, umgesetzt:
 - P8. Auswahllisten: benannte Listen mit Werten zum Antippen (wie Mehrfachauswahl in Notion),
   festlegbar in Vorlagen („Name: Wert, Wert“ je Zeile) und auf jeder Seite um Listen und Werte
   erweiterbar; neue Werte stehen danach überall zur Wahl. Sie wirken als Tags `name:wert`.
-  Vorhandene Textfelder mit Komma-Werten lassen sich in der Vorlagen-Übersicht umwandeln; neue
-  Notion-Importe machen Mehrfachwerte gleich zu Listen.
+  Vorhandene Textfelder mit Komma-Werten lassen sich in der Vorlagen-Übersicht umwandeln, auf allen
+  Seiten und in den Vorlagen; neue Notion-Importe machen Mehrfachwerte gleich zu Listen. Beim Tippen
+  schlagen Listennamen und Werte Vorhandenes vor (mit Anzahl); eine andere Schreibweise eines
+  vorhandenen Werts („lehmig“ statt „Lehmig“) wählt den vorhandenen statt einer Doppelung.
 - P9. Fotos im Text: „Foto einfügen“ beim Bearbeiten eines Abschnitts setzt ein vorhandenes oder
   neues Foto an die Stelle des Cursors. Der Notion-Import lässt Bilder jetzt an ihrer Stelle.
 - P10. Inhaltsverzeichnis oben ab drei Abschnitten; beim Hochscrollen unterhalb erscheint „↑ Inhalt“.
