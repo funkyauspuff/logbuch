@@ -444,6 +444,22 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .ort-karte { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--linie); border-radius: var(--r); background: var(--blatt); }
 .ort-karte + .ort-karte { margin-top: 8px; }
 
+/* ---------- Pflegen, Familien, Titelbild ---------- */
+.familie-block { display: grid; gap: 0; }
+.familie-titel { font: 600 .8rem var(--f-text); color: var(--blass); letter-spacing: .04em; margin: 8px 6px 2px; display: flex; gap: 6px; align-items: baseline; }
+.familie-titel .wiss { font-size: .85rem; letter-spacing: 0; }
+.luecken-titel { font-size: .8rem; color: var(--blass); margin: 6px 0 2px; }
+.luecken-hinweis { margin: 8px 0 0; }
+.banner { margin: 2px 0 14px; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; max-height: 260px; background: var(--kartengrund); }
+.banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.medium .titelbild-knopf { position: absolute; left: 6px; bottom: 6px; border: 0; border-radius: 999px; padding: 3px 9px;
+  font: 600 .72rem var(--f-text); background: var(--blatt); color: var(--tinte); cursor: pointer; }
+.medium .titelbild-knopf[aria-pressed="true"] { background: var(--moos); color: var(--blatt); }
+.verschieben { display: inline-flex; gap: 2px; margin-left: auto; }
+.verschieben button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); cursor: pointer; font-size: .95rem; line-height: 1; }
+.verschieben button:disabled { opacity: .3; cursor: default; }
+.koord-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
 /* ---------- Dateien und Notion-Import ---------- */
 .dateien { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
 .dateien li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
@@ -587,9 +603,13 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
         <div class="vorschlaege" id="g-suche-vorschlaege" role="listbox" aria-label="Passende Tags" hidden></div>
       </div>
       <div class="chips" id="g-gruppen" aria-label="Nach Gruppe filtern"></div>
+      <p class="luecken-titel">Nachpflegen: Seiten, denen noch etwas fehlt</p>
+      <div class="chips" id="g-luecken" aria-label="Seiten mit Lücken"></div>
+      <p class="luecken-titel">Tags</p>
       <div class="chips" id="g-tags" aria-label="Nach Tags filtern"></div>
     </div>
     <p class="haltung">Gelesenes aus Quellen, mit Datum. Es kann unvollständig sein und sich ändern; was heute als essbar gilt, kann morgen anders bewertet werden.</p>
+    <p class="hilfe luecken-hinweis" id="g-luecken-hinweis" hidden></p>
     <div class="knoepfe" style="margin-top:10px">
       <button type="button" class="knopf" id="g-neu">Neue Seite</button>
       <button type="button" class="knopf" id="g-vorlagen">Vorlagen anpassen</button>
@@ -977,18 +997,19 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `titel` | Meist der wissenschaftliche Name. |
 | `name` | Deutscher Name, darf leer sein. |
 | `tags` | Schlagwörter (laut Quellen). |
-| `felder` | Liste `{name, wert}` freier Angaben, z. B. `Indikator`. |
+| `felder` | Liste `{name, wert}` freier Angaben, z. B. `Indikator`. Das Feld `Familie` (z. B. `Asteraceae`) gliedert die Startseite. |
 | `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
 | `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. `[[Titel]]` verweist auf eine andere Seite. |
 | `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
 | `medien` | Fotos und Dateien der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Fotos optional mit `datum` (Aufnahme- oder Hinzufügedatum, für die Fotoreihe) und `ungefaehr: true`, wenn das Datum nur geschätzt ist (z. B. aus einer Überschrift „Mai 2024“ beim Notion-Import). Dateien (`typ: "datei"`, z. B. PDF) haben zusätzlich `name`, den ursprünglichen Dateinamen; im Archiv behalten sie dessen Endung. |
+| `titelbild` | Optional: id des Fotos aus `medien`, das oben auf der Seite steht. Fehlt es, gilt das erste Foto. |
 | `lage` | Nur bei Orten: `"draussen"` oder `"drinnen"`. |
 | `koordinaten` | Nur bei Orten: `null` oder `{lat, lon, genauigkeit_m}`. Fehlen sie, gilt die Stelle des übergeordneten Ortes. |
 | `in` | Nur bei Orten: id des übergeordneten Ortes (z. B. ein Topf auf der Terrasse) oder `null`. |
 | `erstellt`, `geaendert`, `autor`, `bearbeitet_von` | wie bei Einträgen. |
 | `fassung` | UUID dieses Standes; jede Änderung bekommt eine neue. |
 | `vorfahren` | ids früherer Stände (die letzten 1000). |
-| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `koordinaten`, `in`. |
+| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `koordinaten`, `in`, `titelbild`. |
 | `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
 | `geloescht` | Grabstein wie bei Einträgen. |
 
@@ -1572,9 +1593,7 @@ function startZeichnen() {
   $('#b-gelesen-inhalt').replaceChildren(...(gruppen.length ? gruppen.map(([g, liste]) => {
     const d = h('details', { class: 'gruppe-bereich', 'data-gruppe': g, open: filterAktiv() || offen.has(g) },
       h('summary', {}, h('span', { text: g }), h('span', { class: 'bereich-zahl', text: String(liste.length) })),
-      h('div', { class: 'start-liste' }, liste.map(s => h('button', { type: 'button', class: 'start-seite', onclick: () => seiteOeffnen(s.id) },
-        h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), deName(s) ? h('span', { class: 'blass', text: deName(s) }) : null,
-        begegnungenVon(s.id).length ? h('span', { class: 'daten blass', text: `${begegnungenVon(s.id).length}× begegnet` }) : null))));
+      familienGliedern(liste));
     d.addEventListener('toggle', () => {
       if (filterAktiv()) return;
       const o = new Set(JSON.parse(lokalLesen('logbuch.offeneGruppen') || '[]'));
@@ -1583,7 +1602,21 @@ function startZeichnen() {
     });
     return d;
   }) : [h('p', { class: 'blass', text: alleSeiten.length ? 'Keine Seite passt zum Filter.' : 'Noch keine Seiten. Unten rechts „Neu“ → „Seite in Gelesen“.' })]),
-  h('button', { type: 'button', class: 'knopf-text', text: 'Zu Gelesen wechseln', onclick: () => ansichtWechseln('gelesen') }));
+  h('button', { type: 'button', class: 'knopf-text', text: 'Nachpflegen im Reiter Gelesen', onclick: () => ansichtWechseln('gelesen') }));
+}
+
+/** Seiten einer Gruppe, nach Familie unterteilt, sobald mindestens eine Seite eine Familie hat */
+function familienGliedern(liste) {
+  const zeile = s => h('button', { type: 'button', class: 'start-seite', onclick: () => seiteOeffnen(s.id) },
+    h('span', { class: s.typ === 'art' ? 'wiss' : '', text: s.titel }), deName(s) ? h('span', { class: 'blass', text: deName(s) }) : null,
+    begegnungenVon(s.id).length ? h('span', { class: 'daten blass', text: `${begegnungenVon(s.id).length}× begegnet` }) : null);
+  if (!liste.some(familieVon)) return h('div', { class: 'start-liste' }, liste.map(zeile));
+  const familien = new Map();
+  for (const s of liste) { const f = familieVon(s) || ''; familien.set(f, [...(familien.get(f) || []), s]); }
+  const reihe = [...familien.keys()].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'de'));
+  return h('div', { class: 'start-liste' }, reihe.map(f => h('div', { class: 'familie-block', 'data-familie': f || 'ohne' },
+    h('div', { class: 'familie-titel' }, h('span', { class: f ? 'wiss' : '', text: f || 'Familie nicht eingetragen' }), h('span', { class: 'bereich-zahl', text: String(familien.get(f).length) })),
+    familien.get(f).map(zeile))));
 }
 
 /** Orte auf der Startseite: Draußen und Drinnen, Unterorte eingerückt */
@@ -3458,7 +3491,7 @@ function archivAnsichtZeichnen() {
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const MONATE_KURZ = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 /** Felder, die zum Inhalt einer Seite gehören (alles andere ist Verwaltung) */
-const INHALT_FELDER = ['typ', 'gruppe', 'titel', 'name', 'tags', 'felder', 'taetigkeiten', 'text', 'geprueft', 'medien', 'lage', 'koordinaten', 'in'];
+const INHALT_FELDER = ['typ', 'gruppe', 'titel', 'name', 'tags', 'felder', 'taetigkeiten', 'text', 'geprueft', 'medien', 'lage', 'koordinaten', 'in', 'titelbild'];
 const VERLAUF_MAX = 15;      // so viele ältere Stände bleiben je Seite erhalten
 const VORFAHREN_MAX = 1000;  // so viele frühere Fassungs-ids merkt sich eine Seite
 const VORLAGEN_STAND = '2026-12-31T00:00:00+01:00'; // fester Zeitstempel: Standardvorlagen sind auf allen Geräten gleich
@@ -3519,6 +3552,26 @@ async function standardVorlagenAnlegen() {
 const istOrt = s => !!s && !s.geloescht && s.typ === 'ort';
 const sichtbareSeiten = () => [...zustand.seiten.values()].filter(s => !s.geloescht && s.typ !== 'ort' && s.typ !== 'notiz');
 /** Seiten "Aus Notion" (typ "notiz"): alte Projekte, Aufgaben, Tagebuch; weder Gelesenes noch Beobachtung */
+/** Familie einer Seite aus dem Feld "Familie" (leer, wenn nicht eingetragen) */
+const familieVon = s => ((s.felder || []).find(f => /^famili/i.test(f.name) && String(f.wert || '').trim())?.wert || '').trim();
+/** Titelbild: das gewählte, sonst das erste Foto der Seite; bei Orten sonst das neueste Foto einer Beobachtung dort */
+function titelbildVon(s) {
+  const fotos = (s.medien || []).filter(m => m.typ === 'foto');
+  const gewaehlt = fotos.find(m => m.id === s.titelbild) || fotos[0];
+  if (gewaehlt) return gewaehlt.id;
+  if (s.typ === 'ort') for (const e of eintraegeAm(s.id)) { const m = (e.medien || []).find(x => x.typ === 'foto'); if (m) return m.id; }
+  return null;
+}
+/** Hat die Seite eine Quelle? Ein Link im Text oder ein gefüllter Abschnitt "Quellen" */
+const hatQuelle = s => /https?:\/\//.test(s.text || '') || abschnitteAus(s.text || '').abschnitte.some(a => /quelle/i.test(a.titel) && a.inhalt.trim());
+/* Lücken zum Nachpflegen: was fehlt und wo man es ergänzt (fokus öffnet das passende Formular) */
+const LUECKEN = [
+  { id: 'familie', text: 'ohne Familie', passt: s => s.typ === 'art' && !familieVon(s), fokus: 'Familie' },
+  { id: 'ernte', text: 'ohne Ernte', passt: s => s.typ === 'art' && ['Pflanze', 'Pilz'].includes(s.gruppe) && !(s.taetigkeiten || []).some(t => /ernte/i.test(t.name) && (t.monate || []).length), fokus: 'Ernte' },
+  { id: 'foto', text: 'ohne Foto', passt: s => !(s.medien || []).some(m => m.typ === 'foto') },
+  { id: 'quelle', text: 'ohne Quelle', passt: s => !hatQuelle(s) },
+  { id: 'geprueft', text: 'nie geprüft', passt: s => !s.geprueft },
+];
 const sichtbareNotizen = () => [...zustand.seiten.values()].filter(s => !s.geloescht && s.typ === 'notiz')
   .sort((a, b) => a.titel.localeCompare(b.titel, 'de', { numeric: true }));
 const sichtbareOrte = () => [...zustand.seiten.values()].filter(istOrt)
@@ -3904,7 +3957,14 @@ async function seiteSpeichernRoh(s) {
  * 30 Minuten gespeichert (dann wären es nur Zwischenstände). Die Fassungs-id kommt immer
  * in "vorfahren", damit das Zusammenführen die Abstammung erkennt.
  */
-async function seiteAendern(id, aendern, { immerSichern = false } = {}) {
+let seitenKette = Promise.resolve();
+/** Änderungen an Seiten laufen nacheinander: zwei schnelle Änderungen lesen sonst beide den alten Stand */
+function seiteAendern(id, aendern, optionen) {
+  const lauf = seitenKette.then(() => seiteAendernJetzt(id, aendern, optionen));
+  seitenKette = lauf.catch(() => {});
+  return lauf;
+}
+async function seiteAendernJetzt(id, aendern, { immerSichern = false } = {}) {
   const alt = zustand.seiten.get(id);
   if (!alt || alt.geloescht) return null;
   const neu = JSON.parse(JSON.stringify(alt));
@@ -3930,10 +3990,12 @@ async function seiteLoeschen(id) {
 }
 
 /* ---- Übersicht "Gelesen" ---- */
-function gelesenGefiltert() {
+function gelesenGefiltert(ohneLuecke = false) {
   const f = zustand.gelesenFilter;
   const q = f.text.trim().toLowerCase();
+  const luecke = !ohneLuecke && LUECKEN.find(l => l.id === f.luecke);
   return sichtbareSeiten()
+    .filter(s => !luecke || luecke.passt(s))
     .filter(s => !f.gruppe || s.gruppe === f.gruppe)
     .filter(s => [...f.tags].every(t => (s.tags || []).includes(t)))
     .filter(s => !q || [s.titel, s.name, s.gruppe, (s.tags || []).join(' '), s.text, (s.felder || []).map(x => `${x.name} ${x.wert}`).join(' ')]
@@ -3941,17 +4003,19 @@ function gelesenGefiltert() {
     .sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
 }
 
-function seitenKarte(s) {
+function seitenKarte(s, luecke = null) {
   const n = begegnungenVon(s.id).length;
   const bild = h('img', { class: 'vorschau', alt: '', loading: 'lazy', hidden: true });
-  const erstesFoto = (s.medien || []).find(m => m.typ === 'foto');
-  if (erstesFoto) db.holen('medien', erstesFoto.id).then(m => { const u = m && urlFuer(m); if (u) { bild.src = u; bild.hidden = false; } }).catch(() => {});
-  return h('button', { type: 'button', class: 'eintrag seite-karte', onclick: () => seiteOeffnen(s.id) },
+  const titelbild = titelbildVon(s);
+  if (titelbild) db.holen('medien', titelbild).then(m => { const u = m && urlFuer(m); if (u) { bild.src = u; bild.hidden = false; } }).catch(() => {});
+  // Aus einer Lückenliste: gleich im Bearbeiten öffnen, Familie und Ernte direkt im Kopf
+  const oeffnen = () => luecke ? seiteOeffnen(s.id, { bearbeiten: true, kopf: !!luecke.fokus, fokus: luecke.fokus || null }) : seiteOeffnen(s.id);
+  return h('button', { type: 'button', class: 'eintrag seite-karte', onclick: oeffnen },
     h('div', { class: 'eintrag-text' },
       h('div', { class: 'eintrag-kopf' },
         h('span', { class: 'eintrag-ort' + (s.typ === 'art' ? ' wiss' : ''), text: s.titel }),
         deName(s) ? h('span', { class: 'blass', text: deName(s) }) : null),
-      h('p', { class: 'eintrag-meta daten', text: [s.gruppe, n ? `${n}× begegnet` : '', s.konflikt ? 'zwei Fassungen' : ''].filter(Boolean).join(' · ') }),
+      h('p', { class: 'eintrag-meta daten', text: [s.gruppe, familieVon(s), n ? `${n}× begegnet` : '', s.konflikt ? 'zwei Fassungen' : ''].filter(Boolean).join(' · ') }),
       (s.tags || []).length ? h('div', { class: 'eintrag-tags' }, s.tags.map(t => h('span', { text: '#' + t }))) : null),
     bild);
 }
@@ -3972,10 +4036,22 @@ function gelesenZeichnen() {
   const tagZahl = new Map();
   for (const s of seiten) for (const t of s.tags || []) tagZahl.set(t, (tagZahl.get(t) || 0) + 1);
   for (const t of [...f.tags]) if (!tagZahl.has(t)) f.tags.delete(t);
-  chipReihe($('#g-tags'), [...tagZahl.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de')).map(([t, n]) => [t, '#' + t, n]),
+  // Nur die häufigsten Tags (und die gewählten); der Rest auf Wunsch
+  const alleTags = [...tagZahl.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'));
+  const gezeigt = f.alleTags ? alleTags : alleTags.filter(([t], i) => i < 12 || f.tags.has(t));
+  chipReihe($('#g-tags'), gezeigt.map(([t, n]) => [t, '#' + t, n]),
     t => f.tags.has(t), t => { f.tags.has(t) ? f.tags.delete(t) : f.tags.add(t); gelesenZeichnen(); });
+  if (alleTags.length > 12) $('#g-tags').append(h('button', { type: 'button', class: 'chip chip-zuruecksetzen', id: 'g-alle-tags',
+    text: f.alleTags ? 'weniger zeigen' : `alle ${alleTags.length} zeigen`, onclick: () => { f.alleTags = !f.alleTags; gelesenZeichnen(); } }));
+  // Lücken: Anzahl bezogen auf die übrigen Filter, eine Lücke zur Zeit
+  const ohneLuecke = gelesenGefiltert(true);
+  chipReihe($('#g-luecken'), LUECKEN.map(l => [l.id, l.text, ohneLuecke.filter(l.passt).length]), id => f.luecke === id,
+    id => { f.luecke = f.luecke === id ? null : id; gelesenZeichnen(); });
   const treffer = gelesenGefiltert();
-  $('#g-liste').replaceChildren(...treffer.map(seitenKarte));
+  const luecke = LUECKEN.find(l => l.id === f.luecke);
+  $('#g-luecken-hinweis').hidden = !luecke;
+  if (luecke) $('#g-luecken-hinweis').textContent = `${treffer.length} Seite${treffer.length === 1 ? '' : 'n'} ${luecke.text}. Antippen öffnet die Seite gleich zum Ergänzen.`;
+  $('#g-liste').replaceChildren(...treffer.map(x => seitenKarte(x, luecke)));
   $('#g-leer').hidden = seiten.length > 0;
   $('#g-nichts').hidden = !(seiten.length > 0 && treffer.length === 0);
 }
@@ -4013,8 +4089,8 @@ function tafelKopf(titel, ...rechts) {
 }
 
 /* ---- Eine Seite ansehen und bearbeiten ---- */
-function seiteOeffnen(id, { bearbeiten = false } = {}) {
-  zustand.seiteAnsicht = { id, bearbeiten, abschnitt: null, kopf: false, loeschScharf: false };
+function seiteOeffnen(id, { bearbeiten = false, kopf = false, fokus = null } = {}) {
+  zustand.seiteAnsicht = { id, bearbeiten, abschnitt: null, kopf, fokus, loeschScharf: false };
   const ansicht = zustand.seiteAnsicht;
   tafelZeigen(() => seiteAnsichtBauen(ansicht));
 }
@@ -4051,6 +4127,12 @@ function seiteAnsichtBauen(sa) {
   }
 
   // Herkunft: Orte sind eigene Dokumentation, Seiten in Gelesen sind Gelesenes mit Prüfdatum
+  const bannerId = titelbildVon(s);
+  if (bannerId) {
+    const img = h('img', { alt: 'Titelbild' });
+    db.holen('medien', bannerId).then(g => { const u = g && urlFuer(g, 'blob'); if (u) img.src = u; }).catch(() => {});
+    teile.splice(1, 0, h('div', { class: 'banner', id: 'seite-banner', 'data-medium': bannerId }, img));
+  }
   if (istOrtSeite) teile.push(h('div', { class: 'herkunft' }, h('span', { text: 'Eigene Dokumentation · was ihr hier angelegt, gepflanzt und gesehen habt' })));
   else if (istNotiz) teile.push(h('div', { class: 'herkunft' }, h('span', { text: 'Aus Notion übernommen · frühere Sammlung, weder Gelesenes noch Beobachtung' })));
   else teile.push(h('div', { class: 'herkunft' },
@@ -4090,6 +4172,9 @@ function seiteAnsichtBauen(sa) {
     if (sa.abschnitt === i) { textBox.append(abschnittFormular(s, sa, i, a)); return; }
     const kopf = h('div', { class: 'abschnitt-kopf ebene-' + a.ebene },
       h('h' + (a.ebene + 2), { text: a.titel }),
+      sa.bearbeiten ? h('span', { class: 'verschieben' },
+        h('button', { type: 'button', text: '↑', 'aria-label': `„${a.titel}“ nach oben`, 'data-hoch': a.titel, disabled: abschnittNachbar(t.abschnitte, i, -1) < 0, onclick: () => abschnittVerschieben(s, abschnittSchluessel(t.abschnitte)[i], -1) }),
+        h('button', { type: 'button', text: '↓', 'aria-label': `„${a.titel}“ nach unten`, 'data-runter': a.titel, disabled: abschnittNachbar(t.abschnitte, i, 1) < 0, onclick: () => abschnittVerschieben(s, abschnittSchluessel(t.abschnitte)[i], 1) })) : null,
       sa.bearbeiten ? h('button', { type: 'button', class: 'knopf-text klein', text: 'Bearbeiten', 'data-abschnitt': a.titel, onclick: () => { sa.abschnitt = i; tafelNeu(); } }) : null);
     textBox.append(h('section', { class: 'abschnitt' }, kopf,
       a.inhalt ? h('div', { class: 'md' }, markdownKnoten(a.inhalt, kontext)) : (sa.bearbeiten ? h('p', { class: 'blass klein', text: 'leer' }) : null)));
@@ -4128,6 +4213,7 @@ function kopfAnzeige(s, sa) {
 
 /** Formular für Titel, Name, Gruppe, Tags, Felder, Tätigkeiten und Prüfdatum */
 function kopfFormular(s, sa) {
+  setTimeout(() => { const el = sa.fokusFeld && document.querySelector(sa.fokusFeld); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } sa.fokusFeld = null; }, 60);
   const vorlage = vorlageFuer(s.gruppe);
   const felder = JSON.parse(JSON.stringify(s.felder || []));
   const taetigkeiten = JSON.parse(JSON.stringify(s.taetigkeiten || []));
@@ -4141,11 +4227,22 @@ function kopfFormular(s, sa) {
   const felderBox = h('div', { class: 'zeilen' });
   const taetBox = h('div', { class: 'zeilen' });
   const vorschlagBox = h('div', { class: 'chips' });
+  const feldVorschlagBox = h('div', { class: 'chips' });
+  // Aus einer Lückenliste geöffnet: das fehlende Feld bzw. die Tätigkeit gleich anlegen
+  const fokus = sa.fokus; sa.fokus = null;
+  if (fokus === 'Familie' && !felder.some(f => /^famili/i.test(f.name))) felder.unshift({ name: 'Familie', wert: '' });
+  if (fokus === 'Ernte' && !taetigkeiten.some(t => /ernte/i.test(t.name))) taetigkeiten.push({ name: 'Ernte', monate: [] });
+  if (fokus) sa.fokusFeld = fokus === 'Familie' ? '[data-feld="Familie"]' : '.taet-zeile:last-child .monat-chip';
 
-  const felderZeichnen = () => felderBox.replaceChildren(...felder.map((f, i) => h('div', { class: 'feld-zeile' },
-    h('input', { value: f.name, 'aria-label': 'Feldname', placeholder: 'Feld', oninput: ev => { f.name = ev.target.value; } }),
-    h('input', { value: f.wert, 'aria-label': 'Wert', placeholder: 'Wert', oninput: ev => { f.wert = ev.target.value; } }),
-    h('button', { type: 'button', class: 'knopf-text klein', text: 'Entfernen', onclick: () => { felder.splice(i, 1); felderZeichnen(); } }))));
+  const felderZeichnen = () => {
+    felderBox.replaceChildren(...felder.map((f, i) => h('div', { class: 'feld-zeile' },
+      h('input', { value: f.name, 'aria-label': 'Feldname', placeholder: 'Feld', oninput: ev => { f.name = ev.target.value; } }),
+      h('input', { value: f.wert, 'aria-label': 'Wert ' + f.name, placeholder: 'Wert', 'data-feld': f.name, oninput: ev => { f.wert = ev.target.value; } }),
+      h('button', { type: 'button', class: 'knopf-text klein', text: 'Entfernen', onclick: () => { felder.splice(i, 1); felderZeichnen(); } }))));
+    // Felder der Vorlage, bei Lebewesen immer auch "Familie", die hier noch fehlen
+    const fehlend = [...new Set([...(vorlage?.felder || []), ...(s.typ === 'art' ? ['Familie'] : [])])].filter(nm => !felder.some(f => f.name.trim().toLowerCase() === nm.toLowerCase()));
+    feldVorschlagBox.replaceChildren(...fehlend.map(nm => h('button', { type: 'button', class: 'chip', text: '+ ' + nm, onclick: () => { felder.push({ name: nm, wert: '' }); felderZeichnen(); felderBox.querySelector(`[data-feld="${nm}"]`)?.focus(); } })));
+  };
   const taetZeichnen = () => {
     taetBox.replaceChildren(...taetigkeiten.map((t, i) => h('div', { class: 'taet-zeile' },
       h('div', { class: 'taet-kopf' },
@@ -4182,7 +4279,7 @@ function kopfFormular(s, sa) {
     h('label', {}, 'Gruppe', gruppe),
     h('label', {}, 'Tags, mit Komma getrennt', h('div', { class: 'suchfeld' }, tags, tagsBox)),
     h('label', {}, 'Zuletzt geprüft', geprueft),
-    h('h3', { text: 'Felder' }), felderBox,
+    h('h3', { text: 'Felder' }), felderBox, feldVorschlagBox,
     h('button', { type: 'button', class: 'knopf', text: 'Feld hinzufügen', onclick: () => { felder.push({ name: '', wert: '' }); felderZeichnen(); } }),
     h('h3', { text: 'Tätigkeiten im Jahr' }),
     h('p', { class: 'hilfe', text: 'Frei benannt, z. B. Aussaat, Ernte, Blüte, Fruchtkörper. Monate antippen.' }),
@@ -4191,6 +4288,30 @@ function kopfFormular(s, sa) {
     h('div', { class: 'knoepfe' },
       h('button', { type: 'button', class: 'knopf', text: 'Abbrechen', onclick: () => { sa.kopf = false; tafelNeu(); } }),
       h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'kopf-speichern', text: 'Speichern', onclick: speichern })));
+}
+
+/* Abschnitte verschieben: ein Abschnitt wandert samt Unterabschnitten an seinem Nachbarn gleicher
+   Ebene vorbei, aber nie aus seinem übergeordneten Abschnitt hinaus. */
+const abschnittEnde = (a, i) => { let e = i + 1; while (e < a.length && a[e].ebene > a[i].ebene) e++; return e; };
+function abschnittNachbar(a, i, richtung) {
+  if (richtung < 0) { let j = i - 1; while (j >= 0 && a[j].ebene > a[i].ebene) j--; return j >= 0 && a[j].ebene === a[i].ebene ? j : -1; }
+  const e = abschnittEnde(a, i);
+  return e < a.length && a[e].ebene === a[i].ebene ? e : -1;
+}
+async function abschnittVerschieben(s, schluessel, richtung) {
+  // Über den Schlüssel (Pfad der Überschriften) statt der Position: zweimal schnell tippen bleibt richtig
+  await seiteAendern(s.id, n => {
+    const tt = abschnitteAus(n.text), a = tt.abschnitte;
+    const i = abschnittSchluessel(a).indexOf(schluessel);
+    if (i < 0) return;
+    const j = abschnittNachbar(a, i, richtung);
+    if (j < 0) return;
+    const [von, bis] = richtung < 0 ? [j, i] : [i, j];        // erster Block [von, bis), zweiter [bis, Ende)
+    const ende = abschnittEnde(a, bis);
+    tt.abschnitte = [...a.slice(0, von), ...a.slice(bis, ende), ...a.slice(von, bis), ...a.slice(ende)];
+    n.text = textAus(tt);
+  });
+  tafelNeu();
 }
 
 /** Formular für einen Abschnitt (i = -1: Einleitung) */
@@ -4311,7 +4432,20 @@ function ortKopfAnzeige(o, sa) {
   const kinder = orteIn(o.id);
   if (kinder.length) box.append(zeile('Enthält', 'ort-enthaelt', ...kinder.flatMap((x, i) => [i ? ', ' : '', ortLink(x)])));
   const k = ortKoordinaten(o);
-  box.append(zeile('Koordinaten', 'ort-koord', k ? koordText(k) + (hatOrt(o.koordinaten) ? '' : ' (vom übergeordneten Ort)') : 'keine; der Ort erscheint nicht auf der Karte'));
+  const messen = h('button', { type: 'button', class: 'knopf', id: 'ort-hier-messen', text: hatOrt(o.koordinaten) ? 'Neu messen' : 'Hier messen', onclick: () => {
+    if (!('geolocation' in navigator)) { meldung('Dieses Gerät meldet keinen Standort.'); return; }
+    messen.disabled = true; messen.textContent = 'Misst …';
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const neu = { lat: Number(pos.coords.latitude.toFixed(6)), lon: Number(pos.coords.longitude.toFixed(6)), genauigkeit_m: Math.round(pos.coords.accuracy) };
+      await seiteAendern(o.id, n => { n.koordinaten = neu; });
+      meldung(`Koordinaten gespeichert (±${neu.genauigkeit_m} m).`); tafelNeu(); allesZeichnen();
+    }, () => { messen.disabled = false; messen.textContent = 'Hier messen'; meldung('Kein Standort verfügbar. Trag die Koordinaten von Hand ein.', 5000); },
+    { enableHighAccuracy: true, timeout: 30000, maximumAge: 30000 });
+  } });
+  box.append(h('div', { class: 'kopf-zeile', id: 'ort-koord' }, h('span', { class: 'kopf-label', text: 'Koordinaten' }),
+    h('span', {}, k ? koordText(k) + (hatOrt(o.koordinaten) ? '' : ' (vom übergeordneten Ort)') : 'keine; der Ort erscheint nicht auf der Karte'),
+    h('div', { class: 'koord-knoepfe' }, messen,
+      h('button', { type: 'button', class: 'knopf-text', id: 'ort-von-hand', text: 'Von Hand eintragen', onclick: () => { sa.bearbeiten = true; sa.kopf = true; tafelNeu(); } }))));
   const arten = artenAmOrt(o);
   box.append(zeile('Arten hier', 'ort-arten', ...(arten.length ? [h('span', { class: 'ort-arten' }, arten.map(artLink))] : [h('span', { class: 'blass klein', text: 'noch keine im Text verlinkt oder hier beobachtet' })])));
   if ((o.tags || []).length) box.append(zeile('Tags', 'ort-tags', h('span', { class: 'eintrag-tags' }, o.tags.map(t => h('span', { text: '#' + t })))));
@@ -4504,9 +4638,12 @@ function fotoBlock(s, sa) {
     if (m.typ !== 'foto') continue;
     const img = h('img', { alt: 'Foto', loading: 'lazy' });
     db.holen('medien', m.id).then(g => { const u = g && urlFuer(g); if (u) img.src = u; }).catch(() => {});
+    const istTitel = titelbildVon(s) === m.id;
     box.append(h('div', { class: 'medium' }, img, sa.bearbeiten ? h('button', { type: 'button', class: 'weg', text: 'Entfernen', onclick: async () => {
-      await seiteAendern(s.id, n => { n.medien = n.medien.filter(x => x.id !== m.id); }); tafelNeu();
-    } }) : null));
+      await seiteAendern(s.id, n => { n.medien = n.medien.filter(x => x.id !== m.id); if (n.titelbild === m.id) n.titelbild = null; }); tafelNeu();
+    } }) : null,
+    sa.bearbeiten ? h('button', { type: 'button', class: 'titelbild-knopf', 'aria-pressed': String(istTitel), 'data-medium': m.id, text: istTitel ? 'Titelbild' : 'Als Titelbild',
+      onclick: async () => { await seiteAendern(s.id, n => { n.titelbild = m.id; }); tafelNeu(); } }) : null));
   }
   if (sa.bearbeiten) {
     const eingabe = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, id: 'seite-foto-eingabe', onchange: async ev => {
