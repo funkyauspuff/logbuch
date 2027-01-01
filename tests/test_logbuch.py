@@ -1429,3 +1429,131 @@ def test_auswahllisten_vorschlaege_beim_tippen(geraet):
     expect(p.locator("#seite-listen")).to_contain_text("Lehmig")
     listen = p.evaluate("id => zustand.seiten.get(id).listen", thymian)
     assert listen == [{"name": "Indikator", "werte": ["Volle Sonne", "Lehmig"]}]
+
+
+# ---------------------------------------------------------------- Gliederung
+
+def test_relative_ebenen_und_inhaltsverzeichnis_immer(geraet):
+    a = geraet("Ada")
+    p = a.page
+    # Wie beim Austern-Seitling aus Notion: alles beginnt bei ##, "Lebensraum" ist leer
+    text = "## Aussehen\n\n### Hut\n\nMuschelförmig\n\n## Lebensraum\n\n## Klima\n\n### Im Ökosystem\n\nTotholz\n\n### Kultursubstrat\n\nStroh\n"
+    sid = seite_mit_feldern(p, "Pilz", "Pleurotus ostreatus", text=text)
+    p.evaluate("id => seiteOeffnen(id)", sid)
+    expect(p.locator("#seite-inhalt a")).to_have_count(5)             # auch Ebene 3; das leere "Lebensraum" fehlt beim Lesen
+    expect(p.locator("#seite-inhalt li.ebene-1")).to_have_count(2)      # ## zählt als oberste Ebene
+    expect(p.locator('.abschnitt-kopf.ebene-1 h3', has_text="Aussehen")).to_have_count(1)
+    expect(p.locator('.abschnitt-kopf.ebene-2 h4', has_text="Hut")).to_have_count(1)
+    # Klima samt Unterabschnitten unter Lebensraum einrücken
+    p.click("#seite-bearbeiten")
+    p.locator('[data-abschnitt="Klima"]').click()
+    expect(p.locator("#a-ebene")).to_have_value("1")
+    p.select_option("#a-ebene", "2")
+    expect(p.locator("#a-mit-unter")).to_be_checked()
+    p.click("#abschnitt-speichern")
+    expect(p.locator('[data-abschnitt="Klima"]')).to_be_visible()
+    reihe = [z for z in p.evaluate("id => zustand.seiten.get(id).text", sid).split("\n") if z.startswith("#")]
+    assert reihe == ["# Aussehen", "## Hut", "# Lebensraum", "## Klima", "### Im Ökosystem", "### Kultursubstrat"], reihe
+    p.click("#seite-bearbeiten")
+    expect(p.locator('.abschnitt-kopf.ebene-1 h3', has_text="Lebensraum")).to_be_visible()  # jetzt mit Inhalt darunter
+    # Auch eine Seite mit nur einem Abschnitt hat ein Verzeichnis
+    eins = seite_mit_feldern(p, "Zusammenhänge", "Kurz", text="# Nur einer\n\nText\n")
+    p.evaluate("id => seiteOeffnen(id)", eins)
+    expect(p.locator("#seite-inhalt a")).to_have_count(1)
+
+
+def test_abschnitt_darunter_einfuegen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    sid = seite_mit_feldern(p, "Zusammenhänge", "Wurmkompost", text="# Würmer\n\nRote\n\n## Arten\n\nEisenia\n\n# Futter\n\nKaffeesatz\n")
+    p.evaluate("id => seiteOeffnen(id)", sid)
+    p.click("#seite-bearbeiten")
+    p.locator('[data-darunter="Würmer"]').click()
+    p.fill("#a-titel", "Pflege")
+    p.click("#abschnitt-speichern")
+    expect(p.locator('[data-abschnitt="Pflege"]')).to_be_visible()
+    reihe = [z for z in p.evaluate("id => zustand.seiten.get(id).text", sid).split("\n") if z.startswith("#")]
+    assert reihe == ["# Würmer", "## Arten", "# Pflege", "# Futter"], reihe
+
+
+def test_vorlage_ziehen_und_einfuegen(geraet):
+    a = geraet("Ada")
+    p = a.page
+    # Pflanzen-Vorlage hat jetzt gute und schlechte Nachbarn unter Nachbarschaft
+    titel = p.evaluate("vorlageFuer('Pflanze').ueberschriften.map(u => u.ebene + ' ' + u.titel)")
+    k = titel.index("2 Nachbarschaft")
+    assert titel[k + 1:k + 3] == ["3 Gute Nachbarn", "3 Schlechte Nachbarn"]
+    p.click("#reiter-gelesen")
+    p.click("#g-vorlagen")
+    p.locator(".eintrag", has_text="Zusammenhänge").click()
+    zeilen = p.locator(".vorlage-zeile")
+    expect(zeilen).to_have_count(1)
+    # "+" fügt direkt darunter ein
+    zeilen.first.locator(".einfuegen").click()
+    expect(zeilen).to_have_count(2)
+    expect(zeilen.nth(1).locator("input")).to_be_focused()
+    zeilen.nth(1).locator("input").fill("Beobachtungen")
+    zeilen.first.locator(".einfuegen").click()
+    zeilen.nth(1).locator("input").fill("Hintergrund")
+    werte = lambda: [zeilen.nth(i).locator("input").input_value() for i in range(zeilen.count())]
+    assert werte() == ["Quellen", "Hintergrund", "Beobachtungen"]
+    # Ziehen: "Quellen" nach ganz unten
+    griff = zeilen.first.locator(".griff").bounding_box()
+    ziel = zeilen.nth(2).bounding_box()
+    p.mouse.move(griff["x"] + griff["width"] / 2, griff["y"] + griff["height"] / 2)
+    p.mouse.down()
+    p.mouse.move(griff["x"] + griff["width"] / 2, ziel["y"] + ziel["height"] * 0.8, steps=8)
+    p.mouse.up()
+    assert werte() == ["Hintergrund", "Beobachtungen", "Quellen"]
+    # Pfeiltasten am Griff
+    zeilen.nth(1).locator(".griff").focus()
+    p.keyboard.press("ArrowUp")
+    assert werte() == ["Beobachtungen", "Hintergrund", "Quellen"]
+    expect(zeilen.first.locator(".griff")).to_be_focused()
+
+
+def test_vorlage_pflanze_wird_einmal_nachgeruestet(geraet):
+    a = geraet("Ada")
+    r = a.page.evaluate("""async () => {
+      // Zustand wie auf einem Gerät mit älterer Vorlage
+      const v = vorlageFuer('Pflanze');
+      const alt = { ...v, ueberschriften: v.ueberschriften.filter(u => !/nachbarn$/i.test(u.titel)) };
+      await db.setzen('vorlagen', alt); zustand.vorlagen.set(alt.id, alt);
+      await einstellungSetzen('anpassungen', []);
+      await vorlagenNachruesten(); await vorlagenNachruesten();
+      const nachher = vorlageFuer('Pflanze').ueberschriften.map(u => u.titel);
+      // Wer sie danach selbst entfernt, bekommt sie nicht wieder
+      const ohne = { ...vorlageFuer('Pflanze'), ueberschriften: vorlageFuer('Pflanze').ueberschriften.filter(u => !/nachbarn$/i.test(u.titel)) };
+      await db.setzen('vorlagen', ohne); zustand.vorlagen.set(ohne.id, ohne);
+      await vorlagenNachruesten();
+      return { gute: nachher.filter(t => t === 'Gute Nachbarn').length, danach: vorlageFuer('Pflanze').ueberschriften.some(u => u.titel === 'Gute Nachbarn') }; }""")
+    assert r == {"gute": 1, "danach": False}
+
+
+def test_ebenen_wie_in_der_vorlage(geraet):
+    """Notion-Seite mit leerer Oberüberschrift auf gleicher Ebene wie ihre gedachten Kinder."""
+    a = geraet("Ada")
+    text = "## Aussehen\nbraun\n### Hut\nrund\n## Lebensraum\n## Klima\nmild\n### Im Ökosystem\nzersetzt Holz\n### Mein Zusatz\nnotiert\n## Quellen\nBuch"
+    sid = seite_per_js(a.page, "Pilz", "Pleurotus testus")
+    a.page.evaluate("async ([id, t]) => { await seiteAendern(id, n => { n.text = t; }); }", [sid, text])
+    a.page.evaluate("id => seiteOeffnen(id)", sid)
+    expect(a.page.locator("#seite-inhalt li", has_text="Lebensraum")).to_have_count(0)
+    a.page.click("#seite-bearbeiten")
+    # Klima ist vorhanden, also nicht als fehlend angeboten – nur Stiel usw.
+    expect(a.page.locator(".abschnitt-werkzeug .chip", has_text="Klima")).to_have_count(0)
+    expect(a.page.locator(".abschnitt-werkzeug .chip", has_text="Stiel")).to_have_count(1)
+    expect(a.page.locator("#ebenen-hinweis")).to_contain_text("„Klima“ als Unterabschnitt")
+    a.page.click("#ebenen-angleichen")
+    expect(a.page.locator("#ebenen-angleichen")).to_have_count(0)
+    neu = a.page.evaluate("id => zustand.seiten.get(id).text", sid)
+    assert [z for z in neu.split("\n") if z.startswith("#")] == [
+        "# Aussehen", "## Hut", "# Lebensraum", "## Klima", "## Im Ökosystem", "### Mein Zusatz", "# Quellen"]
+    # Fehlende Vorlage-Überschrift landet an ihrem Platz: Stiel nach Hut, Kultursubstrat hinter Im Ökosystem samt Zusatz
+    a.page.locator(".abschnitt-werkzeug .chip", has_text="Stiel").click()
+    a.page.locator(".abschnitt-werkzeug .chip", has_text="Kultursubstrat").click()
+    expect(a.page.locator(".abschnitt-werkzeug .chip", has_text="Kultursubstrat")).to_have_count(0)
+    neu = a.page.evaluate("id => zustand.seiten.get(id).text", sid)
+    assert [z for z in neu.split("\n") if z.startswith("#")][:8] == [
+        "# Aussehen", "## Hut", "## Stiel", "# Lebensraum", "## Klima", "## Im Ökosystem", "### Mein Zusatz", "## Kultursubstrat"]
+    a.page.evaluate("id => { tafel.stapel.length = 0; seiteOeffnen(id); }", sid)
+    expect(a.page.locator("#seite-inhalt li", has_text="Lebensraum")).to_have_count(1)

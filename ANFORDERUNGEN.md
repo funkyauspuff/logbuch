@@ -241,7 +241,22 @@ Rückmeldungen nach dem Import des Notion-Exports, umgesetzt:
   vorhandenen Werts („lehmig“ statt „Lehmig“) wählt den vorhandenen statt einer Doppelung.
 - P9. Fotos im Text: „Foto einfügen“ beim Bearbeiten eines Abschnitts setzt ein vorhandenes oder
   neues Foto an die Stelle des Cursors. Der Notion-Import lässt Bilder jetzt an ihrer Stelle.
-- P10. Inhaltsverzeichnis oben ab drei Abschnitten; beim Hochscrollen unterhalb erscheint „↑ Inhalt“.
+- P10. Inhaltsverzeichnis oben; beim Hochscrollen unterhalb erscheint „↑ Inhalt“.
+- P11. Inhaltsverzeichnis auf jeder Seite mit Abschnitten, mit allen drei Ebenen, einklappbar.
+  Beim Bearbeiten zeigt es auch leere Abschnitte.
+- P12. Überschriftenebenen sind deutlich unterscheidbar (Abschnitt groß mit Linie darüber,
+  Unterabschnitt mit Randstrich, Unter-Unterabschnitt als kleine Versalzeile, Inhalt eingerückt).
+  Ebenen zählen relativ zur flachsten Überschrift der Seite, damit Notion-Seiten, die bei `##`
+  beginnen, richtig gegliedert sind. Eine leere Oberüberschrift erscheint, sobald darunter etwas steht.
+- P13. Gliederung bearbeiten: „+“ neben jeder Überschrift fügt darunter einen Abschnitt gleicher
+  Ebene ein. Beim Ändern der Ebene wandern die Unterabschnitte mit (abschaltbar). Weicht die
+  Gliederung von der Vorlage ab, bietet „Ebenen wie in der Vorlage“ an, sie anzugleichen; nur
+  Ebenen ändern sich, die vorige Fassung bleibt im Verlauf. Fehlende Vorlagenüberschriften werden
+  nach Titel erkannt und an ihrem Platz eingefügt.
+- P14. Vorlagen-Editor: Zeilen per Griff ziehen (oder mit den Pfeiltasten am Griff verschieben),
+  „+“ fügt direkt darunter ein, Entfernen steht abgesetzt ganz rechts. Die Vorlage Pflanze hat unter
+  „Nachbarschaft“ jetzt „Gute Nachbarn“ und „Schlechte Nachbarn“; vorhandene Vorlagen bekommen sie
+  einmalig nachgetragen, wenn sie fehlen.
 
 ## Vorschlag für neue Vorlagen
 
