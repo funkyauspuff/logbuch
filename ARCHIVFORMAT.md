@@ -148,18 +148,19 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
 | `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. Die Ebenen gelten relativ zur flachsten Überschrift der Seite (eine Seite nur aus `##` und `###` ist genauso gegliedert wie eine aus `#` und `##`). `[[Titel]]` verweist auf eine andere Seite. `![Text](medien/<id>)` zeigt ein Foto der Seite an dieser Stelle. Listenpunkte mit `[ ]` oder `[x]` (`- [ ] Erde holen`) sind Aufgaben zum Abhaken. |
 | `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
-| `medien` | Fotos und Dateien der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Fotos optional mit `datum` (Aufnahme- oder Hinzufügedatum, für die Fotoreihe) und `ungefaehr: true`, wenn das Datum nur geschätzt ist (z. B. aus einer Überschrift „Mai 2024“ beim Notion-Import). Dateien (`typ: "datei"`, z. B. PDF) haben zusätzlich `name`, den ursprünglichen Dateinamen; im Archiv behalten sie dessen Endung. |
+| `medien` | Fotos und Dateien der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Fotos optional mit `datum` (Aufnahme- oder Hinzufügedatum, für die Fotoreihe) und `ungefaehr: true`, wenn das Datum nur geschätzt ist (z. B. aus einer Überschrift „Mai 2024“ beim Notion-Import). `plan: true` kennzeichnet einen Lageplan eines Ortes (etwa eine Zeichnung mit nummerierten Töpfen); aktuell ist der mit dem neuesten `datum`, frühere bleiben erhalten. Dateien (`typ: "datei"`, z. B. PDF) haben zusätzlich `name`, den ursprünglichen Dateinamen; im Archiv behalten sie dessen Endung. |
 | `listen` | Optional: Auswahllisten `{name, werte}`, z. B. `{"name": "Standort", "werte": ["Halbschatten"]}`. Angebotene Werte einer Liste sind die aus den Vorlagen und alle, die auf irgendeiner Seite vorkommen. |
 | `status`, `beginn`, `ende` | Nur bei Projekten: `"geplant"`, `"aktiv"`, `"pausiert"` oder `"abgeschlossen"`; Daten als JJJJ-MM-TT oder `null`. |
 | `verknuepft` | Nur bei Projekten: ids verknüpfter Orte und Seiten. Verweise `[[Titel]]` im Text zählen ebenfalls. |
 | `titelbild` | Optional: id des Fotos aus `medien`, das oben auf der Seite steht. Fehlt es, gilt das erste Foto. |
 | `lage` | Nur bei Orten: `"draussen"` oder `"drinnen"`. |
+| `bereich` | Nur bei Orten, optional: `"eigen"` (eigener Garten, zu Hause) oder `"auswaerts"`. Fehlt er, gilt der des übergeordneten Ortes; sonst ist er offen. Den Ort „Eigener Garten“, den das Einsetzen eines Lageplans anbietet, legt die App mit der festen id `ort-eigener-garten` an, damit er auf zwei Geräten derselbe ist. |
 | `koordinaten` | Nur bei Orten: `null` oder `{lat, lon, genauigkeit_m}`. Fehlen sie, gilt die Stelle des übergeordneten Ortes. |
 | `in` | Nur bei Orten: id des übergeordneten Ortes (z. B. ein Topf auf der Terrasse) oder `null`. |
 | `erstellt`, `geaendert`, `autor`, `bearbeitet_von` | wie bei Einträgen. |
 | `fassung` | UUID dieses Standes; jede Änderung bekommt eine neue. |
 | `vorfahren` | ids früherer Stände (die letzten 1000). |
-| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `koordinaten`, `in`, `titelbild`, `listen`, `status`, `beginn`, `ende`, `verknuepft`. |
+| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `bereich`, `koordinaten`, `in`, `titelbild`, `listen`, `status`, `beginn`, `ende`, `verknuepft`. |
 | `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
 | `geloescht` | Grabstein wie bei Einträgen. |
 
@@ -224,7 +225,7 @@ Pflanzenfamilien aus `Tags` stehen im Feld `Familie`, die Verknüpfung zu Töpfe
    beide; beide Ausgangsfassungen bleiben im `verlauf`.
 8. Vorlagen: Die neuere (`geaendert`) gewinnt.
 9. Zuordnung der Tätigkeiten: Die neuere (`geaendert`) gewinnt als Ganzes.
-10. Bekannte Orte werden wie Seiten zusammengeführt (Regel 7); `lage`, `koordinaten` und `in`
+10. Bekannte Orte werden wie Seiten zusammengeführt (Regel 7); `lage`, `bereich`, `koordinaten` und `in`
     sind Teil der Fassung. `ort_seite` eines Eintrags kommt mit der neueren Fassung des Eintrags.
 11. Projekte werden wie Seiten zusammengeführt; `verknuepft` und `listen` werden beim
     Zusammenführen zweier Fassungen vereinigt, `projekte` eines Eintrags als Menge wie `arten`.

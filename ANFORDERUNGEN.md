@@ -258,6 +258,24 @@ Rückmeldungen nach dem Import des Notion-Exports, umgesetzt:
   „Nachbarschaft“ jetzt „Gute Nachbarn“ und „Schlechte Nachbarn“; vorhandene Vorlagen bekommen sie
   einmalig nachgetragen, wenn sie fehlen.
 
+Beim ersten Herumgehen mit den Seiten (1. Januar 2027, nachmittags):
+
+- P15. Bilder im Vollbild: Antippen öffnet jedes Foto (im Text, Fotoleiste, Titelbild, Fotoreihe,
+  Lageplan, Editor) im Original, nicht als Vorschau. Zwei Finger oder Mausrad zoomen, Doppeltipp
+  zoomt auf die Stelle, Ziehen verschiebt; Wischen oder Pfeiltasten blättern durch die Bilder der
+  Seite. Schließen mit ✕, Escape, der Zurück-Taste oder einem Tipp neben das Bild. Aus der Fotoreihe
+  eines Ortes führt „Beobachtung öffnen“ weiter.
+- P16. Orte nach Bereich: **Eigener Garten** und **Auswärts** (Drinnen bleibt eigene Gruppe).
+  Unterorte erben den Bereich. Orte ohne Bereich stehen oben auf der Startseite mit „Garten“ und
+  „Auswärts“ zum Antippen und „Alle zum eigenen Garten“. Die App ordnet nie selbst zu; neue Orte
+  übernehmen den zuletzt gewählten Bereich als Vorschlag. Abgeleitete Tags `eigener-garten`, `auswaerts`.
+- P17. Lageplan: eine Zeichnung oder ein Foto mit nummerierten Töpfen, in voller Auflösung (erst über
+  4096 px verkleinert). Er hängt an einem Ort (angeboten: ein neuer Ort „Eigener Garten“), verlinkt
+  aber keine Töpfe, weil die umziehen. Ein neuer Plan ersetzt den alten; frühere bleiben mit Datum.
+  Der aktuelle steht oben in der Gruppe „Eigener Garten“, und jeder Ort im Garten hat „Lageplan“,
+  um zu sehen, an welchem Topf man steht. Pläne stehen nicht in Fotoreihe und Fotoleiste und werden
+  nie von selbst Titelbild.
+
 ## Vorschlag für neue Vorlagen
 
 **Vogel:** Aussehen (Männchen, Weibchen, Jungvogel) · Stimme und Rufe · Lebensraum · Nahrung ·
@@ -294,6 +312,7 @@ mit Stand) · Mögliche Verwechslungen · Quellen
    veraltet sind; mit Anhangtyp „Datei“ – *umgesetzt am 31. Dezember 2026*
 5. **Projekte mit Checklisten** (H) – *umgesetzt am 1. Januar 2027*, zusammen mit Auswahllisten,
    Fotos im Text und Inhaltsverzeichnis (P7–P10)
+6. **Gliederung** (P11–P14) und **Garten und Bilder** (P15–P17) – *umgesetzt am 1. Januar 2027*
 
 ## Entscheidungen
 
