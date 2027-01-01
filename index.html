@@ -480,6 +480,13 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .ort-zeile .ort-pfeil { color: var(--blass); }
 .ort-aktionen { margin: 4px 0 14px; }
 .ort-arten { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.ort-frueher { display: block; margin-top: 4px; font-size: .85rem; color: var(--blass); }
+.ort-frueher .seitenlink { color: var(--blass); }
+.arten-knoepfe { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.bestand-liste { display: grid; gap: 2px; margin: 6px 0; }
+.bestand-zeile { padding: 6px 4px; border-bottom: 1px solid var(--linie); }
+.nicht-mehr { color: var(--blass); }
+.listen-werte a.seitenlink { border: 1px solid var(--moos); border-radius: 999px; padding: 1px 9px; font-size: .85rem; text-decoration: none; }
 .zeitleiste { display: grid; gap: 16px; }
 .zeit-gruppe { display: grid; gap: 6px; }
 .zeit-gruppe h4 { font-family: var(--f-titel); font-size: 1.1rem; margin: 0; }
@@ -522,6 +529,8 @@ li.aufgabe.erledigt > span { color: var(--blass); text-decoration: line-through;
 .status-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .listen-werte { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .listen-werte span { border: 1px solid var(--linie); border-radius: 999px; padding: 1px 9px; font-size: .85rem; }
+.chip.chip-erwaehnt { border-style: dashed; border-color: var(--moos); }
+.liste-erwaehnt { margin: 2px 0 4px; }
 .liste-zeile { display: grid; gap: 6px; padding: 8px 0; border-top: 1px solid var(--linie); }
 .reihe-neu { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .inhalt-nav { border: 1px solid var(--linie); border-radius: var(--r); padding: 10px 14px; margin: 8px 0 4px; background: var(--blatt); }
@@ -1081,6 +1090,9 @@ ISO-6709-Koordinaten) unkenntlich gemacht, WebM bleibt unverändert.
 | `arten` | Optional: ids von Seiten aus `seiten`, mit denen die Beobachtung verknüpft ist (z. B. die beobachtete Art). |
 | `markierung` | Optional `true`: Der Eintrag ist eine schnelle Markierung einer Art („hier gesehen“), oft ohne Text. |
 | `arten_namen` | Optional, nur zum Lesen: Namen der verknüpften Arten. Wird beim Import ignoriert. |
+| `nicht_mehr` | Optional: ids von Arten, die an diesem bekannten Ort (`ort_seite`) nicht mehr da sind. Was eine Art „jetzt“ an einem Ort ist, ergibt der jüngste Eintrag: `arten` heißt da, `nicht_mehr` heißt weg; Verweise im Text des Ortes zählen nur, solange nichts anderes eingetragen ist. Beim Zusammenführen zweier Fassungen wie `arten` vereinigt. |
+| `nicht_mehr_namen` | Optional, nur zum Lesen: Namen dazu. Wird beim Import ignoriert. |
+| `bestand` | Optional `true`: Bestandsaufnahme – `arten` enthält alle Arten, die zu diesem Zeitpunkt am Ort gesehen wurden. Ohne `bestand` stehen in `arten` nur neu oder wieder gesehene. |
 | `ort_seite` | Optional: id des bekannten Ortes (eine Seite mit `typ: "ort"`), an dem beobachtet wurde. Unabhängig von `ort`, das die gemessenen Koordinaten enthält. |
 | `ort_seite_name` | Optional, nur zum Lesen: Name dieses Ortes. Wird beim Import ignoriert. |
 | `projekte` | Optional: ids der Projekte (Seiten mit `typ: "projekt"`), denen die Beobachtung zugeordnet ist. |
@@ -1436,6 +1448,8 @@ const tagNorm = t => String(t || '').trim().replace(/^#+/, '').toLowerCase().rep
 function abgeleiteteTagsEintrag(e) {
   const tags = new Set(['beobachtung']);
   if (e.markierung) tags.add('markierung');
+  if ((e.nicht_mehr || []).length) tags.add('nicht-mehr-da');
+  if (e.bestand) tags.add('bestand');
   const o = ortVon(e.ort_seite);
   if (o) {
     tags.add('ort'); tags.add(tagNorm(o.titel));
@@ -1465,13 +1479,23 @@ function tagsSeite(s) {
   return tags;
 }
 const filterAktiv = () => !!zustand.filter.text.trim() || zustand.filter.tags.size > 0;
+/**
+ * Passen die Tags t zum Filter? Werte derselben Auswahlliste (gehölze:buche, gehölze:eiche) genügen
+ * einzeln – „an Buche oder Eiche“ –, alle anderen Tags müssen zusammen zutreffen.
+ */
+function tagsPassen(filter, t) {
+  const gruppen = new Map();
+  for (const x of filter) { const i = x.indexOf(':'); const k = i > 0 ? x.slice(0, i + 1) : x; gruppen.set(k, [...(gruppen.get(k) || []), x]); }
+  for (const l of gruppen.values()) if (!l.some(x => t.has(x))) return false;
+  return true;
+}
 
 /** Seiten in Gelesen, gefiltert mit der Suche der Startseite */
 function startSeitenGefiltert() {
   const q = zustand.filter.text.trim().toLowerCase();
   const tags = [...zustand.filter.tags];
   return sichtbareSeiten()
-    .filter(s => { const t = tagsSeite(s); return tags.every(x => t.has(x)); })
+    .filter(s => tagsPassen(tags, tagsSeite(s)))
     .filter(s => !q || [s.titel, s.name, s.gruppe, (s.tags || []).join(' '), s.text].join(' ').toLowerCase().includes(q))
     .sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
 }
@@ -1504,7 +1528,7 @@ function gefilterteEintraege() {
   const q = zustand.filter.text.trim().toLowerCase();
   const tags = [...zustand.filter.tags];
   return sichtbare()
-    .filter(e => { if (!tags.length) return true; const t = tagsEintrag(e); return tags.every(x => t.has(x)); })
+    .filter(e => !tags.length || tagsPassen(tags, tagsEintrag(e)))
     .filter(e => !q || [e.beobachtung, e.deutung, e.ort?.name, (e.tags || []).join(' '), e.wetter?.text, e.autor, artenNamen(e.arten).join(' ')]
       .join(' ').toLowerCase().includes(q))
     .sort((a, b) => zeitWert(b.zeitpunkt) - zeitWert(a.zeitpunkt));
@@ -1837,9 +1861,11 @@ function eintragKarte(e) {
         e.ort?.name ? h('span', { class: 'eintrag-ort', text: e.ort.name }) : null,
         h('time', { datetime: e.zeitpunkt, text: datumText(e.zeitpunkt) })),
       artenNamen(e.arten).length ? h('div', { class: 'eintrag-arten' },
-        e.markierung && !e.beobachtung ? h('span', { class: 'blass', text: 'Markiert:' }) : null,
+        e.bestand ? h('span', { class: 'blass', text: 'Bestand:' }) : e.markierung && !e.beobachtung ? h('span', { class: 'blass', text: 'Markiert:' }) : null,
         (e.arten || []).map(id => zustand.seiten.get(id)).filter(x => x && !x.geloescht)
           .map(x => h('span', {}, h('span', { class: x.typ === 'art' ? 'wiss' : '', text: x.titel }), deName(x) ? ' · ' + deName(x) : ''))) : null,
+      artenNamen(e.nicht_mehr).length ? h('div', { class: 'eintrag-arten nicht-mehr' }, h('span', { text: 'Nicht mehr da:' }),
+        (e.nicht_mehr || []).map(id => zustand.seiten.get(id)).filter(x => x && !x.geloescht).map(x => h('span', { class: 'wiss', text: x.titel }))) : null,
       e.beobachtung ? h('p', { class: 'eintrag-beob', text: e.beobachtung }) : null,
       e.deutung ? h('p', { class: 'eintrag-deut', text: 'Deutung: ' + e.deutung }) : null,
       (e.tags || []).length ? h('div', { class: 'eintrag-tags' }, e.tags.map(t => h('span', { text: '#' + t }))) : null,
@@ -1970,7 +1996,7 @@ function orteGefiltert() {
   const q = zustand.filter.text.trim().toLowerCase();
   const tags = [...zustand.filter.tags];
   return sichtbareOrte()
-    .filter(o => { if (!tags.length) return true; const t = tagsOrt(o); return tags.every(x => t.has(x)); })
+    .filter(o => !tags.length || tagsPassen(tags, tagsOrt(o)))
     .filter(o => !q || [o.titel, (o.tags || []).join(' '), o.text].join(' ').toLowerCase().includes(q));
 }
 function orteZeichnen() {
@@ -2021,7 +2047,7 @@ function orteZeichnen() {
 function projekteZeichnen() {
   const alle = sichtbareProjekte();
   const q = zustand.filter.text.trim().toLowerCase(), tags = [...zustand.filter.tags];
-  const treffer = alle.filter(p => { const t = tagsProjekt(p); return tags.every(x => t.has(x)); })
+  const treffer = alle.filter(p => tagsPassen(tags, tagsProjekt(p)))
     .filter(p => !q || [p.titel, p.text, (p.tags || []).join(' ')].join(' ').toLowerCase().includes(q));
   $('#b-projekte-zahl').textContent = treffer.length === alle.length ? String(alle.length) : `${treffer.length} von ${alle.length}`;
   const zeile = p => {
@@ -2496,6 +2522,7 @@ async function eintragSpeichern() {
   if (!eintrag.projekte.length) delete eintrag.projekte;
   delete eintrag.geloescht;
   delete eintrag.arten_namen;
+  delete eintrag.nicht_mehr_namen;
   delete eintrag.ort_seite_name;
   if (!eintrag.ort_seite) delete eintrag.ort_seite;
   if (!arten.length) delete eintrag.arten;
@@ -3405,7 +3432,8 @@ function eintraegeAlsMarkdown(eintraege, kopf) {
     if (hatOrt(e.ort)) z.push(`- **Ort:** ${e.ort.lat}, ${e.ort.lon}` + (e.ort.genauigkeit_m != null ? ` (±${e.ort.genauigkeit_m} m` : ' (') + `, ${{ hand: 'von Hand', karte: 'auf der Karte gewählt' }[e.ort.quelle] || 'GPS'})` + (e.ort.hoehe_m != null ? `, Höhe ${e.ort.hoehe_m} m` : ''));
     if (e.wetter) z.push(`- **Wetter:** ${[e.wetter.text, e.wetter.temperatur_c != null ? e.wetter.temperatur_c + ' °C' : ''].filter(Boolean).join(', ')} (${e.wetter.quelle === 'open-meteo' ? 'Wetterdienst, Modellwert' : 'selbst wahrgenommen'})`);
     if ((e.tags || []).length) z.push(`- **Tags:** ${e.tags.join(', ')}`);
-    if (artenNamen(e.arten).length) z.push(`- **${e.markierung ? 'Markiert' : 'Arten'}:** ${artenNamen(e.arten).join(', ')}`);
+    if (artenNamen(e.arten).length) z.push(`- **${e.bestand ? 'Bestand' : e.markierung ? 'Markiert' : 'Arten'}:** ${artenNamen(e.arten).join(', ')}`);
+    if (artenNamen(e.nicht_mehr).length) z.push(`- **Nicht mehr da:** ${artenNamen(e.nicht_mehr).join(', ')}`);
     const ortName = ortVon(e.ort_seite)?.titel || e.ort_seite_name;
     if (ortName) z.push(`- **Bekannter Ort:** ${ortName}`);
     const projektNamen = (e.projekte || []).map(projektVon).filter(Boolean).map(x => x.titel);
@@ -3435,6 +3463,7 @@ async function archivErstellen() {
     }
     const aus = { ...e, medien };
     if (artenNamen(e.arten).length) aus.arten_namen = artenNamen(e.arten); // nur zum Lesen, wird beim Import ignoriert
+    if (artenNamen(e.nicht_mehr).length) aus.nicht_mehr_namen = artenNamen(e.nicht_mehr); // ebenso
     if (ortVon(e.ort_seite)) aus.ort_seite_name = ortVon(e.ort_seite).titel; // ebenso
     const projektNamen = (e.projekte || []).map(projektVon).filter(Boolean).map(x => x.titel);
     if (projektNamen.length) aus.projekte_namen = projektNamen; // ebenso
@@ -3607,9 +3636,11 @@ async function importieren(datei) {
     }
     const eintrag = { ...neu, medien: medienListe };
     delete eintrag.arten_namen;
+    delete eintrag.nicht_mehr_namen;
     delete eintrag.ort_seite_name;
     delete eintrag.projekte_namen;
     if (alt && !alt.geloescht && (alt.arten || []).length) eintrag.arten = [...new Set([...(neu.arten || []), ...alt.arten])];
+    if (alt && !alt.geloescht && (alt.nicht_mehr || []).length) eintrag.nicht_mehr = [...new Set([...(neu.nicht_mehr || []), ...alt.nicht_mehr])];
     if (alt && !alt.geloescht && (alt.projekte || []).length) eintrag.projekte = [...new Set([...(neu.projekte || []), ...alt.projekte])];
     delete eintrag.projekte_namen;
     await db.setzen('eintraege', eintrag);
@@ -3773,8 +3804,10 @@ async function auszugErstellen(o) {
     }
     k.medien = medien;
     delete k.arten_namen;
+    delete k.nicht_mehr_namen;
     delete k.ort_seite_name;
     if (artenNamen(e.arten).length) k.arten_namen = artenNamen(e.arten);
+    if (artenNamen(e.nicht_mehr).length) k.nicht_mehr_namen = artenNamen(e.nicht_mehr);
     if (!o.ohneOrt && ortVon(e.ort_seite)) k.ort_seite_name = ortVon(e.ort_seite).titel;
     ausgabe.push(k);
   }
@@ -3906,6 +3939,11 @@ const VERLAUF_MAX = 15;      // so viele ältere Stände bleiben je Seite erhalt
 const VORFAHREN_MAX = 1000;  // so viele frühere Fassungs-ids merkt sich eine Seite
 const VORLAGEN_STAND = '2026-12-31T00:00:00+01:00'; // fester Zeitstempel: Standardvorlagen sind auf allen Geräten gleich
 
+/* Gehölze, an oder unter denen Pilze vorkommen (Mykorrhiza-Partner, Holz als Nahrung). Nur ein Angebot:
+   weitere Werte kommen dazu, sobald sie auf einer Seite stehen. */
+const GEHOELZE = ['Ahorn', 'Birke', 'Buche', 'Douglasie', 'Eiche', 'Erle', 'Esche', 'Fichte', 'Hainbuche', 'Hasel',
+  'Holunder', 'Kiefer', 'Lärche', 'Linde', 'Obstbäume', 'Pappel', 'Tanne', 'Weide'];
+
 /* Standardvorlagen. Feste ids, damit zwei Geräte nicht zwei Kopien anlegen.
    u = Überschriften als [Ebene, Titel]; t = vorgeschlagene Tätigkeiten; f = vorgeschlagene Felder. */
 const STANDARD_VORLAGEN = [
@@ -3917,7 +3955,7 @@ const STANDARD_VORLAGEN = [
   { id: 'vorlage-pilz', gruppe: 'Pilz', typ: 'art', t: ['Fruchtkörper', 'Ernte'], f: ['Familie'], u: [
     [1, 'Aussehen'], [2, 'Hut'], [2, 'Stiel'], [2, 'Lamellen'], [2, 'Sporen'], [2, 'Fleisch'], [2, 'Sonstiges'],
     [1, 'Lebensraum'], [2, 'Klima'], [2, 'Im Ökosystem'], [2, 'Kultursubstrat'],
-    [1, 'Mögliche Verwechslungen'], [1, 'Quellen']] },
+    [1, 'Mögliche Verwechslungen'], [1, 'Quellen']], l: [{ name: 'Gehölze', werte: GEHOELZE }] },
   { id: 'vorlage-insekt', gruppe: 'Insekt', typ: 'art', t: ['Aktiv', 'Flugzeit'], f: ['Familie'], u: [
     [1, 'Aussehen'], [1, 'Lebensweise'], [2, 'Ei'], [2, 'Larve'], [3, 'Ernährung'], [3, 'Lebensraum'], [2, 'Puppe'],
     [2, 'Imago'], [3, 'Ernährung'], [3, 'Lebensraum'], [1, 'Rolle im Ökosystem'], [1, 'Beziehungen zu anderen Arten'],
@@ -3943,7 +3981,7 @@ function standardVorlage(roh) {
   return {
     id: roh.id, gruppe: roh.gruppe, typ: roh.typ,
     ueberschriften: roh.u.map(([ebene, titel]) => ({ ebene, titel })),
-    taetigkeiten: roh.t, felder: roh.f, listen: roh.l || [], erstellt: VORLAGEN_STAND, geaendert: VORLAGEN_STAND,
+    taetigkeiten: roh.t, felder: roh.f, listen: (roh.l || []).map(l => ({ name: l.name, werte: [...l.werte] })), erstellt: VORLAGEN_STAND, geaendert: VORLAGEN_STAND,
   };
 }
 
@@ -3951,6 +3989,19 @@ function standardVorlage(roh) {
 /* Einmalige Anpassungen gespeicherter Vorlagen (z. B. neue Standardüberschriften). Jede läuft
    einmal je Gerät; was jemand schon selbst ergänzt hat, wird nicht doppelt eingefügt. */
 async function vorlagenNachruesten() {
+  await vorlagePflanzeNachbarn();
+  const erledigt = new Set(zustand.einstellungen.anpassungen || []);
+  if (erledigt.has('pilz-gehoelze')) return;
+  const v = zustand.vorlagen.get('vorlage-pilz');
+  if (v && !v.geloescht && !listenNorm(v.listen).some(l => l.name.toLowerCase() === 'gehölze')) {
+    // Zeitstempel bleibt: jedes Gerät macht dieselbe Anpassung, und beim Zusammenführen soll sie
+    // nicht über Änderungen siegen, die jemand auf dem anderen Gerät selbst an der Vorlage gemacht hat
+    const neu = { ...v, listen: [...listenNorm(v.listen), { name: 'Gehölze', werte: [...GEHOELZE] }] };
+    await db.setzen('vorlagen', neu); zustand.vorlagen.set(neu.id, neu);
+  }
+  await einstellungSetzen('anpassungen', [...new Set([...(zustand.einstellungen.anpassungen || []), 'pilz-gehoelze'])]);
+}
+async function vorlagePflanzeNachbarn() {
   const erledigt = new Set(zustand.einstellungen.anpassungen || []);
   if (erledigt.has('pflanze-nachbarn')) return;
   const v = zustand.vorlagen.get('vorlage-pflanze');
@@ -4014,6 +4065,34 @@ function tagsProjekt(p) {
 
 /* Auswahllisten: benannte Listen mit Werten zum Antippen, z. B. "Standort: Halbschatten".
    Angeboten werden die Werte aus den Vorlagen und alle, die auf irgendeiner Seite benutzt sind. */
+const namenVon = s => [s.titel, ...String(s.name || '').split(/[,;/]| oder /)].map(x => x.trim().toLowerCase()).filter(Boolean);
+/** Seite in Gelesen, deren Titel oder einer der deutschen Namen genau diesem Listenwert entspricht; Arten zuerst */
+function seiteFuerWert(wert) {
+  const k = String(wert || '').trim().toLowerCase();
+  if (!k) return null;
+  let treffer = null;
+  for (const x of sichtbareSeiten()) if (namenVon(x).includes(k)) { if (x.typ === 'art') return x; treffer = treffer || x; }
+  return treffer;
+}
+/** Wo diese Seite als Listenwert eingetragen ist: Listenname -> Seiten (z. B. „Gehölze“ -> Pilze an der Buche) */
+function listenVerweiseAuf(s) {
+  const namen = new Set(namenVon(s)), aus = new Map();
+  for (const x of sichtbareSeiten()) {
+    if (x.id === s.id) continue;
+    for (const l of listenNorm(x.listen)) if (l.werte.some(w => namen.has(w.toLowerCase()) && seiteFuerWert(w)?.id === s.id)) {
+      const k = [...aus.keys()].find(n => n.toLowerCase() === l.name.toLowerCase()) || l.name;
+      if (!(aus.get(k) || []).includes(x)) aus.set(k, [...(aus.get(k) || []), x]);
+    }
+  }
+  return aus;
+}
+/** Steht ein Listenwert im Text, auch gebeugt oder als Wortanfang (Buchen, Buchenholz, Kiefernwälder)? */
+function imTextErwaehnt(text, wert) {
+  if (!text || !wert) return false;
+  const w = wert.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const endung = '(?:e|en|n|s|es)?(?:holz|hölzer|hölzern|wald|wälder|wäldern|stumpf|stümpfe|stümpfen|stamm|stämme|stämmen|bestand|bestände|beständen|rinde|laub|blätter|blättern|blüten|früchte|nadeln|wurzeln|zapfen|äste|ästen|strauch|sträucher|nuss|totholz)?';
+  try { return new RegExp(`(?<![\\p{L}])${w}${endung}(?![\\p{L}])`, 'iu').test(text); } catch (_) { return false; }
+}
 const listenNorm = l => (Array.isArray(l) ? l : []).filter(x => x && String(x.name || '').trim())
   .map(x => ({ name: String(x.name).trim(), werte: [...new Set((x.werte || []).map(w => String(w).trim()).filter(Boolean))] }));
 function listenWerteAngebot(name) {
@@ -4073,6 +4152,7 @@ const hatQuelle = s => /https?:\/\//.test(s.text || '') || abschnitteAus(s.text 
 const LUECKEN = [
   { id: 'familie', text: 'ohne Familie', passt: s => s.typ === 'art' && !familieVon(s), fokus: 'Familie' },
   { id: 'ernte', text: 'ohne Ernte', passt: s => s.typ === 'art' && ['Pflanze', 'Pilz'].includes(s.gruppe) && !(s.taetigkeiten || []).some(t => /ernte/i.test(t.name) && (t.monate || []).length), fokus: 'Ernte' },
+  { id: 'gehoelze', text: 'Pilz ohne Gehölze', passt: s => s.gruppe === 'Pilz' && !listenNorm(s.listen).some(l => l.name.toLowerCase() === 'gehölze' && l.werte.length), fokus: 'liste:Gehölze' },
   { id: 'foto', text: 'ohne Foto', passt: s => !(s.medien || []).some(m => m.typ === 'foto') },
   { id: 'quelle', text: 'ohne Quelle', passt: s => !hatQuelle(s) },
   { id: 'geprueft', text: 'nie geprüft', passt: s => !s.geprueft },
@@ -4156,16 +4236,93 @@ function verlinkteArten(text) {
   }
   return aus;
 }
-/** Arten eines Ortes: im Text verlinkt oder an diesem Ort beobachtet/markiert */
-function artenAmOrt(o) {
-  const aus = verlinkteArten(o.text), gesehen = new Set(aus.map(s => s.id));
+/**
+ * Arten eines Ortes mit Stand. Hinweise, dass eine Art da ist: im Text des Ortes verlinkt, in einem Feld der
+ * Art auf den Ort verwiesen (beides ohne Datum) oder an diesem Ort beobachtet/markiert. Hinweise, dass sie
+ * weg ist: ein Eintrag „nicht mehr da“. Der jüngste Hinweis entscheidet; undatierte zählen nur, solange
+ * nichts anderes eingetragen ist. Nichts wird gelöscht: frühere Beobachtungen bleiben, wie sie waren.
+ */
+function artenStandAmOrt(o) {
+  const stand = new Map();
+  const merk = (s, art, zeit) => {
+    if (!s || s.geloescht || s.typ !== 'art') return;
+    const x = stand.get(s.id) || { s, da: -1, weg: -1 };
+    if (art === 'da') x.da = Math.max(x.da, zeit); else x.weg = Math.max(x.weg, zeit);
+    stand.set(s.id, x);
+  };
+  for (const s of verlinkteArten(o.text)) merk(s, 'da', 0);
   const verweis = '[[' + o.titel.toLowerCase() + ']]';
-  for (const s of sichtbareSeiten()) if (s.typ === 'art' && !gesehen.has(s.id) && (s.felder || []).some(f => String(f.wert || '').toLowerCase().includes(verweis))) { gesehen.add(s.id); aus.push(s); }
-  for (const e of eintraegeAm(o.id)) for (const id of e.arten || []) {
-    const s = zustand.seiten.get(id);
-    if (s && !s.geloescht && s.typ === 'art' && !gesehen.has(id)) { gesehen.add(id); aus.push(s); }
+  for (const s of sichtbareSeiten()) if (s.typ === 'art' && (s.felder || []).some(f => String(f.wert || '').toLowerCase().includes(verweis))) merk(s, 'da', 0);
+  for (const e of eintraegeAm(o.id)) {
+    const t = zeitWert(e.zeitpunkt);
+    for (const id of e.arten || []) merk(zustand.seiten.get(id), 'da', t);
+    for (const id of e.nicht_mehr || []) merk(zustand.seiten.get(id), 'weg', t);
   }
-  return aus;
+  const aktuell = [], frueher = [];
+  for (const x of stand.values()) (x.weg >= 0 && x.weg >= x.da ? frueher : aktuell).push(x);
+  return { aktuell, frueher };
+}
+/** Arten, die jetzt an einem Ort sind (ohne die als „nicht mehr da“ eingetragenen) */
+const artenAmOrt = o => artenStandAmOrt(o).aktuell.map(x => x.s);
+
+/** Arten am Ort bearbeiten: was nicht mehr da ist, abhaken; neue oder wiedergekehrte anhaken */
+function artenBearbeitenDialog(o) {
+  tafelZeigen(() => {
+    const { aktuell, frueher } = artenStandAmOrt(o);
+    const zeilen = new Map();
+    for (const x of aktuell) zeilen.set(x.s.id, { s: x.s, vorher: 'da', da: true });
+    for (const x of frueher) zeilen.set(x.s.id, { s: x.s, vorher: 'weg', da: false, seit: x.weg });
+    const fmt = new Intl.DateTimeFormat('de-DE', { month: 'short', year: 'numeric' });
+    const liste = h('div', { class: 'bestand-liste', id: 'bestand-liste' });
+    const zeichnen = () => liste.replaceChildren(...(zeilen.size ? [...zeilen.values()].map(z => h('label', { class: 'zeile-schalter bestand-zeile', 'data-art': z.s.id },
+      h('input', { type: 'checkbox', checked: z.da, onchange: ev => { z.da = ev.target.checked; } }),
+      h('span', {}, h('span', { class: 'wiss', text: z.s.titel }), deName(z.s) ? h('span', { class: 'blass', text: ' · ' + deName(z.s) }) : null,
+        z.vorher === 'weg' ? h('span', { class: 'blass klein', text: ` · nicht mehr da seit ${fmt.format(new Date(z.seit))}` }) : z.neu ? h('span', { class: 'blass klein', text: ' · neu' }) : null)))
+      : [h('p', { class: 'blass klein', text: 'Noch keine Arten an diesem Ort.' })]));
+    zeichnen();
+    const gesehen = h('input', { type: 'checkbox', id: 'bestand-gesehen' });
+    const notiz = h('textarea', { id: 'bestand-notiz', rows: 3, placeholder: 'Optional, z. B. „im Winter nur Rosetten und Moos“' });
+    return [tafelKopf('Arten hier'),
+      h('h2', { text: `Arten hier: ${o.titel}` }),
+      h('p', { class: 'hilfe', text: 'Haken = ist da. Nimmst du einen Haken weg, wird die Art als „nicht mehr da“ eingetragen. Frühere Beobachtungen bleiben erhalten, und wird die Art später wieder gesehen, zählt sie wieder.' }),
+      liste,
+      h('button', { type: 'button', class: 'knopf-text', id: 'bestand-art-dazu', text: '+ Art hinzufügen', onclick: () => artWahlOeffnen(id => {
+        const a = zustand.seiten.get(id); if (!a) return;
+        const z = zeilen.get(id); if (z) z.da = true; else zeilen.set(id, { s: a, vorher: null, da: true, neu: true });
+        zeichnen();
+      }, 'Art hinzufügen') }),
+      h('label', { class: 'zeile-schalter' }, gesehen, h('span', { text: 'Bestand aufgenommen: Alle angehakten Arten habe ich jetzt hier gesehen. Ohne Haken wird nur festgehalten, was sich geändert hat.' })),
+      h('label', {}, 'Notiz', notiz),
+      h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'bestand-speichern', text: 'Speichern', onclick: async () => {
+        const alle = [...zeilen.values()];
+        const da = alle.filter(z => z.da && (gesehen.checked || z.vorher !== 'da')).map(z => z.s.id);
+        const weg = alle.filter(z => !z.da && z.vorher === 'da').map(z => z.s.id);
+        const text = notiz.value.trim();
+        if (!da.length && !weg.length && !text && !gesehen.checked) { meldung('Nichts geändert.'); return; }
+        await bestandSpeichern(o, { da, weg, text, bestand: gesehen.checked });
+        tafelZurueck();
+        meldung([da.length && `${da.length} da`, weg.length && `${weg.length} nicht mehr da`].filter(Boolean).join(', ') + (text && !da.length && !weg.length ? 'Notiz gespeichert' : '') + '.');
+      } }))];
+  });
+}
+/** Änderung am Artbestand als Eintrag festhalten: Zeitpunkt, Ort, was da ist, was nicht mehr */
+async function bestandSpeichern(o, { da = [], weg = [], text = '', bestand = false }) {
+  const jetzt = isoLokal(), name = zustand.einstellungen.autor || '';
+  // Zeitpunkt sekundengenau: liegt am Ort schon etwas in derselben Sekunde, eine Sekunde danach,
+  // damit die Reihenfolge (erst weg, dann wieder da) eindeutig bleibt
+  const sekunde = Math.floor(Date.now() / 1000) * 1000;
+  const letzte = Math.max(0, ...eintraegeAm(o.id).map(x => zeitWert(x.zeitpunkt)));
+  const zeitpunkt = letzte >= sekunde ? isoLokal(new Date(letzte + 1000)) : jetzt;
+  const e = { id: neueId(), erstellt: jetzt, geaendert: jetzt, zeitpunkt, zeitzone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+    autor: name, bearbeitet_von: name, ort: null, beobachtung: text, deutung: '', tags: [], wetter: null, medien: [], ort_seite: o.id };
+  if (da.length) e.arten = da;
+  if (weg.length) e.nicht_mehr = weg;
+  if (!text) e.markierung = true;
+  if (bestand) e.bestand = true;
+  await db.setzen('eintraege', e);
+  zustand.eintraege.set(e.id, e);
+  allesZeichnen();
+  return e;
 }
 /** Art-id -> Orte, an denen sie vorkommt (einmal je Zeichnen berechnen) */
 function artOrtIndex() {
@@ -4794,8 +4951,13 @@ function kopfAnzeige(s, sa) {
   const felder = (s.felder || []).filter(f => f.wert && f.wert.trim());
   if (felder.length) box.append(h('dl', { class: 'felder' }, felder.flatMap(f => [h('dt', { text: f.name }), h('dd', {}, inlineKnoten(f.wert, {}))])));
   const listen = listenNorm(s.listen).filter(l => l.werte.length);
+  // Gibt es zu einem Wert eine Seite in Gelesen (Titel oder deutscher Name), führt er dorthin
+  const wertKnoten = w => { const z = seiteFuerWert(w); return z && z.id !== s.id
+    ? h('a', { href: '#', class: 'seitenlink', title: z.titel, 'data-wert': w, onclick: ev => { ev.preventDefault(); seiteOeffnen(z.id); } }, w) : h('span', { text: w }); };
   if (listen.length) box.append(h('dl', { class: 'felder', id: 'seite-listen' }, listen.flatMap(l => [h('dt', { text: l.name }),
-    h('dd', {}, h('span', { class: 'listen-werte' }, l.werte.map(w => h('span', { text: w }))))])));
+    h('dd', {}, h('span', { class: 'listen-werte' }, l.werte.map(wertKnoten)))])));
+  for (const [name, seiten] of listenVerweiseAuf(s)) box.append(h('div', { class: 'kopf-zeile liste-verweis', 'data-liste-verweis': name },
+    h('span', { class: 'kopf-label', text: `In „${name}“ bei` }), h('span', { class: 'ort-arten' }, seiten.map(artLink))));
   const monat = new Date().getMonth() + 1;
   for (const t of s.taetigkeiten || []) {
     box.append(h('div', { class: 'taetigkeit' }, h('span', { class: 'kopf-label', text: t.name }), monatsLeiste(t.monate, monat), h('span', { class: 'daten blass', text: monateText(t.monate) })));
@@ -4830,6 +4992,7 @@ function kopfFormular(s, sa) {
       const holen = () => finden() || (listen.push({ name, werte: [] }), finden());
       const werte = finden()?.werte || [];
       const angebot = [...new Set([...listenWerteAngebot(name), ...werte])].sort((a, b) => a.localeCompare(b, 'de'));
+      const erwaehnt = new Set(angebot.filter(w => !werte.includes(w) && imTextErwaehnt(s.text, w)));
       const neu = h('input', { class: 'listen-neu', placeholder: 'Wert suchen oder neu', 'aria-label': `Neuer Wert für ${name}`, autocomplete: 'off' });
       const neuBox = h('div', { class: 'vorschlaege', role: 'listbox', hidden: true });
       // Gibt es den Wert schon (auch anders geschrieben), wird der vorhandene gewählt statt einer Doppelung
@@ -4839,7 +5002,9 @@ function kopfFormular(s, sa) {
       listenVorschlaegeAnbinden(neu, neuBox, () => [...listenZeichnenZahl(name)].filter(([t]) => !(finden()?.werte || []).includes(t)), waehlen);
       neu.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); dazu(); } });
       return h('div', { class: 'liste-zeile', 'data-liste': name }, h('span', { class: 'kopf-label', text: name }),
-        angebot.length ? h('div', { class: 'chips' }, angebot.map(w => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(werte.includes(w)), 'data-wert': w,
+        erwaehnt.size ? h('p', { class: 'hilfe klein liste-erwaehnt', text: `Im Text erwähnt: ${[...erwaehnt].join(', ')} (gestrichelt). Antippen übernimmt.` }) : null,
+        angebot.length ? h('div', { class: 'chips' }, angebot.map(w => h('button', { type: 'button', class: 'chip' + (erwaehnt.has(w) ? ' chip-erwaehnt' : ''), 'aria-pressed': String(werte.includes(w)), 'data-wert': w,
+          title: erwaehnt.has(w) ? 'im Text erwähnt' : null,
           onclick: () => { const l = holen(); l.werte = l.werte.includes(w) ? l.werte.filter(x => x !== w) : [...l.werte, w]; listenZeichnen(); } }, w))) : null,
         h('div', { class: 'reihe-neu' }, h('div', { class: 'suchfeld' }, neu, neuBox), h('button', { type: 'button', class: 'knopf-text', text: 'Hinzufügen', onclick: dazu })));
     }));
@@ -4860,7 +5025,7 @@ function kopfFormular(s, sa) {
   const fokus = sa.fokus; sa.fokus = null;
   if (fokus === 'Familie' && !felder.some(f => /^famili/i.test(f.name))) felder.unshift({ name: 'Familie', wert: '' });
   if (fokus === 'Ernte' && !taetigkeiten.some(t => /ernte/i.test(t.name))) taetigkeiten.push({ name: 'Ernte', monate: [] });
-  if (fokus) sa.fokusFeld = fokus === 'Familie' ? '[data-feld="Familie"]' : '.taet-zeile:last-child .monat-chip';
+  if (fokus) sa.fokusFeld = fokus === 'Familie' ? '[data-feld="Familie"]' : fokus.startsWith('liste:') ? `[data-liste="${CSS.escape(fokus.slice(6))}"] .listen-neu` : '.taet-zeile:last-child .monat-chip';
 
   const felderZeichnen = () => {
     felderBox.replaceChildren(...felder.map((f, i) => h('div', { class: 'feld-zeile' },
@@ -4915,7 +5080,7 @@ function kopfFormular(s, sa) {
     taetBox, vorschlagBox,
     h('button', { type: 'button', class: 'knopf', text: 'Tätigkeit hinzufügen', onclick: () => { taetigkeiten.push({ name: '', monate: [] }); taetZeichnen(); } }),
     h('h3', { text: 'Auswahllisten' }),
-    h('p', { class: 'hilfe', text: 'Eigene Listen mit Werten zum Antippen, z. B. Standort: Sonne, Halbschatten. Neue Werte stehen danach auch auf anderen Seiten zur Wahl. Gesucht und gefiltert wird mit „standort:halbschatten“.' }),
+    h('p', { class: 'hilfe', text: 'Eigene Listen mit Werten zum Antippen, z. B. Standort: Sonne, Halbschatten. Neue Werte stehen danach auch auf anderen Seiten zur Wahl. Gesucht und gefiltert wird mit „standort:halbschatten“; stehen mehrere Werte derselben Liste im Filter (gehölze:buche, gehölze:eiche), genügt einer.' }),
     listenBox,
     h('div', { class: 'reihe-neu' }, h('div', { class: 'suchfeld' }, listeNeuName, listeNeuBox),
       h('button', { type: 'button', class: 'knopf', id: 'k-liste-dazu', text: 'Liste hinzufügen', onclick: () => listeDazu(listeNeuName.value) })),
@@ -5162,9 +5327,10 @@ function eintragKurz(e, mitArten = false) {
         h('time', { datetime: e.zeitpunkt, text: datumText(e.zeitpunkt) }),
         ortseite ? h('span', { class: 'eintrag-ort klein', text: ortseite.titel }) : null,
         e.ort?.name ? h('span', { class: 'eintrag-ort klein', text: e.ort.name }) : null),
-      mitArten && artenNamen(e.arten).length ? h('p', { class: 'eintrag-arten klein' }, (e.markierung ? 'Markiert: ' : 'Arten: ') + artenAnzeige(e.arten).join(', ')) : null,
+      mitArten && artenNamen(e.arten).length ? h('p', { class: 'eintrag-arten klein' }, (e.bestand ? 'Bestand: ' : e.markierung ? 'Markiert: ' : 'Arten: ') + artenAnzeige(e.arten).join(', ')) : null,
+      artenNamen(e.nicht_mehr).length ? h('p', { class: 'eintrag-arten klein nicht-mehr' }, 'Nicht mehr da: ' + artenAnzeige(e.nicht_mehr).join(', ')) : null,
       e.beobachtung ? h('p', { class: 'eigene-beob' }, h('span', { class: 'kopf-label', text: 'Beobachtung ' }), e.beobachtung) :
-        (mitArten && e.markierung ? null : h('p', { class: 'blass klein', text: e.markierung ? 'Markiert, ohne Notiz.' : '(ohne Text)' })),
+        (mitArten && e.markierung || (e.nicht_mehr || []).length ? null : h('p', { class: 'blass klein', text: e.markierung ? 'Markiert, ohne Notiz.' : '(ohne Text)' })),
       e.deutung ? h('p', { class: 'eintrag-deut' }, h('span', { class: 'kopf-label', text: 'Deutung ' }), e.deutung) : null),
     bild);
 }
@@ -5200,8 +5366,12 @@ function ortKopfAnzeige(o, sa) {
     h('span', {}, k ? koordText(k) + (hatOrt(o.koordinaten) ? '' : ' (vom übergeordneten Ort)') : 'keine; der Ort erscheint nicht auf der Karte'),
     h('div', { class: 'koord-knoepfe' }, messen,
       h('button', { type: 'button', class: 'knopf-text', id: 'ort-von-hand', text: 'Von Hand eintragen', onclick: () => { sa.bearbeiten = true; sa.kopf = true; tafelNeu(); } }))));
-  const arten = artenAmOrt(o);
-  box.append(zeile('Arten hier', 'ort-arten', ...(arten.length ? [h('span', { class: 'ort-arten' }, arten.map(artLink))] : [h('span', { class: 'blass klein', text: 'noch keine im Text verlinkt oder hier beobachtet' })])));
+  const { aktuell, frueher } = artenStandAmOrt(o);
+  const imText = new Set(verlinkteArten(o.text).map(x => x.id));
+  box.append(zeile('Arten hier', 'ort-arten',
+    aktuell.length ? h('span', { class: 'ort-arten' }, aktuell.map(x => artLink(x.s))) : h('span', { class: 'blass klein', text: frueher.length ? 'keine mehr eingetragen' : 'noch keine im Text verlinkt oder hier beobachtet' }),
+    frueher.length ? h('span', { class: 'ort-frueher', id: 'ort-frueher' }, 'Früher hier: ', ...frueher.flatMap((x, i) => [i ? ', ' : '', artLink(x.s), imText.has(x.s.id) ? ' (steht noch im Text)' : ''])) : null,
+    h('span', { class: 'arten-knoepfe' }, h('button', { type: 'button', class: 'knopf-text klein', id: 'ort-arten-bearbeiten', text: 'Arten bearbeiten', onclick: () => artenBearbeitenDialog(o) }))));
   if ((o.tags || []).length) box.append(zeile('Tags', 'ort-tags', h('span', { class: 'eintrag-tags' }, o.tags.map(t => h('span', { text: '#' + t })))));
   const felder = (o.felder || []).filter(f => f.wert && f.wert.trim());
   if (felder.length) box.append(h('dl', { class: 'felder' }, felder.flatMap(f => [h('dt', { text: f.name }), h('dd', {}, inlineKnoten(f.wert, {}))])));

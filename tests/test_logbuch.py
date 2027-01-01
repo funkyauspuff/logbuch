@@ -1813,3 +1813,136 @@ def test_ortsgruppen_einklappen_und_mehrere_orte_anlegen(geraet):
     expect(p.locator("#tafel")).to_be_hidden()
     neu = p.evaluate("sichtbareOrte().filter(o => o.titel.startsWith('Kübel')).map(o => [o.titel, o.bereich, o.koordinaten])")
     assert neu == [["Kübel 16", "eigen", None], ["Kübel 17", "eigen", None]]
+
+
+def test_pilzvorlage_gehoelze_filter_und_hinweise(geraet):
+    a = geraet("Ada")
+    p = a.page
+    # Neue Geräte haben die Liste gleich; ältere Vorlagen bekommen sie einmal, ohne neueren Zeitstempel
+    assert "Buche" in p.evaluate("vorlageFuer('Pilz').listen.find(l => l.name === 'Gehölze').werte")
+    r = p.evaluate("""async () => {
+      const v = vorlageFuer('Pilz'); const alt = { ...v, listen: [] };
+      await db.setzen('vorlagen', alt); zustand.vorlagen.set(alt.id, alt);
+      await einstellungSetzen('anpassungen', ['pflanze-nachbarn']);
+      await vorlagenNachruesten(); await vorlagenNachruesten();
+      const n = vorlageFuer('Pilz');
+      return [n.listen.filter(l => l.name === 'Gehölze').length, n.geaendert === v.geaendert]; }""")
+    assert r == [1, True]
+    # Erkennen im Text: gebeugt und als Wortanfang, aber nicht in fremden Wörtern
+    faelle = [["unter Erlen am Bach", "Erle", True], ["ein Erlebnis", "Erle", False], ["in Kiefernwäldern", "Kiefer", True],
+              ["zum Lindern", "Linde", False], ["laut Buch", "Buche", False], ["auf Buchenholz", "Buche", True]]
+    assert p.evaluate("f => f.map(([t, w]) => imTextErwaehnt(t, w))", faelle) == [x[2] for x in faelle]
+    # Drei Pilze an verschiedenen Gehölzen
+    ids = {}
+    for titel, baum in [("Fungus alpha", "Buche"), ("Fungus beta", "Eiche"), ("Fungus gamma", "Kiefer")]:
+        ids[titel] = seite_per_js(p, "Pilz", titel)
+        p.evaluate("async ([id, b]) => { await seiteAendern(id, n => { n.listen = [{ name: 'Gehölze', werte: [b] }]; }); }", [ids[titel], baum])
+    seite_per_js(p, "Pilz", "Fungus delta")
+    # Werte derselben Liste: ODER; zusammen mit der Gruppe: UND
+    treffer = p.evaluate("""() => { zustand.filter.tags = new Set(['gehölze:buche', 'gehölze:eiche', 'pilz']);
+      const t = startSeitenGefiltert().map(s => s.titel); zustand.filter.tags = new Set(); return t; }""")
+    assert treffer == ["Fungus alpha", "Fungus beta"]
+    # Pflegen kennt Pilze ohne Gehölze
+    assert p.evaluate("sichtbareSeiten().filter(LUECKEN.find(l => l.id === 'gehoelze').passt).map(s => s.titel)") == ["Fungus delta"]
+    # Kopf bearbeiten: im Text erwähnte Gehölze sind markiert, gewählt wird nur per Tipp
+    gid = ids["Fungus gamma"]
+    p.evaluate("async id => { await seiteAendern(id, n => { n.text = '# Lebensraum\\nAn Buchenholz, selten unter Kiefern.'; }); seiteOeffnen(id); }", gid)
+    p.click("#seite-bearbeiten")
+    p.click("#kopf-bearbeiten")
+    liste = p.locator('[data-liste="Gehölze"]')
+    expect(liste.locator(".liste-erwaehnt")).to_contain_text("Buche")
+    expect(liste.locator('.chip-erwaehnt[data-wert="Buche"]')).to_have_attribute("aria-pressed", "false")
+    expect(liste.locator('.chip-erwaehnt[data-wert="Kiefer"]')).to_have_count(0)  # schon gewählt
+    liste.locator('[data-wert="Buche"]').click()
+    expect(liste.locator('[data-wert="Buche"]')).to_have_attribute("aria-pressed", "true")
+    p.click("#kopf-speichern")
+    expect(p.locator("#kopf-formular")).to_have_count(0)
+    p.wait_for_function("id => zustand.seiten.get(id).listen.find(l => l.name === 'Gehölze').werte.length === 2", arg=gid)
+    werte = p.evaluate("id => zustand.seiten.get(id).listen.find(l => l.name === 'Gehölze').werte", gid)
+    assert sorted(werte) == ["Buche", "Kiefer"]
+
+
+def test_arten_am_ort_bearbeiten_und_bestand(geraet, tmp_path):
+    a = geraet("Ada")
+    p = a.page
+    art_a = seite_per_js(p, "Pflanze", "Salvia alpha", "Salbei A")
+    art_b = seite_per_js(p, "Pflanze", "Salvia beta", "Salbei B")
+    art_c = seite_per_js(p, "Pflanze", "Salvia gamma", "Salbei C")
+    ort = ort_per_js(p, "Kübel am Zaun")
+    p.evaluate("async id => { await seiteAendern(id, n => { n.text = '# Bepflanzung und Bewohner\\n[[Salvia alpha]]'; }); }", ort)
+    eintrag_am_ort(p, "", ort, arten=[art_b], markierung=True, zeitpunkt="2026-06-01T10:00:00+02:00")
+    p.evaluate(f"seiteOeffnen('{ort}')")
+    arten = p.locator("#ort-arten .ort-arten")
+    expect(arten).to_contain_text("Salvia alpha")
+    expect(arten).to_contain_text("Salvia beta")
+    # Eine Art ist weg, eine neue dazugekommen
+    p.click("#ort-arten-bearbeiten")
+    p.locator(f'.bestand-zeile[data-art="{art_a}"] input').uncheck()
+    p.click("#bestand-art-dazu")
+    p.fill("#artwahl-suche", "gamma")
+    p.locator(".art-zeile", has_text="Salvia gamma").click()
+    expect(p.locator(f'.bestand-zeile[data-art="{art_c}"] input')).to_be_checked()
+    p.click("#bestand-speichern")
+    expect(p.locator("#toast")).to_have_text("1 da, 1 nicht mehr da.")
+    expect(p.locator("#ort-arten")).to_be_visible()
+    expect(arten).not_to_contain_text("Salvia alpha")
+    expect(arten).to_contain_text("Salvia gamma")
+    expect(p.locator("#ort-frueher")).to_contain_text("Salvia alpha (steht noch im Text)")
+    e = p.evaluate(f"sichtbare().find(e => e.ort_seite === '{ort}' && e.nicht_mehr)")
+    assert e["arten"] == [art_c] and e["nicht_mehr"] == [art_a] and e["markierung"] is True and "bestand" not in e
+    # Zeitleiste zeigt die Änderung
+    expect(p.locator(".nicht-mehr").first).to_contain_text("Salvia alpha")
+    # Bestand aufnehmen: alle angehakten jetzt gesehen, die frühere ist wieder da
+    p.click("#ort-arten-bearbeiten")
+    expect(p.locator(f'.bestand-zeile[data-art="{art_a}"]')).to_contain_text("nicht mehr da seit")
+    p.locator(f'.bestand-zeile[data-art="{art_a}"] input').check()
+    p.check("#bestand-gesehen")
+    p.fill("#bestand-notiz", "Im Winter nur Rosetten.")
+    p.click("#bestand-speichern")
+    p.wait_for_function(f"sichtbare().some(e => e.ort_seite === '{ort}' && e.bestand)")
+    expect(p.locator("#ort-arten")).to_be_visible()
+    expect(p.locator("#ort-frueher")).to_have_count(0)
+    b2 = p.evaluate(f"sichtbare().find(e => e.ort_seite === '{ort}' && e.bestand)")
+    assert sorted(b2["arten"]) == sorted([art_a, art_b, art_c]) and b2["beobachtung"] == "Im Winter nur Rosetten." and "markierung" not in b2
+    # Archiv: nicht mehr da reist mit
+    tafel_schliessen(p)
+    pfad = archiv_speichern(p, tmp_path / "bestand.zip")
+    b = geraet("Mira")
+    archiv_laden(b.page, pfad)
+    stand = b.page.evaluate(f"(() => {{ const s = artenStandAmOrt(zustand.seiten.get('{ort}')); return [s.aktuell.length, s.frueher.length]; }})()")
+    assert stand == [3, 0]
+    assert b.page.evaluate(f"sichtbare().filter(e => e.ort_seite === '{ort}' && (e.nicht_mehr || []).length).length") == 1
+    assert b.page.evaluate("sichtbare().some(e => 'nicht_mehr_namen' in e)") is False
+
+
+def test_listenwerte_fuehren_zur_seite_und_zurueck(geraet):
+    a = geraet("Ada")
+    p = a.page
+    buche = seite_per_js(p, "Pflanze", "Fagus sylvatica", "Rotbuche, Buche")
+    seite_per_js(p, "Pflanze", "Carpinus betulus", "Hainbuche")
+    pilz = seite_per_js(p, "Pilz", "Fungus alpha")
+    p.evaluate("async id => { await seiteAendern(id, n => { n.listen = [{ name: 'Gehölze', werte: ['Buche', 'Eiche'] }]; }); seiteOeffnen(id); }", pilz)
+    expect(p.locator('#seite-listen a[data-wert="Buche"]')).to_be_visible()
+    expect(p.locator('#seite-listen a[data-wert="Eiche"]')).to_have_count(0)  # keine Seite dazu
+    p.locator('#seite-listen a[data-wert="Buche"]').click()
+    expect(p.locator(".seite-titel")).to_have_text("Fagus sylvatica")
+    expect(p.locator('[data-liste-verweis="Gehölze"]')).to_contain_text("Fungus alpha")
+    p.locator('[data-liste-verweis="Gehölze"] a').click()
+    expect(p.locator(".seite-titel")).to_have_text("Fungus alpha")
+    # Hainbuche ist nicht Buche
+    assert p.evaluate("seiteFuerWert('Buche').titel") == "Fagus sylvatica"
+    assert p.evaluate(f"listenVerweiseAuf(zustand.seiten.get('{buche}')).size") == 1
+
+
+def test_bestand_in_derselben_sekunde_bleibt_in_reihenfolge(geraet):
+    a = geraet("Ada")
+    p = a.page
+    art = seite_per_js(p, "Pflanze", "Salvia alpha", "Salbei A")
+    ort = ort_per_js(p, "Kübel am Zaun")
+    r = p.evaluate("""async ([o, art]) => {
+      const ort = zustand.seiten.get(o);
+      await bestandSpeichern(ort, { da: [art] });
+      await bestandSpeichern(ort, { weg: [art] });
+      await bestandSpeichern(ort, { da: [art] });
+      const s = artenStandAmOrt(ort); return [s.aktuell.length, s.frueher.length]; }""", [ort, art])
+    assert r == [1, 0]

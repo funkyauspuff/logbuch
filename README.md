@@ -41,6 +41,9 @@ was selbst gedeutet und was von außen übernommen ist.
   nummerierten Töpfen (auch als SVG). Er steht oben in der Gartengruppe und lässt sich dort ersetzen
   oder entfernen, jeder Topf führt zu ihm, und frühere Pläne bleiben mit Datum erhalten. Die Gruppen
   lassen sich einklappen, und mehrere Orte lassen sich auf einmal anlegen.
+- **Arten am Ort**: „Arten bearbeiten“ hält fest, was nicht mehr da ist oder neu dazukam, als Eintrag
+  mit Zeitpunkt; der Ort zeigt den aktuellen Stand und darunter „Früher hier“. Mit „Bestand aufgenommen“
+  wird eine vollständige Bestandsaufnahme daraus.
 - **Vollbild**: Jedes Foto öffnet sich beim Antippen im Original. Mit zwei Fingern, Doppeltipp
   oder Mausrad lässt es sich vergrößern, um auch kleine Zahlen zu lesen.
 - **Aus Notion übernehmen**: Ein Notion-Export („Markdown & CSV“ als ZIP) wird im Browser gelesen;
@@ -53,6 +56,10 @@ was selbst gedeutet und was von außen übernommen ist.
 - **Auswahllisten**: eigene Listen mit Werten zum Antippen, z. B. „Standort: Sonne, Halbschatten“,
   in Vorlagen festlegbar und auf jeder Seite erweiterbar; gefiltert wird mit `standort:halbschatten`.
   Textfelder mit Komma-Werten (etwa „Indikator“ aus Notion) lassen sich in Listen umwandeln.
+  Mehrere Werte derselben Liste im Filter bedeuten „einer davon“: `gehölze:buche` und
+  `gehölze:eiche` zeigen die Pilze an Buche oder Eiche. Die Vorlage Pilz bringt die Liste „Gehölze“ mit.
+  Gibt es zu einem Wert eine Seite in Gelesen (Titel oder deutscher Name), führt er dorthin, und die
+  Seite zeigt, wo sie eingetragen ist.
 - **Fotos im Text und Inhaltsverzeichnis**: Fotos lassen sich an jeder Stelle eines Abschnitts
   einfügen; jede Seite mit Abschnitten zeigt oben ein Inhaltsverzeichnis, und beim Hochscrollen
   erscheint „↑ Inhalt“.

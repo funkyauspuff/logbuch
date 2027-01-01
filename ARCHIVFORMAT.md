@@ -126,6 +126,9 @@ ISO-6709-Koordinaten) unkenntlich gemacht, WebM bleibt unverändert.
 | `arten` | Optional: ids von Seiten aus `seiten`, mit denen die Beobachtung verknüpft ist (z. B. die beobachtete Art). |
 | `markierung` | Optional `true`: Der Eintrag ist eine schnelle Markierung einer Art („hier gesehen“), oft ohne Text. |
 | `arten_namen` | Optional, nur zum Lesen: Namen der verknüpften Arten. Wird beim Import ignoriert. |
+| `nicht_mehr` | Optional: ids von Arten, die an diesem bekannten Ort (`ort_seite`) nicht mehr da sind. Was eine Art „jetzt“ an einem Ort ist, ergibt der jüngste Eintrag: `arten` heißt da, `nicht_mehr` heißt weg; Verweise im Text des Ortes zählen nur, solange nichts anderes eingetragen ist. Beim Zusammenführen zweier Fassungen wie `arten` vereinigt. |
+| `nicht_mehr_namen` | Optional, nur zum Lesen: Namen dazu. Wird beim Import ignoriert. |
+| `bestand` | Optional `true`: Bestandsaufnahme – `arten` enthält alle Arten, die zu diesem Zeitpunkt am Ort gesehen wurden. Ohne `bestand` stehen in `arten` nur neu oder wieder gesehene. |
 | `ort_seite` | Optional: id des bekannten Ortes (eine Seite mit `typ: "ort"`), an dem beobachtet wurde. Unabhängig von `ort`, das die gemessenen Koordinaten enthält. |
 | `ort_seite_name` | Optional, nur zum Lesen: Name dieses Ortes. Wird beim Import ignoriert. |
 | `projekte` | Optional: ids der Projekte (Seiten mit `typ: "projekt"`), denen die Beobachtung zugeordnet ist. |

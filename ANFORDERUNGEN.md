@@ -286,6 +286,21 @@ Nach dem ersten eigenen Lageplan (1. Januar 2027, abends):
   und ausklappen; die App merkt sich das.
 - P20. Mehrere Orte auf einmal anlegen: ein Name pro Zeile, alle mit derselben Lage, „Liegt in“ und
   demselben Bereich; vorhandene Namen werden übersprungen.
+- P21. Vorlage Pilz mit Auswahlliste **Gehölze** (Ahorn bis Weide, erweiterbar), um zu sehen, welche
+  Pilze an den Gehölzen eines Waldes vorkommen könnten. Vorhandene Pilz-Vorlagen bekommen sie einmal
+  nachgetragen, ohne neueren Zeitstempel, damit sie beim Zusammenführen keine eigenen Änderungen an der
+  Vorlage überstimmt. Im Filter genügt bei mehreren Werten derselben Liste einer (gehölze:buche oder
+  gehölze:eiche), alles andere gilt weiter zusammen. Beim Bearbeiten sind Werte, die schon im Text
+  stehen (Buchenholz, Kiefernwälder), gestrichelt markiert; übernommen wird nur per Tipp. Pflegen kennt
+  „Pilz ohne Gehölze“.
+- P22. Arten am Ort bearbeiten: „Arten bearbeiten“ zeigt alle Arten des Ortes zum An- und Abhaken.
+  Abhaken trägt „nicht mehr da“ ein, Anhaken (auch neue Arten) „da“; beides als Eintrag mit Zeitpunkt,
+  frühere Beobachtungen bleiben. Der jüngste Eintrag entscheidet, Verweise im Text zählen nur, solange
+  nichts anderes eingetragen ist. Optional „Bestand aufgenommen“: alle angehakten jetzt gesehen. Der Ort
+  zeigt die aktuellen Arten und darunter „Früher hier“.
+- P23. Listenwerte, zu denen es eine Seite in Gelesen gibt (Titel oder deutscher Name, genau gleich),
+  führen zu ihr; die Seite zeigt umgekehrt, wo sie eingetragen ist („In „Gehölze“ bei …“). Aus „Buche“
+  wird so ein Verweis, sobald eine Seite „Buche“ unter ihren Namen hat (z. B. „Rotbuche, Buche“).
 - Später: Die Karte zeigt die Möglichkeiten des gewählten Monats (dafür fehlen noch Daten).
 
 ## Vorschlag für neue Vorlagen
@@ -324,7 +339,7 @@ mit Stand) · Mögliche Verwechslungen · Quellen
    veraltet sind; mit Anhangtyp „Datei“ – *umgesetzt am 31. Dezember 2026*
 5. **Projekte mit Checklisten** (H) – *umgesetzt am 1. Januar 2027*, zusammen mit Auswahllisten,
    Fotos im Text und Inhaltsverzeichnis (P7–P10)
-6. **Gliederung** (P11–P14) und **Garten und Bilder** (P15–P20) – *umgesetzt am 1. Januar 2027*
+6. **Gliederung** (P11–P14), **Garten und Bilder** (P15–P20) und **Gehölze bei Pilzen** (P21–P23) – *umgesetzt am 1. Januar 2027*
 
 ## Entscheidungen
 
