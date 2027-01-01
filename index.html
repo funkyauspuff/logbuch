@@ -318,6 +318,40 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .md hr { border: 0; border-top: 1px solid var(--linie); width: 100%; }
 .md a { color: var(--moos); }
 .md .md-bild { max-width: 100%; border-radius: 6px; }
+/* Vollbild */
+.vb-ziel { cursor: zoom-in; }
+.vb-ziel:focus-visible { outline: 3px solid var(--moos); outline-offset: 2px; }
+.vollbild { position: fixed; inset: 0; z-index: 35; background: #0c0e0c; color: #f2f1ea; overscroll-behavior: contain; }
+.vb-buehne { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+.vb-bild { max-width: none; max-height: none; flex: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; transform-origin: center center; will-change: transform; background: #fff; }
+.vollbild.laedt .vb-bild { opacity: 0; }
+.vollbild.laedt .vb-buehne::after { content: "Lädt …"; position: absolute; color: #aaa; }
+.vb-leiste { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 10px 16px; background: linear-gradient(rgba(0, 0, 0, .6), transparent); pointer-events: none; }
+.vb-leiste > *, .vb-fuss > * { pointer-events: auto; }
+.vb-zahl { font: 500 .9rem var(--f-daten); margin-right: auto; }
+.vb-zoom { display: inline-flex; gap: 6px; }
+.vb-knopf { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .5); color: #fff; font-size: 1.25rem; line-height: 1; cursor: pointer; flex: none; }
+.vb-knopf:disabled { opacity: .3; cursor: default; }
+.vb-blaettern { position: absolute; top: 50%; transform: translateY(-50%); font-size: 1.6rem; }
+.vb-vor { left: 8px; } .vb-nach { right: 8px; }
+.vollbild.gezoomt .vb-blaettern { display: none; }
+.vb-fuss { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 16px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(0, 0, 0, .65)); pointer-events: none; }
+.vb-unter { font-size: .9rem; margin-right: auto; }
+.vb-aktion { background: rgba(255, 255, 255, .92); color: #1b1f1a; border-color: transparent; }
+/* Lageplan */
+.lageplan { margin: 0; display: grid; gap: 6px; }
+.lageplan img { width: 100%; max-height: 340px; object-fit: contain; background: #fff; border: 1px solid var(--linie); border-radius: 10px; }
+.lageplan figcaption { font-size: .82rem; color: var(--blass); }
+.lageplan-start { margin: 4px 0 10px; }
+.lageplan-start img { max-height: 220px; }
+.lageplan-frueher { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.plan-liste { display: grid; gap: 4px; margin-top: 8px; }
+.plan-zeile { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+.lageplan-neu { margin: 2px 0 10px; border-style: dashed; }
+/* Orte ohne Bereich */
+.ort-offen-zeile { display: flex; align-items: center; gap: 6px; }
+.ort-offen-zeile > .start-seite { flex: 1; min-width: 0; }
+.bereich-wahl { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .md-ueberschrift { margin: 6px 0 0; font-size: 1.05rem; }
 .md-tabelle { overflow-x: auto; }
 .md-tabelle table { border-collapse: collapse; font-size: .9rem; }
@@ -1062,20 +1096,21 @@ Unbekannte zusätzliche Felder sollen beim Lesen ignoriert und beim Schreiben m�
 | `tags` | Schlagwörter (laut Quellen). |
 | `felder` | Liste `{name, wert}` freier Angaben, z. B. `Indikator`. Das Feld `Familie` (z. B. `Asteraceae`) gliedert die Startseite. |
 | `taetigkeiten` | Liste `{name, monate}`: was in welchen Monaten geschieht, frei benannt, z. B. `{"name": "Aussaat", "monate": [3, 4]}`. Monate 1–12. |
-| `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. `[[Titel]]` verweist auf eine andere Seite. `![Text](medien/<id>)` zeigt ein Foto der Seite an dieser Stelle. Listenpunkte mit `[ ]` oder `[x]` (`- [ ] Erde holen`) sind Aufgaben zum Abhaken. |
+| `text` | Markdown. Überschriften (`#`, `##`, `###`) gliedern die Seite in Abschnitte; leere Abschnitte sind erlaubt. Die Ebenen gelten relativ zur flachsten Überschrift der Seite (eine Seite nur aus `##` und `###` ist genauso gegliedert wie eine aus `#` und `##`). `[[Titel]]` verweist auf eine andere Seite. `![Text](medien/<id>)` zeigt ein Foto der Seite an dieser Stelle. Listenpunkte mit `[ ]` oder `[x]` (`- [ ] Erde holen`) sind Aufgaben zum Abhaken. |
 | `geprueft` | Datum (JJJJ-MM-TT), an dem der Text zuletzt mit Quellen abgeglichen wurde, oder `null`. |
-| `medien` | Fotos und Dateien der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Fotos optional mit `datum` (Aufnahme- oder Hinzufügedatum, für die Fotoreihe) und `ungefaehr: true`, wenn das Datum nur geschätzt ist (z. B. aus einer Überschrift „Mai 2024“ beim Notion-Import). Dateien (`typ: "datei"`, z. B. PDF) haben zusätzlich `name`, den ursprünglichen Dateinamen; im Archiv behalten sie dessen Endung. |
+| `medien` | Fotos und Dateien der Seite, wie bei Einträgen (`medien/<seiten-id>/…`). Fotos optional mit `datum` (Aufnahme- oder Hinzufügedatum, für die Fotoreihe) und `ungefaehr: true`, wenn das Datum nur geschätzt ist (z. B. aus einer Überschrift „Mai 2024“ beim Notion-Import). `plan: true` kennzeichnet einen Lageplan eines Ortes (etwa eine Zeichnung mit nummerierten Töpfen); aktuell ist der mit dem neuesten `datum`, frühere bleiben erhalten. Dateien (`typ: "datei"`, z. B. PDF) haben zusätzlich `name`, den ursprünglichen Dateinamen; im Archiv behalten sie dessen Endung. |
 | `listen` | Optional: Auswahllisten `{name, werte}`, z. B. `{"name": "Standort", "werte": ["Halbschatten"]}`. Angebotene Werte einer Liste sind die aus den Vorlagen und alle, die auf irgendeiner Seite vorkommen. |
 | `status`, `beginn`, `ende` | Nur bei Projekten: `"geplant"`, `"aktiv"`, `"pausiert"` oder `"abgeschlossen"`; Daten als JJJJ-MM-TT oder `null`. |
 | `verknuepft` | Nur bei Projekten: ids verknüpfter Orte und Seiten. Verweise `[[Titel]]` im Text zählen ebenfalls. |
 | `titelbild` | Optional: id des Fotos aus `medien`, das oben auf der Seite steht. Fehlt es, gilt das erste Foto. |
 | `lage` | Nur bei Orten: `"draussen"` oder `"drinnen"`. |
+| `bereich` | Nur bei Orten, optional: `"eigen"` (eigener Garten, zu Hause) oder `"auswaerts"`. Fehlt er, gilt der des übergeordneten Ortes; sonst ist er offen. Den Ort „Eigener Garten“, den das Einsetzen eines Lageplans anbietet, legt die App mit der festen id `ort-eigener-garten` an, damit er auf zwei Geräten derselbe ist. |
 | `koordinaten` | Nur bei Orten: `null` oder `{lat, lon, genauigkeit_m}`. Fehlen sie, gilt die Stelle des übergeordneten Ortes. |
 | `in` | Nur bei Orten: id des übergeordneten Ortes (z. B. ein Topf auf der Terrasse) oder `null`. |
 | `erstellt`, `geaendert`, `autor`, `bearbeitet_von` | wie bei Einträgen. |
 | `fassung` | UUID dieses Standes; jede Änderung bekommt eine neue. |
 | `vorfahren` | ids früherer Stände (die letzten 1000). |
-| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `koordinaten`, `in`, `titelbild`, `listen`, `status`, `beginn`, `ende`, `verknuepft`. |
+| `verlauf` | ältere Stände: `{fassung, geaendert, bearbeitet_von, inhalt}`; `inhalt` enthält die Felder `typ` bis `medien` sowie `lage`, `bereich`, `koordinaten`, `in`, `titelbild`, `listen`, `status`, `beginn`, `ende`, `verknuepft`. |
 | `konflikt` | `null` oder ein Stand wie in `verlauf`: eine gleichzeitig auf einem anderen Gerät entstandene Fassung, die noch zusammengeführt werden muss. |
 | `geloescht` | Grabstein wie bei Einträgen. |
 
@@ -1140,7 +1175,7 @@ Pflanzenfamilien aus `Tags` stehen im Feld `Familie`, die Verknüpfung zu Töpfe
    beide; beide Ausgangsfassungen bleiben im `verlauf`.
 8. Vorlagen: Die neuere (`geaendert`) gewinnt.
 9. Zuordnung der Tätigkeiten: Die neuere (`geaendert`) gewinnt als Ganzes.
-10. Bekannte Orte werden wie Seiten zusammengeführt (Regel 7); `lage`, `koordinaten` und `in`
+10. Bekannte Orte werden wie Seiten zusammengeführt (Regel 7); `lage`, `bereich`, `koordinaten` und `in`
     sind Teil der Fassung. `ort_seite` eines Eintrags kommt mit der neueren Fassung des Eintrags.
 11. Projekte werden wie Seiten zusammengeführt; `verknuepft` und `listen` werden beim
     Zusammenführen zweier Fassungen vereinigt, `projekte` eines Eintrags als Menge wie `arten`.
@@ -1541,6 +1576,234 @@ function kommaVorschlaegeAnbinden(input, box, quelle, nachWahl = () => {}) {
 
 /* Vorschaubilder: Object-URLs werden pro Medien-id einmal erzeugt und wiederverwendet. */
 const vorschauUrls = new Map();
+/* ---- Vollbild: Bilder ansehen, zoomen, blättern ----
+   Ein Bild ist { laden: () => Promise<Medium>, id, alt, unter, aktion: { text, tun } }.
+   Gezeigt wird immer das Original, nicht die Vorschau, damit sich Zahlen und Beschriftungen lesen lassen. */
+const vollbild = { aktiv: null };
+window.addEventListener('popstate', () => { if (vollbild.aktiv) vollbildSchliessen({ ausVerlauf: true }); });
+
+/** Ein Bild antippbar machen. liste: feste Reihe zum Blättern; sonst alle sichtbaren Bilder im selben Fenster. */
+function vollbildZiel(img, bild, liste = null) {
+  img._vb = bild;
+  img.classList.add('vb-ziel');
+  img.tabIndex = 0;
+  img.setAttribute('role', 'button');
+  img.setAttribute('aria-label', (bild.alt ? bild.alt + ', ' : '') + 'im Vollbild ansehen');
+  const oeffnen = ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    if (liste) { vollbildOeffnen(liste, Math.max(0, liste.indexOf(bild))); return; }
+    const fenster = img.closest('[role="dialog"], .editor') || document.body;
+    const alle = [], ids = new Set();
+    let index = 0;
+    for (const el of fenster.querySelectorAll('.vb-ziel')) {
+      const b = el._vb;
+      if (!b || (el !== img && !el.getClientRects().length)) continue;
+      // Dasselbe Bild zweimal (z. B. Titelbild und Fotoreihe): einmal zeigen, Unterschrift und Aktion ergänzen
+      if (b.id && ids.has(b.id)) {
+        const k = alle.findIndex(x => x.id === b.id);
+        alle[k] = { ...alle[k], unter: alle[k].unter || b.unter, aktion: alle[k].aktion || b.aktion };
+        if (el === img) index = k;
+        continue;
+      }
+      if (b.id) ids.add(b.id);
+      if (el === img) index = alle.length;
+      alle.push(b);
+    }
+    vollbildOeffnen(alle, index);
+  };
+  img.addEventListener('click', oeffnen);
+  img.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') oeffnen(ev); });
+  return img;
+}
+
+function vollbildOeffnen(liste, index = 0) {
+  if (!liste.length) return;
+  let verlaufDa = false;
+  if (vollbild.aktiv) { verlaufDa = vollbild.aktiv.verlauf; vollbildSchliessen({ ausVerlauf: true }); }
+  const mehrere = liste.length > 1;
+  const img = h('img', { class: 'vb-bild', alt: '', draggable: 'false' });
+  const zahl = h('span', { class: 'vb-zahl', 'aria-live': 'polite' });
+  const unter = h('span', { class: 'vb-unter' });
+  const aktion = h('button', { type: 'button', class: 'knopf vb-aktion', id: 'vb-aktion', hidden: true });
+  const buehne = h('div', { class: 'vb-buehne' }, img);
+  const z = { liste, index, s: 1, x: 0, y: 0, w: 0, hh: 0, zeiger: new Map(), geste: null, letzterTipp: null, tippUhr: 0,
+    vorher: document.activeElement, overflow: document.body.style.overflow, verlauf: verlaufDa };
+  const vor = mehrere ? h('button', { type: 'button', class: 'vb-knopf vb-blaettern vb-vor', id: 'vb-vor', 'aria-label': 'Vorheriges Bild', text: '‹', onclick: () => zeigen(z.index - 1) }) : null;
+  const nach = mehrere ? h('button', { type: 'button', class: 'vb-knopf vb-blaettern vb-nach', id: 'vb-nach', 'aria-label': 'Nächstes Bild', text: '›', onclick: () => zeigen(z.index + 1) }) : null;
+  const el = h('div', { id: 'vollbild', class: 'vollbild laedt', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bild im Vollbild' },
+    buehne,
+    h('div', { class: 'vb-leiste' }, zahl,
+      h('span', { class: 'vb-zoom' },
+        h('button', { type: 'button', class: 'vb-knopf', id: 'vb-kleiner', 'aria-label': 'Verkleinern', text: '−', onclick: () => zoomUm(1 / 1.6) }),
+        h('button', { type: 'button', class: 'vb-knopf', id: 'vb-groesser', 'aria-label': 'Vergrößern', text: '+', onclick: () => zoomUm(1.6) })),
+      h('button', { type: 'button', class: 'vb-knopf', id: 'vb-zu', 'aria-label': 'Schließen', text: '✕', onclick: () => vollbildSchliessen() })),
+    vor, nach,
+    h('div', { class: 'vb-fuss' }, unter, aktion));
+  z.el = el;
+
+  const mass = () => { const r = buehne.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, W: r.width, H: r.height }; };
+  // Bis gut über die volle Auflösung hinaus, mindestens vierfach
+  const sMax = () => Math.max(4, z.w ? 3 * (img.naturalWidth || z.w) / z.w : 4);
+  const begrenzen = () => {
+    const { W, H } = mass();
+    const mx = Math.max(0, (z.w * z.s - W) / 2), my = Math.max(0, (z.hh * z.s - H) / 2);
+    z.x = Math.min(mx, Math.max(-mx, z.x)); z.y = Math.min(my, Math.max(-my, z.y));
+  };
+  const anwenden = (weich = false) => {
+    img.style.transition = weich ? 'transform .2s ease-out' : 'none';
+    img.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.s})`;
+    el.classList.toggle('gezoomt', z.s > 1.01);
+    el.dataset.zoom = z.s.toFixed(2);
+  };
+  const zoomAuf = (s2, px, py, weich = false) => {
+    const { cx, cy } = mass();
+    s2 = Math.min(sMax(), Math.max(1, s2));
+    const dx = (px ?? cx) - cx, dy = (py ?? cy) - cy;
+    z.x = dx - (dx - z.x) * s2 / z.s; z.y = dy - (dy - z.y) * s2 / z.s; z.s = s2;
+    begrenzen(); anwenden(weich);
+  };
+  const zoomUm = f => zoomAuf(z.s * f, null, null, true);
+  const zuruecksetzen = () => { z.s = 1; z.x = 0; z.y = 0; anwenden(true); };
+  const einpassen = () => {
+    const { W, H } = mass(), nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !nh) return;
+    const f = Math.min(W / nw, H / nh);
+    z.w = nw * f; z.hh = nh * f;
+    img.style.width = z.w + 'px'; img.style.height = z.hh + 'px';
+    begrenzen(); anwenden();
+  };
+  const zeigen = i => {
+    if (i < 0 || i >= liste.length) { z.x = 0; anwenden(true); return; }
+    z.index = i; z.s = 1; z.x = 0; z.y = 0; anwenden();
+    const b = liste[i];
+    zahl.textContent = mehrere ? `${i + 1} / ${liste.length}` : '';
+    unter.textContent = b.unter || '';
+    aktion.hidden = !b.aktion;
+    if (b.aktion) { aktion.textContent = b.aktion.text; aktion.onclick = () => { vollbildSchliessen(); b.aktion.tun(); }; }
+    if (vor) vor.disabled = i === 0;
+    if (nach) nach.disabled = i === liste.length - 1;
+    img.alt = b.alt || 'Bild';
+    el.classList.add('laedt');
+    const meins = z.ladung = {};
+    Promise.resolve(b.laden()).then(m => {
+      if (z.ladung !== meins || vollbild.aktiv !== z) return;
+      const u = m && urlFuer(m, 'blob');
+      if (!u) { el.classList.remove('laedt'); unter.textContent = 'Bild nicht gefunden.'; return; }
+      img.onload = () => { if (z.ladung === meins) { el.classList.remove('laedt'); einpassen(); } };
+      img.src = u;
+      if (img.complete && img.naturalWidth) img.onload();
+    }).catch(() => { el.classList.remove('laedt'); unter.textContent = 'Bild nicht gefunden.'; });
+  };
+
+  // Gesten: ein Finger verschiebt (gezoomt) oder blättert, zwei Finger zoomen, Doppeltipp zoomt auf die Stelle
+  const gesteStart = () => {
+    const p = [...z.zeiger.values()];
+    if (p.length >= 2) {
+      const [a, b] = p;
+      z.geste = { art: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: z.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, x0: z.x, y0: z.y, bewegt: true };
+    } else if (p.length === 1) z.geste = { art: 'zug', px: p[0].x, py: p[0].y, x0: z.x, y0: z.y, bewegt: false };
+  };
+  buehne.addEventListener('pointerdown', ev => {
+    try { buehne.setPointerCapture(ev.pointerId); } catch (_) { /* egal */ }
+    z.zeiger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    gesteStart();
+  });
+  buehne.addEventListener('pointermove', ev => {
+    if (!z.zeiger.has(ev.pointerId)) return;
+    z.zeiger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    const g = z.geste;
+    if (!g) return;
+    if (g.art === 'pinch' && z.zeiger.size >= 2) {
+      const [a, b] = [...z.zeiger.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const { cx, cy } = mass();
+      const s2 = Math.min(sMax(), Math.max(1, g.s0 * d / g.d0));
+      // Der Punkt unter der Anfangsmitte bleibt unter den Fingern und wandert mit ihnen
+      z.x = (mx - cx) - (g.mx - cx - g.x0) * s2 / g.s0;
+      z.y = (my - cy) - (g.my - cy - g.y0) * s2 / g.s0;
+      z.s = s2; begrenzen(); anwenden();
+    } else if (g.art === 'zug') {
+      const dx = ev.clientX - g.px, dy = ev.clientY - g.py;
+      if (Math.abs(dx) + Math.abs(dy) > 8) g.bewegt = true;
+      if (z.s > 1.01) { z.x = g.x0 + dx; z.y = g.y0 + dy; begrenzen(); anwenden(); }
+      else if (mehrere && g.bewegt) { z.x = dx; z.y = 0; anwenden(); }
+    }
+  });
+  const tippen = ev => {
+    const jetzt = Date.now(), t = z.letzterTipp;
+    if (t && jetzt - t.t < 320 && Math.hypot(ev.clientX - t.x, ev.clientY - t.y) < 30) {
+      clearTimeout(z.tippUhr); z.letzterTipp = null;
+      if (z.s > 1.01) zuruecksetzen(); else zoomAuf(2.5, ev.clientX, ev.clientY, true);
+      return;
+    }
+    z.letzterTipp = { t: jetzt, x: ev.clientX, y: ev.clientY };
+    // Ein einzelner Tipp neben das Bild schließt – kurz gewartet, falls ein zweiter folgt
+    if (ev.target !== img && z.s <= 1.01) { clearTimeout(z.tippUhr); z.tippUhr = setTimeout(() => { if (vollbild.aktiv === z) vollbildSchliessen(); }, 330); }
+  };
+  const loslassen = ev => {
+    if (!z.zeiger.has(ev.pointerId)) return;
+    z.zeiger.delete(ev.pointerId);
+    const g = z.geste;
+    if (z.zeiger.size === 1) { gesteStart(); z.geste.bewegt = true; return; }
+    if (z.zeiger.size) return;
+    z.geste = null;
+    if (!g || g.art !== 'zug') return;
+    if (z.s <= 1.01) {
+      const dx = ev.clientX - g.px;
+      if (mehrere && g.bewegt && Math.abs(dx) > 60) { zeigen(z.index + (dx < 0 ? 1 : -1)); return; }
+      if (z.x) { z.x = 0; z.y = 0; anwenden(true); }
+    }
+    if (!g.bewegt && ev.type === 'pointerup') tippen(ev);
+  };
+  buehne.addEventListener('pointerup', loslassen);
+  buehne.addEventListener('pointercancel', loslassen);
+  buehne.addEventListener('wheel', ev => { ev.preventDefault(); zoomAuf(z.s * Math.exp(-ev.deltaY * 0.002), ev.clientX, ev.clientY); }, { passive: false });
+
+  z.tasten = ev => {
+    if (vollbild.aktiv !== z) return;
+    const k = ev.key, gezoomt = z.s > 1.01;
+    if (k === 'Escape') vollbildSchliessen();
+    else if (k === 'ArrowRight' && !gezoomt) zeigen(z.index + 1);
+    else if (k === 'ArrowLeft' && !gezoomt) zeigen(z.index - 1);
+    else if (k.startsWith('Arrow') && gezoomt) {
+      const d = 80;
+      z.x += k === 'ArrowLeft' ? d : k === 'ArrowRight' ? -d : 0; z.y += k === 'ArrowUp' ? d : k === 'ArrowDown' ? -d : 0;
+      begrenzen(); anwenden(true);
+    } else if (k === '+' || k === '=') zoomUm(1.6);
+    else if (k === '-') zoomUm(1 / 1.6);
+    else if (k === '0') zuruecksetzen();
+    else if (k === 'Tab') {
+      const f = [...el.querySelectorAll('button')].filter(b => !b.hidden && !b.disabled && b.getClientRects().length);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      f[ev.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i + 1) % f.length].focus();
+    } else return;
+    ev.preventDefault(); ev.stopPropagation();
+  };
+  z.groesse = () => einpassen();
+  document.addEventListener('keydown', z.tasten, true);
+  window.addEventListener('resize', z.groesse);
+  vollbild.aktiv = z;
+  document.body.append(el);
+  document.body.style.overflow = 'hidden';
+  if (!z.verlauf) { try { history.pushState({ logbuchVollbild: true }, ''); z.verlauf = true; } catch (_) { /* ohne Zurück-Taste */ } }
+  zeigen(index);
+  el.querySelector('#vb-zu').focus({ preventScroll: true });
+}
+
+function vollbildSchliessen({ ausVerlauf = false } = {}) {
+  const z = vollbild.aktiv;
+  if (!z) return;
+  vollbild.aktiv = null;
+  clearTimeout(z.tippUhr);
+  document.removeEventListener('keydown', z.tasten, true);
+  window.removeEventListener('resize', z.groesse);
+  z.el.remove();
+  document.body.style.overflow = z.overflow;
+  if (z.verlauf && !ausVerlauf && history.state?.logbuchVollbild) history.back();
+  if (z.vorher?.isConnected) z.vorher.focus?.({ preventScroll: true });
+}
+
 function urlFuer(medium, feld = 'vorschau') {
   const key = medium.id + ':' + feld;
   if (!vorschauUrls.has(key)) {
@@ -1714,16 +1977,27 @@ function orteZeichnen() {
       h('span', { text: o.titel }),
       n ? h('span', { class: 'daten blass', text: `${n} Beob.` }) : null);
   };
-  const bloecke = [['draussen', 'Draußen'], ['drinnen', 'Drinnen']].map(([lage, titel]) => {
-    const zeilen = [], gesehen = new Set();
+  // Eigener Garten, Drinnen, Auswärts; draußen ohne Bereich steht oben, bis es zugeordnet ist
+  const gruppeVon = o => { const b = bereichVon(o); return b === 'auswaerts' ? 'auswaerts' : o.lage === 'drinnen' ? 'drinnen' : b === 'eigen' ? 'eigen' : 'offen'; };
+  const offenZeile = (o, tiefe) => h('div', { class: 'ort-offen-zeile', 'data-ort-offen': o.id }, zeile(o, tiefe),
+    tiefe ? null : h('span', { class: 'bereich-wahl' }, ORT_BEREICHE.map(([w, t]) => h('button', { type: 'button', class: 'chip', 'data-setze-bereich': w,
+      text: w === 'eigen' ? 'Garten' : 'Auswärts', 'aria-label': `„${o.titel}“: ${t}`, onclick: () => bereichSetzen([o.id], w) }))));
+  const bloecke = [['offen', 'Noch ohne Bereich'], ['eigen', 'Eigener Garten'], ['drinnen', 'Drinnen'], ['auswaerts', 'Auswärts']].map(([gruppe, titel]) => {
+    const mitglieder = new Set(treffer.filter(o => gruppeVon(o) === gruppe).map(o => o.id));
+    const zeilen = [], gesehen = new Set(), wurzeln = [];
     const gehen = (o, tiefe) => {
       if (gesehen.has(o.id)) return;
-      gesehen.add(o.id); zeilen.push(zeile(o, tiefe));
-      for (const k of orteIn(o.id)) if (ids.has(k.id)) gehen(k, tiefe + 1);
+      gesehen.add(o.id); zeilen.push(gruppe === 'offen' ? offenZeile(o, tiefe) : zeile(o, tiefe));
+      for (const k of orteIn(o.id)) if (mitglieder.has(k.id)) gehen(k, tiefe + 1);
     };
-    for (const o of treffer) if ((o.lage || 'draussen') === lage && !(o.in && ids.has(o.in) && ortVon(o.in))) gehen(o, 0);
-    return zeilen.length ? h('section', { class: 'kat-block', 'data-lage': lage }, h('h3', {}, titel, h('span', { class: 'bereich-zahl', text: String(zeilen.length) })),
-      h('div', { class: 'start-liste' }, zeilen)) : null;
+    for (const o of treffer) if (mitglieder.has(o.id) && !(o.in && mitglieder.has(o.in))) { wurzeln.push(o.id); gehen(o, 0); }
+    if (!zeilen.length) return null;
+    const kopf = h('h3', {}, titel, h('span', { class: 'bereich-zahl', text: String(zeilen.length) }));
+    const extra = gruppe === 'offen' ? [
+      h('p', { class: 'hilfe', text: 'Wohin gehören diese Orte? Unterorte übernehmen den Bereich ihres Ortes.' }),
+      h('button', { type: 'button', class: 'knopf', id: 'orte-alle-garten', text: `Alle ${wurzeln.length} zum eigenen Garten`, onclick: () => bereichSetzen(wurzeln, 'eigen') })]
+      : gruppe === 'eigen' ? [gartenPlanKarte()] : [];
+    return h('section', { class: 'kat-block', 'data-bereich': gruppe }, kopf, ...extra, h('div', { class: 'start-liste' }, zeilen));
   }).filter(Boolean);
   $('#b-orte-inhalt').replaceChildren(...(bloecke.length ? bloecke : [h('p', { class: 'blass', text: alle.length ? 'Kein Ort passt zum Filter.' : 'Noch keine bekannten Orte: ein Topf, ein Beet, ein Totholzstamm, ein Teich. Unten rechts „Neu“ → „Bekannter Ort“.' })]),
     h('button', { type: 'button', class: 'knopf-text', id: 'b-ort-neu', text: 'Ort anlegen', onclick: () => neuerOrtDialog() }));
@@ -2061,7 +2335,7 @@ function medienListeZeichnen() {
     } });
     if (m.typ === 'foto') {
       return h('div', { class: 'medium' },
-        h('a', { href: urlFuer(m, 'blob'), target: '_blank', rel: 'noopener' }, h('img', { src: urlFuer(m), alt: 'Foto' })),
+        vollbildZiel(h('img', { src: urlFuer(m), alt: 'Foto' }), { id: m.id, laden: () => Promise.resolve(m), alt: 'Foto' }),
         weg);
     }
     if (m.typ === 'video') {
@@ -3163,7 +3437,7 @@ async function archivErstellen() {
       if (!g?.blob) { fehlend++; continue; }
       const pfad = medienPfad(s.id, g);
       dateien.push({ name: pfad, daten: g.blob });
-      medien.push({ id: m.id, typ: g.typ, mime: g.mime, bytes: g.blob.size, datei: pfad, ...(g.typ === 'datei' ? { name: g.name || m.name || '' } : {}), ...(m.datum ? { datum: m.datum } : {}), ...(m.ungefaehr ? { ungefaehr: true } : {}) });
+      medien.push({ id: m.id, typ: g.typ, mime: g.mime, bytes: g.blob.size, datei: pfad, ...(g.typ === 'datei' ? { name: g.name || m.name || '' } : {}), ...(m.datum ? { datum: m.datum } : {}), ...(m.ungefaehr ? { ungefaehr: true } : {}), ...(m.plan ? { plan: true } : {}) });
     }
     seiten.push({ ...s, medien });
     dateien.push({ name: seitenPfad(s, benutzt), daten: seiteAlsMarkdown(s) });
@@ -3256,7 +3530,7 @@ async function importieren(datei) {
     const medienListe = [];
     for (const m of liste || []) {
       const vorhanden = await db.holen('medien', m.id).catch(() => null);
-      const extra = { ...(m.typ === 'datei' ? { name: m.name || '' } : {}), ...(m.datum ? { datum: m.datum } : {}), ...(m.ungefaehr ? { ungefaehr: true } : {}) };
+      const extra = { ...(m.typ === 'datei' ? { name: m.name || '' } : {}), ...(m.datum ? { datum: m.datum } : {}), ...(m.ungefaehr ? { ungefaehr: true } : {}), ...(m.plan ? { plan: true } : {}) };
       if (vorhanden) { medienListe.push({ id: m.id, typ: m.typ, mime: m.mime, bytes: m.bytes, ...extra }); continue; }
       const eintragZip = zip && m.datei ? zip.get(praefix + m.datei) : null;
       if (!eintragZip) { bericht.fehlendeMedien++; continue; }
@@ -3612,7 +3886,7 @@ function archivAnsichtZeichnen() {
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const MONATE_KURZ = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 /** Felder, die zum Inhalt einer Seite gehören (alles andere ist Verwaltung) */
-const INHALT_FELDER = ['typ', 'gruppe', 'titel', 'name', 'tags', 'felder', 'taetigkeiten', 'text', 'geprueft', 'medien', 'lage', 'koordinaten', 'in', 'titelbild',
+const INHALT_FELDER = ['typ', 'gruppe', 'titel', 'name', 'tags', 'felder', 'taetigkeiten', 'text', 'geprueft', 'medien', 'lage', 'bereich', 'koordinaten', 'in', 'titelbild',
   'listen', 'status', 'beginn', 'ende', 'verknuepft'];
 const VERLAUF_MAX = 15;      // so viele ältere Stände bleiben je Seite erhalten
 const VORFAHREN_MAX = 1000;  // so viele frühere Fassungs-ids merkt sich eine Seite
@@ -3774,7 +4048,7 @@ const familieVon = s => ((s.felder || []).find(f => /^famili/i.test(f.name) && S
 /** Titelbild: das gewählte, sonst das erste Foto der Seite; bei Orten sonst das neueste Foto einer Beobachtung dort */
 function titelbildVon(s) {
   const fotos = (s.medien || []).filter(m => m.typ === 'foto');
-  const gewaehlt = fotos.find(m => m.id === s.titelbild) || fotos[0];
+  const gewaehlt = fotos.find(m => m.id === s.titelbild) || fotos.find(m => !m.plan);
   if (gewaehlt) return gewaehlt.id;
   if (s.typ === 'ort') for (const e of eintraegeAm(s.id)) { const m = (e.medien || []).find(x => x.typ === 'foto'); if (m) return m.id; }
   return null;
@@ -3796,6 +4070,51 @@ const sichtbareOrte = () => [...zustand.seiten.values()].filter(istOrt)
 const ortVon = id => { const o = id && zustand.seiten.get(id); return istOrt(o) ? o : null; };
 const eintraegeAm = id => sichtbare().filter(e => e.ort_seite === id).sort((a, b) => zeitWert(b.zeitpunkt) - zeitWert(a.zeitpunkt));
 const orteIn = id => sichtbareOrte().filter(o => o.in === id);
+/* Bereich eines Ortes: eigener Garten (und was sonst zu Hause ist) oder auswärts. Unterorte erben ihn. */
+const ORT_BEREICHE = [['eigen', 'Eigener Garten'], ['auswaerts', 'Auswärts']];
+const bereichText = b => (ORT_BEREICHE.find(x => x[0] === b) || [])[1] || '';
+function bereichVon(o) {
+  if (!o) return null;
+  if (o.bereich) return o.bereich;
+  for (const x of ortKette(o).reverse()) if (x.bereich) return x.bereich;
+  return null;
+}
+async function bereichSetzen(ids, wert) {
+  for (const id of ids) await seiteAendern(id, n => { n.bereich = wert; });
+  allesZeichnen();
+  if (!$('#tafel').hidden) tafelNeu();
+  meldung(ids.length > 1 ? `${ids.length} Orte: ${bereichText(wert)}.` : bereichText(wert) + '.');
+}
+/* Lagepläne: Fotos eines Ortes mit plan: true, etwa eine Zeichnung mit nummerierten Töpfen. Sie verlinken
+   nichts, damit sie auch stimmen, wenn Töpfe umziehen; ein neuer ersetzt den alten, frühere bleiben. */
+const planFotos = o => (o?.medien || []).map((m, i) => ({ m, i })).filter(({ m }) => m.typ === 'foto' && m.plan)
+  .sort((a, b) => String(b.m.datum || '').localeCompare(String(a.m.datum || '')) || b.i - a.i).map(x => x.m);
+const planDatum = m => m?.datum ? new Date(m.datum).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }) : 'ohne Datum';
+const planBild = (o, m) => ({ id: m.id, laden: () => db.holen('medien', m.id), alt: `Lageplan ${o.titel}`, unter: `Lageplan · ${o.titel} · Stand ${planDatum(m)}` });
+/** Aktuelle Lagepläne im eigenen Garten, neuester zuerst */
+const gartenPlaene = () => sichtbareOrte().filter(o => bereichVon(o) === 'eigen').map(o => ({ ort: o, plan: planFotos(o)[0] })).filter(x => x.plan)
+  .sort((a, b) => String(b.plan.datum || '').localeCompare(String(a.plan.datum || '')));
+/** Bild als Lageplan an einen Ort hängen: in voller Auflösung (nur über 4096 px verkleinert) */
+async function planEinsetzen(ortId, datei, { garten = false } = {}) {
+  let blob = datei;
+  try {
+    const bmp = await createImageBitmap(datei);
+    const gross = Math.max(bmp.width, bmp.height) > 4096;
+    if (bmp.close) bmp.close();
+    if (gross) blob = await bildSkalieren(datei, 4096, 0.9);
+  } catch (_) { /* Original behalten */ }
+  let vorschau = null;
+  try { vorschau = await bildSkalieren(datei, 360, 0.72); } catch (_) { /* ohne Vorschau */ }
+  const mime = basisMime(blob.type) || ENDUNG_MIME[String(datei.name || '').split('.').pop().toLowerCase()] || 'image/png';
+  const m = { id: neueId(), eintragId: ortId, typ: 'foto', mime, name: datei.name || '', blob, vorschau };
+  await db.setzen('medien', m);
+  const datum = isoLokal(new Date(datei.lastModified || Date.now()));
+  await seiteAendern(ortId, n => {
+    n.medien = [...(n.medien || []), { id: m.id, typ: 'foto', mime, bytes: blob.size, datum, plan: true }];
+    if (garten && !bereichVon(n)) n.bereich = 'eigen';
+  });
+  return m.id;
+}
 /** Übergeordnete Orte, vom äußersten zum nächsten (Schleifen werden abgebrochen) */
 function ortKette(o) {
   const kette = [], gesehen = new Set([o.id]);
@@ -3837,6 +4156,8 @@ function artOrtIndex() {
 /** Tags eines Ortes für Suche und Karte; Arten am Ort geben ihre Gruppe und Tags weiter */
 function tagsOrt(o) {
   const t = new Set(['ort', o.lage === 'drinnen' ? 'drinnen' : 'draussen', tagNorm(o.titel)]);
+  const bereich = bereichVon(o);
+  if (bereich) t.add(bereich === 'eigen' ? 'eigener-garten' : 'auswaerts');
   for (const x of ortKette(o)) t.add(tagNorm(x.titel));
   for (const x of o.tags || []) t.add(tagNorm(x));
   for (const s of artenAmOrt(o)) { t.add(tagNorm(s.gruppe)); for (const x of s.tags || []) t.add(tagNorm(x)); for (const x of listenTags(s)) t.add(x); }
@@ -4026,8 +4347,9 @@ function bildKnoten(alt, quelle, kontext) {
   const medium = kontext?.medienNachPfad?.(quelle);
   if (medium) {
     const img = h('img', { alt: alt || 'Bild', class: 'md-bild', loading: 'lazy' });
-    medium.then(m => { const u = m && urlFuer(m, 'blob'); if (u) img.src = u; }).catch(() => {});
-    return img;
+    const bild = { laden: () => medium, alt: alt || 'Bild' };
+    medium.then(m => { const u = m && urlFuer(m, 'blob'); if (u) img.src = u; if (m) bild.id = m.id; }).catch(() => {});
+    return vollbildZiel(img, bild);
   }
   if (LINK_ERLAUBT.test(quelle)) return h('a', { href: quelle, target: '_blank', rel: 'noopener noreferrer', text: `Bild: ${alt || quelle}` });
   return h('span', { class: 'blass', text: `[Bild: ${alt || quelle}]` });
@@ -4356,6 +4678,7 @@ function seiteAnsichtBauen(sa) {
   if (bannerId) {
     const img = h('img', { alt: 'Titelbild' });
     db.holen('medien', bannerId).then(g => { const u = g && urlFuer(g, 'blob'); if (u) img.src = u; }).catch(() => {});
+    vollbildZiel(img, { id: bannerId, laden: () => db.holen('medien', bannerId), alt: 'Titelbild' });
     teile.splice(1, 0, h('div', { class: 'banner', id: 'seite-banner', 'data-medium': bannerId }, img));
   }
   if (istOrtSeite) teile.push(h('div', { class: 'herkunft' }, h('span', { text: 'Eigene Dokumentation · was ihr hier angelegt, gepflanzt und gesehen habt' })));
@@ -4371,6 +4694,7 @@ function seiteAnsichtBauen(sa) {
   if (istOrtSeite) {
     teile.push(sa.kopf ? ortKopfFormular(s, sa) : ortKopfAnzeige(s, sa));
     teile.push(ortAktionen(s));
+    teile.push(lageplanBlock(s, sa));
     teile.push(zeitleisteBlock(s));
     teile.push(fotoreiheBlock(s));
     if (sa.bearbeiten) teile.push(fotoBlock(s, sa));
@@ -4833,6 +5157,10 @@ function ortKopfAnzeige(o, sa) {
   const box = h('div', { class: 'seite-kopfdaten' });
   const zeile = (label, id, ...inhalt) => h('div', { class: 'kopf-zeile', id }, h('span', { class: 'kopf-label', text: label }), h('span', {}, ...inhalt));
   box.append(zeile('Lage', 'ort-lage', o.lage === 'drinnen' ? 'drinnen' : 'draußen'));
+  const bereich = bereichVon(o);
+  box.append(zeile('Bereich', 'ort-bereich', ...(bereich ? [bereichText(bereich) + (o.bereich ? '' : ' (vom übergeordneten Ort)')]
+    : [h('span', { class: 'bereich-wahl' }, h('span', { class: 'blass klein', text: 'noch offen' }),
+      ORT_BEREICHE.map(([w, t]) => h('button', { type: 'button', class: 'chip', 'data-setze-bereich': w, text: t, onclick: () => bereichSetzen([o.id], w) })))])));
   const kette = ortKette(o);
   if (kette.length) box.append(zeile('Liegt in', 'ort-in', ...kette.flatMap((x, i) => [i ? ' › ' : '', ortLink(x)])));
   const kinder = orteIn(o.id);
@@ -4869,6 +5197,8 @@ function ortKopfFormular(o, sa) {
   for (let mehr = true; mehr;) { mehr = false; for (const x of sichtbareOrte()) if (x.in && unten.has(x.in) && !unten.has(x.id)) { unten.add(x.id); mehr = true; } }
   const inWahl = h('select', { id: 'o-in' }, h('option', { value: '', text: '– keinem –' }),
     sichtbareOrte().filter(x => !unten.has(x.id)).map(x => h('option', { value: x.id, text: x.titel, selected: o.in === x.id })));
+  const bereich = h('select', { id: 'o-bereich' }, h('option', { value: '', text: o.in ? 'wie der übergeordnete Ort' : '– offen –' }),
+    ORT_BEREICHE.map(([w, t]) => h('option', { value: w, text: t, selected: o.bereich === w })));
   const k = hatOrt(o.koordinaten) ? o.koordinaten : null;
   let genau = k?.genauigkeit_m ?? null;
   const lat = h('input', { id: 'o-lat', class: 'daten', inputmode: 'decimal', autocomplete: 'off', value: k ? k.lat.toFixed(6) : '' });
@@ -4880,6 +5210,7 @@ function ortKopfFormular(o, sa) {
   return h('div', { class: 'kopf-formular' },
     h('label', {}, 'Name des Ortes', titel),
     h('div', { class: 'reihe2b' }, h('label', {}, 'Lage', lage), h('label', {}, 'Liegt in', inWahl)),
+    h('label', {}, 'Bereich', bereich),
     h('div', { class: 'reihe2b' }, h('label', {}, 'Breite (°N)', lat), h('label', {}, 'Länge (°O)', lon)),
     status,
     h('div', { class: 'knoepfe' },
@@ -4901,7 +5232,7 @@ function ortKopfFormular(o, sa) {
         if (!titel.value.trim()) { meldung('Der Ort braucht einen Namen.'); return; }
         if ((b != null) !== (l != null) || (b != null && (Math.abs(b) > 90 || Math.abs(l) > 180))) { meldung('Breite und Länge bitte beide als Dezimalgrad eintragen.'); return; }
         await seiteAendern(o.id, n => {
-          n.titel = titel.value.trim(); n.lage = lage.value; n.in = inWahl.value || null;
+          n.titel = titel.value.trim(); n.lage = lage.value; n.in = inWahl.value || null; n.bereich = bereich.value || null;
           n.koordinaten = b != null ? { lat: b, lon: l, genauigkeit_m: genau } : null;
           n.tags = tagsAusText(tags.value);
         });
@@ -4909,13 +5240,96 @@ function ortKopfFormular(o, sa) {
       } })));
 }
 
+/** Lageplan des eigenen Gartens auf der Startseite, oder der Knopf, um einen einzusetzen */
+function gartenPlanKarte() {
+  const gp = gartenPlaene();
+  if (!gp.length) return h('button', { type: 'button', class: 'knopf lageplan-neu', id: 'lageplan-neu', text: 'Lageplan einsetzen (z. B. eine Zeichnung mit Topfnummern)', onclick: () => lageplanDialog() });
+  const liste = gp.map(x => planBild(x.ort, x.plan));
+  const img = h('img', { alt: liste[0].alt });
+  db.holen('medien', gp[0].plan.id).then(g => { const u = g && urlFuer(g, 'blob'); if (u) img.src = u; }).catch(() => {});
+  vollbildZiel(img, liste[0], liste);
+  return h('figure', { class: 'lageplan lageplan-start', id: 'lageplan-start' }, img,
+    h('figcaption', {}, `Lageplan · Stand ${planDatum(gp[0].plan)} · `, ortLink(gp[0].ort)));
+}
+
+function lageplanDialog() {
+  tafelZeigen(() => {
+    const NEU = '__neu', fest = 'ort-eigener-garten';
+    const vorhanden = ortVon(fest);
+    const kandidaten = sichtbareOrte().filter(o => !o.in && o.lage !== 'drinnen' && bereichVon(o) !== 'auswaerts');
+    const wahl = h('select', { id: 'lp-ort' },
+      vorhanden ? null : h('option', { value: NEU, text: 'Neuer Ort „Eigener Garten“' }),
+      kandidaten.map(o => h('option', { value: o.id, text: o.titel, selected: o.id === fest })));
+    const eingabe = h('input', { type: 'file', accept: 'image/*', hidden: true, id: 'lp-datei', onchange: async ev => {
+      const datei = ev.target.files[0];
+      if (!datei) return;
+      let id = wahl.value;
+      if (id === NEU) {
+        const o = seiteAusVorlage(vorlageFuer('Ort'), 'Eigener Garten');
+        // Feste id: legen zwei Geräte ihn an, wird beim Zusammenführen ein Ort daraus
+        Object.assign(o, { id: zustand.seiten.has(fest) ? o.id : fest, typ: 'ort', gruppe: 'Ort', lage: 'draussen', in: null, koordinaten: null, bereich: 'eigen' });
+        await seiteSpeichernRoh(o);
+        id = o.id;
+      }
+      await planEinsetzen(id, datei, { garten: true });
+      tafel.stapel.pop();
+      seiteOeffnen(id); allesZeichnen();
+      meldung('Lageplan eingesetzt. Antippen vergrößert ihn.');
+    } });
+    return [tafelKopf('Lageplan'),
+      h('h2', { text: 'Lageplan einsetzen' }),
+      h('p', { class: 'hilfe', text: 'Eine Zeichnung oder ein Foto eures Gartens, auf dem die Töpfe nummeriert sind. Der Plan bleibt in voller Auflösung und lässt sich im Vollbild vergrößern. Ein späterer Plan ersetzt ihn; frühere bleiben mit Datum erhalten.' }),
+      h('label', {}, 'Gehört zu', wahl),
+      h('p', { class: 'hilfe', text: 'Am besten zu einem Ort für den ganzen Garten. Der Plan verlinkt keine Töpfe, damit er auch stimmt, wenn sie umziehen. Jeder Ort im eigenen Garten zeigt ihn über „Lageplan“.' }),
+      h('label', { class: 'knopf knopf-haupt', id: 'lp-waehlen' }, 'Bild wählen und einsetzen', eingabe)];
+  });
+}
+
+/** Lageplan auf der Seite eines Ortes: der aktuelle groß, frühere mit Datum */
+function lageplanBlock(o, sa) {
+  const plaene = planFotos(o);
+  if (!plaene.length && !sa.bearbeiten) return null;
+  const liste = plaene.map(m => planBild(o, m));
+  let aktuell = null;
+  if (plaene.length) {
+    const img = h('img', { alt: liste[0].alt });
+    db.holen('medien', plaene[0].id).then(g => { const u = g && urlFuer(g, 'blob'); if (u) img.src = u; }).catch(() => {});
+    vollbildZiel(img, liste[0], liste);
+    aktuell = h('figure', { class: 'lageplan' }, img, h('figcaption', { text: `Stand ${planDatum(plaene[0])} · antippen zum Vergrößern` }));
+  }
+  const eingabe = h('input', { type: 'file', accept: 'image/*', hidden: true, id: 'plan-eingabe', onchange: async ev => {
+    const datei = ev.target.files[0];
+    if (!datei) return;
+    await planEinsetzen(o.id, datei);
+    tafelNeu(); allesZeichnen();
+    meldung(plaene.length ? 'Neuer Lageplan eingesetzt; der vorige bleibt mit Datum erhalten.' : 'Lageplan eingesetzt.');
+  } });
+  return h('section', { class: 'ort-block', id: 'ort-lageplan' },
+    h('h3', { text: 'Lageplan' }),
+    aktuell || h('p', { class: 'hilfe', text: 'Eine Zeichnung oder ein Foto, auf dem Töpfe oder Beete nummeriert sind. Der Plan bleibt in voller Auflösung; ein neuer ersetzt ihn, frühere bleiben mit Datum erhalten.' }),
+    plaene.length > 1 ? h('div', { class: 'lageplan-frueher' }, h('span', { class: 'blass klein', text: 'Frühere Pläne:' }),
+      plaene.slice(1).map((m, i) => h('button', { type: 'button', class: 'chip', 'data-plan': m.id, text: planDatum(m), onclick: () => vollbildOeffnen(liste, i + 1) }))) : null,
+    sa.bearbeiten && plaene.length ? h('div', { class: 'plan-liste' }, plaene.map(m => h('div', { class: 'plan-zeile' },
+      h('span', { text: 'Stand ' + planDatum(m) }), h('span', { class: 'fuss-luecke' }),
+      h('button', { type: 'button', class: 'knopf-text klein', text: 'Zu den Fotos', onclick: async () => {
+        await seiteAendern(o.id, n => { const x = n.medien.find(y => y.id === m.id); if (x) delete x.plan; }); tafelNeu(); allesZeichnen();
+      } }),
+      h('button', { type: 'button', class: 'knopf-text klein knopf-gefahr', text: 'Entfernen', onclick: async () => {
+        await seiteAendern(o.id, n => { n.medien = n.medien.filter(x => x.id !== m.id); }); tafelNeu(); allesZeichnen();
+      } })))) : null,
+    sa.bearbeiten ? h('label', { class: 'knopf foto-hinzu', id: 'plan-hinzu' }, plaene.length ? 'Neuen Lageplan einsetzen' : 'Lageplan einsetzen', eingabe) : null);
+}
+
 function ortAktionen(o) {
+  // Im eigenen Garten führt jeder Ort ohne eigenen Plan zum Gartenplan – um zu sehen, an welchem Topf man steht
+  const gp = bereichVon(o) === 'eigen' && !planFotos(o).length ? gartenPlaene() : [];
   return h('div', { class: 'knoepfe ort-aktionen' },
     h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'ort-beobachtung', text: 'Beobachtung hier', onclick: () => editorOeffnen(null, null, { ortSeite: o.id }) }),
     h('button', { type: 'button', class: 'knopf', id: 'ort-markieren', text: 'Art hier markieren',
       onclick: () => artWahlOeffnen(id => editorOeffnen(null, null, { arten: [id], kompakt: true, markierung: true, ortSeite: o.id }), 'Art markieren') }),
     h('button', { type: 'button', class: 'knopf', id: 'ort-unterort', text: 'Ort darin anlegen', onclick: () => neuerOrtDialog({ in: o.id, lage: o.lage }) }),
-    ortKoordinaten(o) ? h('button', { type: 'button', class: 'knopf', id: 'ort-auf-karte', text: 'Auf der Karte', onclick: () => ortAufKarte(o) }) : null);
+    ortKoordinaten(o) ? h('button', { type: 'button', class: 'knopf', id: 'ort-auf-karte', text: 'Auf der Karte', onclick: () => ortAufKarte(o) }) : null,
+    gp.length ? h('button', { type: 'button', class: 'knopf', id: 'ort-lageplan-zeigen', text: 'Lageplan', onclick: () => vollbildOeffnen(gp.map(x => planBild(x.ort, x.plan)), 0) }) : null);
 }
 
 function ortAufKarte(o) {
@@ -4952,7 +5366,7 @@ function zeitleisteBlock(o) {
 /** Alle Fotos des Ortes und seiner Beobachtungen nach Datum, älteste links */
 function fotoreiheBlock(o) {
   const fotos = [];
-  for (const m of o.medien || []) if (m.typ === 'foto') fotos.push({ id: m.id, zeit: m.datum || o.erstellt, eintrag: null, ungefaehr: !!m.ungefaehr || !m.datum });
+  for (const m of o.medien || []) if (m.typ === 'foto' && !m.plan) fotos.push({ id: m.id, zeit: m.datum || o.erstellt, eintrag: null, ungefaehr: !!m.ungefaehr || !m.datum });
   for (const e of eintraegeAm(o.id)) for (const m of e.medien || []) if (m.typ === 'foto') fotos.push({ id: m.id, zeit: e.zeitpunkt, eintrag: e.id });
   if (!fotos.length) return null;
   fotos.sort((a, b) => zeitWert(a.zeit) - zeitWert(b.zeit));
@@ -4963,8 +5377,10 @@ function fotoreiheBlock(o) {
     h('div', { class: 'fotoreihe' }, fotos.map(f => {
       const img = h('img', { alt: 'Foto vom ' + fmt.format(new Date(f.zeit)), loading: 'lazy' });
       db.holen('medien', f.id).then(g => { const u = g && urlFuer(g); if (u) img.src = u; }).catch(() => {});
-      return h('figure', {}, f.eintrag ? h('button', { type: 'button', onclick: () => editorOeffnen(f.eintrag), 'aria-label': 'Beobachtung öffnen' }, img) : img,
-        h('figcaption', { text: f.ungefaehr ? 'ca. ' + fmtUngefaehr.format(new Date(f.zeit)) : fmt.format(new Date(f.zeit)) }));
+      const text = f.ungefaehr ? 'ca. ' + fmtUngefaehr.format(new Date(f.zeit)) : fmt.format(new Date(f.zeit));
+      vollbildZiel(img, { id: f.id, laden: () => db.holen('medien', f.id), alt: img.alt, unter: text + (f.eintrag ? ' · Beobachtung' : ''),
+        aktion: f.eintrag ? { text: 'Beobachtung öffnen', tun: () => editorOeffnen(f.eintrag) } : null });
+      return h('figure', {}, img, h('figcaption', { text }));
     })));
 }
 
@@ -4982,6 +5398,9 @@ function neuerOrtDialog(vorgabe = {}) {
     const titel = h('input', { id: 'no-titel', value: vorgabe.titel || '', placeholder: 'z. B. Topf am Fenster, Totholzstamm am Bach' });
     const lage = h('select', { id: 'no-lage' }, [['draussen', 'draußen'], ['drinnen', 'drinnen']].map(([w, t]) => h('option', { value: w, text: t, selected: (vorgabe.lage || 'draussen') === w })));
     const inWahl = h('select', { id: 'no-in' }, h('option', { value: '', text: '– keinem –' }), sichtbareOrte().map(x => h('option', { value: x.id, text: x.titel, selected: vorgabe.in === x.id })));
+    const bereichVorgabe = vorgabe.bereich ?? (vorgabe.in ? '' : lokalLesen('logbuch.ortBereich') || '');
+    const bereich = h('select', { id: 'no-bereich' }, h('option', { value: '', text: vorgabe.in ? 'wie der übergeordnete Ort' : '– offen –' }),
+      ORT_BEREICHE.map(([w, t]) => h('option', { value: w, text: t, selected: bereichVorgabe === w })));
     const standort = h('input', { type: 'checkbox', id: 'no-standort', checked: !vorgabe.in });
     setTimeout(() => titel.focus(), 50);
     return [tafelKopf('Neuer Ort'),
@@ -4989,11 +5408,13 @@ function neuerOrtDialog(vorgabe = {}) {
       h('p', { class: 'hilfe', text: 'Ein Ort, der über die Zeit Beobachtungen sammelt: ein Topf, ein Beet, ein Totholzstamm, ein Teich. Er ist eure eigene Dokumentation und steht deshalb nicht in Gelesen.' }),
       h('label', {}, 'Name', titel),
       h('div', { class: 'reihe2b' }, h('label', {}, 'Lage', lage), h('label', {}, 'Liegt in', inWahl)),
+      h('label', {}, 'Bereich', bereich),
       h('label', { class: 'zeile-schalter' }, standort, h('span', { text: 'Aktuellen Standort als Koordinaten übernehmen. Ohne Haken bleibt der Ort ohne Koordinaten; liegt er in einem anderen Ort, nimmt die Karte dessen Stelle.' })),
       h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'no-anlegen', text: 'Anlegen', onclick: async () => {
         if (!titel.value.trim()) { meldung('Der Ort braucht einen Namen.'); titel.focus(); return; }
         const o = seiteAusVorlage(vorlageFuer('Ort'), titel.value);
-        Object.assign(o, { typ: 'ort', gruppe: 'Ort', lage: lage.value, in: inWahl.value || null, koordinaten: null });
+        Object.assign(o, { typ: 'ort', gruppe: 'Ort', lage: lage.value, in: inWahl.value || null, koordinaten: null, bereich: bereich.value || null });
+        if (bereich.value) lokalSchreiben('logbuch.ortBereich', bereich.value);
         await seiteSpeichernRoh(o);
         tafel.stapel.pop();
         seiteOeffnen(o.id);
@@ -5138,16 +5559,19 @@ function fotoBlock(s, sa) {
   // Fotos, die im Text stehen, zeigt beim Lesen nur der Text
   const imText = new Set([...String(s.text || '').matchAll(/\]\(medien\/(?:[^/)]+\/)?([0-9a-f-]{36})/gi)].map(m => m[1]));
   for (const m of s.medien || []) {
-    if (m.typ !== 'foto') continue;
+    if (m.typ !== 'foto' || m.plan) continue;
     if (!sa.bearbeiten && imText.has(m.id)) continue;
     const img = h('img', { alt: 'Foto', loading: 'lazy' });
     db.holen('medien', m.id).then(g => { const u = g && urlFuer(g); if (u) img.src = u; }).catch(() => {});
+    vollbildZiel(img, { id: m.id, laden: () => db.holen('medien', m.id), alt: 'Foto', unter: m.datum ? (m.ungefaehr ? 'ca. ' : '') + planDatum(m) : '' });
     const istTitel = titelbildVon(s) === m.id;
     box.append(h('div', { class: 'medium' }, img, sa.bearbeiten ? h('button', { type: 'button', class: 'weg', text: 'Entfernen', onclick: async () => {
       await seiteAendern(s.id, n => { n.medien = n.medien.filter(x => x.id !== m.id); if (n.titelbild === m.id) n.titelbild = null; }); tafelNeu();
     } }) : null,
     sa.bearbeiten ? h('button', { type: 'button', class: 'titelbild-knopf', 'aria-pressed': String(istTitel), 'data-medium': m.id, text: istTitel ? 'Titelbild' : 'Als Titelbild',
-      onclick: async () => { await seiteAendern(s.id, n => { n.titelbild = m.id; }); tafelNeu(); } }) : null));
+      onclick: async () => { await seiteAendern(s.id, n => { n.titelbild = m.id; }); tafelNeu(); } }) : null,
+    sa.bearbeiten && s.typ === 'ort' ? h('button', { type: 'button', class: 'titelbild-knopf', 'data-als-plan': m.id, text: 'Als Lageplan',
+      onclick: async () => { await seiteAendern(s.id, n => { const x = n.medien.find(y => y.id === m.id); if (x) { x.plan = true; if (!x.datum) x.datum = isoLokal(); } if (n.titelbild === m.id) n.titelbild = null; }); tafelNeu(); allesZeichnen(); } }) : null));
   }
   if (sa.bearbeiten) {
     const eingabe = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, id: 'seite-foto-eingabe', onchange: async ev => {
@@ -5699,6 +6123,7 @@ function seiteAlsMarkdown(s) {
   const dateiNamen = (s.medien || []).filter(m => m.typ === 'datei').map(m => m.name || m.id);
   if (s.typ === 'ort') {
     z.push('Bekannter Ort', `Lage: ${s.lage === 'drinnen' ? 'drinnen' : 'draußen'}`);
+    if (s.bereich) z.push(`Bereich: ${bereichText(s.bereich)}`);
     const kette = ortKette(s);
     if (kette.length) z.push(`Liegt in: ${kette.map(x => x.titel).join(' › ')}`);
     if (hatOrt(s.koordinaten)) z.push(`Koordinaten: ${s.koordinaten.lat}, ${s.koordinaten.lon}` + (s.koordinaten.genauigkeit_m != null ? ` (±${s.koordinaten.genauigkeit_m} m)` : ''));
@@ -5875,7 +6300,7 @@ function ereignisseVerbinden() {
   $('#f-tondatei').addEventListener('change', ev => { const f = ev.target.files[0]; if (f) tonHinzufuegen(f, f.name); ev.target.value = ''; });
   for (const id of ['#f-videokamera', '#f-video']) $(id).addEventListener('change', ev => { videoHinzufuegen(ev.target.files[0]); ev.target.value = ''; });
   document.addEventListener('keydown', ev => {
-    if (ev.key !== 'Escape') return;
+    if (ev.key !== 'Escape' || vollbild.aktiv) return;
     if (!$('#artwahl').hidden) artWahlSchliessen();
     else if (!$('#editor').hidden) editorSchliessen();
     else if (!$('#tafel').hidden) tafelZurueck();

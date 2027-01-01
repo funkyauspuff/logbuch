@@ -36,6 +36,12 @@ was selbst gedeutet und was von außen übernommen ist.
   der Nähe vor. Jeder Ort hat eine Zeitleiste nach Jahreszeit (Durchgänge wie „2025 Sommer“ und
   Beobachtungen), eine Fotoreihe zum Vergleichen und eine eigene Ebene auf der Karte. Orte sind
   eigene Dokumentation und stehen deshalb nicht in Gelesen.
+- **Eigener Garten und auswärts**: Orte gehören zum eigenen Garten oder liegen auswärts; Unterorte
+  erben das. Für den Garten lässt sich ein **Lageplan** einsetzen, etwa eine Zeichnung mit
+  nummerierten Töpfen. Er steht oben in der Gartengruppe, jeder Topf führt zu ihm, und frühere
+  Pläne bleiben mit Datum erhalten.
+- **Vollbild**: Jedes Foto öffnet sich beim Antippen im Original. Mit zwei Fingern, Doppeltipp
+  oder Mausrad lässt es sich vergrößern, um auch kleine Zahlen zu lesen.
 - **Aus Notion übernehmen**: Ein Notion-Export („Markdown & CSV“ als ZIP) wird im Browser gelesen;
   vor dem Übernehmen zeigt die App alle Seiten mit Vorschlag (Art und Gruppe, bekannter Ort, Thema,
   „Aus Notion“) zum Abhaken. Töpfe werden Orte mit Zeitleiste, Monatslisten werden Tätigkeiten,

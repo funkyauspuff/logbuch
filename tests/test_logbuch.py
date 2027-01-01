@@ -680,7 +680,7 @@ def test_ort_anlegen_steht_auf_start_und_nicht_in_gelesen(geraet):
     expect(p.locator("#ort-koord")).to_contain_text("52.51630")  # Standort übernommen
     tafel_schliessen(p)
     p.locator("#b-orte > summary").click()
-    expect(p.locator('#b-orte [data-lage="draussen"]')).to_contain_text("Hochbeet am Zaun")
+    expect(p.locator('#b-orte [data-bereich="offen"]')).to_contain_text("Hochbeet am Zaun")
     p.click("#reiter-gelesen")
     expect(p.locator("#g-liste")).not_to_contain_text("Hochbeet")
     expect(p.locator("#g-gruppen .chip", has_text="Ort")).to_have_count(0)
@@ -748,7 +748,7 @@ def test_verschachtelte_orte_und_kartenebene(geraet):
     ort_per_js(p, "Küchenfenster", lage="drinnen", koord=None)
     p.locator("#b-orte > summary").click()
     expect(p.locator(f'#b-orte [data-ort="{kuebel}"]')).to_have_attribute("style", "--tiefe:1")
-    expect(p.locator('#b-orte [data-lage="drinnen"]')).to_contain_text("Küchenfenster")
+    expect(p.locator('#b-orte [data-bereich="drinnen"]')).to_contain_text("Küchenfenster")
     p.evaluate("id => seiteOeffnen(id)", terrasse)
     expect(p.locator("#ort-enthaelt")).to_contain_text("Kübel links")
     p.evaluate("id => seiteOeffnen(id)", kuebel)
@@ -1557,3 +1557,178 @@ def test_ebenen_wie_in_der_vorlage(geraet):
         "# Aussehen", "## Hut", "## Stiel", "# Lebensraum", "## Klima", "## Im Ökosystem", "### Mein Zusatz", "## Kultursubstrat"]
     a.page.evaluate("id => { tafel.stapel.length = 0; seiteOeffnen(id); }", sid)
     expect(a.page.locator("#seite-inhalt li", has_text="Lebensraum")).to_have_count(1)
+
+
+def bilder_an_seite(page, sid, groessen):
+    """Einfarbige PNGs in gegebener Größe an eine Seite hängen, mit Vorschau wie beim Hochladen."""
+    return page.evaluate("""async ([id, groessen]) => {
+      const out = [];
+      for (const [w, hh] of groessen) {
+        const c = document.createElement('canvas'); c.width = w; c.height = hh;
+        const x = c.getContext('2d'); x.fillStyle = '#c33'; x.fillRect(0, 0, w, hh);
+        const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+        const vorschau = await bildSkalieren(blob, 360, 0.72);
+        const m = { id: neueId(), eintragId: id, typ: 'foto', mime: 'image/png', name: '', blob, vorschau };
+        await db.setzen('medien', m); out.push(m.id);
+        await seiteAendern(id, n => { n.medien = [...(n.medien || []), { id: m.id, typ: 'foto', mime: 'image/png', bytes: blob.size, datum: '2026-05-03T10:00:00+02:00' }]; });
+      }
+      return out; }""", [sid, [list(g) for g in groessen]])
+
+
+def test_vollbild_zoom_und_blaettern(geraet):
+    a = geraet("Ada")
+    p = a.page
+    sid = seite_per_js(p, "Pflanze", "Salvia testus")
+    bilder_an_seite(p, sid, [(1200, 800), (600, 1400)])
+    p.evaluate("id => seiteOeffnen(id)", sid)
+    p.locator(".seite-fotos img.vb-ziel").first.click()
+    vb = p.locator("#vollbild")
+    expect(vb).to_be_visible()
+    expect(p.locator(".vb-zahl")).to_have_text("1 / 2")  # Titelbild und Foto sind dasselbe Bild
+    expect(vb).not_to_have_class(re.compile("laedt"))
+    assert p.evaluate("document.querySelector('.vb-bild').naturalWidth") == 1200  # Original, nicht die Vorschau
+    # Zoomen: Knopf, Mausrad, Doppeltipp
+    p.click("#vb-groesser")
+    assert float(vb.get_attribute("data-zoom")) > 1.5
+    p.keyboard.press("0")
+    expect(vb).to_have_attribute("data-zoom", "1.00")
+    box = p.locator(".vb-buehne").bounding_box()
+    p.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    p.mouse.wheel(0, -300)
+    expect(vb).not_to_have_attribute("data-zoom", "1.00")
+    assert float(vb.get_attribute("data-zoom")) > 1.5
+    p.keyboard.press("0")
+    p.locator(".vb-bild").dblclick()
+    expect(vb).to_have_attribute("data-zoom", "2.50")
+    p.locator(".vb-bild").dblclick()
+    expect(vb).to_have_attribute("data-zoom", "1.00")
+    # Blättern
+    p.keyboard.press("ArrowRight")
+    expect(p.locator(".vb-zahl")).to_have_text("2 / 2")
+    expect(p.locator("#vb-nach")).to_be_disabled()
+    expect(p.locator(".vb-unter")).to_contain_text("2026")
+    # Escape schließt nur das Vollbild
+    p.keyboard.press("Escape")
+    expect(vb).to_have_count(0)
+    expect(p.locator("#tafel")).to_be_visible()
+    # Die Zurück-Taste ebenso
+    p.locator(".seite-fotos img.vb-ziel").nth(1).click()
+    expect(p.locator(".vb-zahl")).to_have_text("2 / 2")
+    p.go_back()
+    expect(vb).to_have_count(0)
+    expect(p.locator("#tafel")).to_be_visible()
+    # Fotos im Text öffnen ebenfalls das Vollbild
+    mid = p.evaluate("id => zustand.seiten.get(id).medien[1].id", sid)
+    p.evaluate("async ([id, mid]) => { await seiteAendern(id, n => { n.text = `# Aussehen\\n![Blatt](medien/${mid})`; }); tafelNeu(); }", [sid, mid])
+    p.locator("img.md-bild").click()
+    expect(p.locator("#vollbild .vb-bild")).to_have_attribute("alt", "Blatt")
+    p.click("#vb-zu")
+    expect(vb).to_have_count(0)
+
+
+def test_orte_nach_bereich(geraet, tmp_path):
+    a = geraet("Ada")
+    p = a.page
+    topf = ort_per_js(p, "Hochbeet")
+    kind = ort_per_js(p, "Kübel am Zaun", in_id=topf, koord=None)
+    wald = ort_per_js(p, "Waldrand")
+    ort_per_js(p, "Fensterbank", lage="drinnen")
+    p.locator("#b-orte > summary").click()
+    offen = p.locator('#b-orte [data-bereich="offen"]')
+    expect(offen).to_contain_text("Kübel am Zaun")
+    expect(offen).to_contain_text("Waldrand")
+    expect(p.locator('#b-orte [data-bereich="drinnen"]')).to_contain_text("Fensterbank")
+    expect(p.locator(f'[data-ort-offen="{kind}"] .chip')).to_have_count(0)  # Unterorte erben
+    p.locator(f'[data-ort-offen="{wald}"] [data-setze-bereich="auswaerts"]').click()
+    expect(p.locator('#b-orte [data-bereich="auswaerts"]')).to_contain_text("Waldrand")
+    expect(p.locator("#orte-alle-garten")).to_have_text("Alle 1 zum eigenen Garten")
+    p.click("#orte-alle-garten")
+    expect(offen).to_have_count(0)
+    garten = p.locator('#b-orte [data-bereich="eigen"]')
+    expect(garten).to_contain_text("Kübel am Zaun")
+    assert p.evaluate(f"zustand.seiten.get('{kind}').bereich") is None
+    assert p.evaluate(f"tagsOrt(zustand.seiten.get('{kind}')).has('eigener-garten')")
+    assert p.evaluate(f"tagsOrt(zustand.seiten.get('{wald}')).has('auswaerts')")
+    p.evaluate(f"seiteOeffnen('{kind}')")
+    expect(p.locator("#ort-bereich")).to_have_text("BereichEigener Garten (vom übergeordneten Ort)")
+    tafel_schliessen(p)
+    # Neuer Ort: Bereich wählbar, der zuletzt gewählte ist vorbelegt
+    p.click("#neu")
+    p.click("#neu-ort")
+    p.fill("#no-titel", "Teich im Park")
+    p.select_option("#no-bereich", "auswaerts")
+    p.click("#no-anlegen")
+    expect(p.locator("#ort-bereich")).to_contain_text("Auswärts")
+    tafel_schliessen(p)
+    p.click("#neu")
+    p.click("#neu-ort")
+    expect(p.locator("#no-bereich")).to_have_value("auswaerts")
+    tafel_schliessen(p)
+    # Bereich reist im Archiv mit
+    pfad = archiv_speichern(p, tmp_path / "bereich.zip")
+    b = geraet("Mira")
+    archiv_laden(b.page, pfad)
+    b.page.locator("#b-orte > summary").click()
+    expect(b.page.locator('#b-orte [data-bereich="auswaerts"]')).to_contain_text("Teich im Park")
+    expect(b.page.locator('#b-orte [data-bereich="eigen"]')).to_contain_text("Kübel am Zaun")
+
+
+def test_lageplan_im_eigenen_garten(geraet, tmp_path):
+    from PIL import Image
+    a = geraet("Ada")
+    p = a.page
+    topf = ort_per_js(p, "Kräuterkasten")
+    p.evaluate(f"bereichSetzen(['{topf}'], 'eigen')")
+    eintrag_am_ort(p, "Knospen", topf, foto=True)
+    plan = tmp_path / "plan.png"
+    Image.new("RGB", (3000, 2000), "white").save(plan)
+    plan2 = tmp_path / "plan2.png"
+    Image.new("RGB", (1600, 1000), "white").save(plan2)
+    p.locator("#b-orte > summary").click()
+    p.click("#lageplan-neu")
+    expect(p.locator("#lp-ort")).to_have_value("__neu")
+    p.set_input_files("#lp-datei", str(plan))
+    expect(p.locator(".seite-titel")).to_have_text("Eigener Garten")
+    expect(p.locator("#ort-lageplan img")).to_be_visible()
+    garten = "zustand.seiten.get('ort-eigener-garten')"
+    assert p.evaluate(f"{garten}.bereich") == "eigen"
+    # Volle Auflösung, nicht in Fotoreihe und Fotoleiste, nicht automatisch Titelbild
+    groesse = p.evaluate(f"""async () => {{ const m = planFotos({garten})[0]; const g = await db.holen('medien', m.id);
+      const b = await createImageBitmap(g.blob); return [b.width, b.height]; }}""")
+    assert groesse == [3000, 2000]
+    expect(p.locator("#ort-fotoreihe")).to_have_count(0)
+    expect(p.locator(".seite-fotos .medium")).to_have_count(0)
+    expect(p.locator("#seite-banner")).to_have_count(0)
+    tafel_schliessen(p)
+    # Startseite: Plan oben im eigenen Garten, antippen = Vollbild
+    p.locator("#lageplan-start img").click()
+    expect(p.locator("#vollbild .vb-unter")).to_contain_text("Lageplan · Eigener Garten · Stand")
+    expect(p.locator("#vollbild")).not_to_have_class(re.compile("laedt"))
+    assert p.evaluate("document.querySelector('.vb-bild').naturalWidth") == 3000
+    p.keyboard.press("Escape")
+    # Jeder Ort im Garten führt zum Plan
+    p.evaluate(f"seiteOeffnen('{topf}')")
+    p.click("#ort-lageplan-zeigen")
+    expect(p.locator("#vollbild .vb-unter")).to_contain_text("Eigener Garten")
+    p.keyboard.press("Escape")
+    # Fotoreihe: Vollbild, von dort zur Beobachtung
+    p.locator("#ort-fotoreihe img").click()
+    p.click("#vb-aktion")
+    expect(p.locator("#vollbild")).to_have_count(0)
+    expect(p.locator("#editor")).to_be_visible()
+    expect(p.locator("#f-beob")).to_have_value("Knospen")
+    p.keyboard.press("Escape")
+    expect(p.locator("#editor")).to_be_hidden()
+    # Ein neuer Plan ersetzt den alten; der frühere bleibt mit Datum
+    p.evaluate("seiteOeffnen('ort-eigener-garten')")
+    p.click("#seite-bearbeiten")
+    p.set_input_files("#plan-eingabe", str(plan2))
+    expect(p.locator(".lageplan-frueher .chip")).to_have_count(1)
+    assert p.evaluate(f"planFotos({garten}).length") == 2
+    tafel_schliessen(p)
+    pfad = archiv_speichern(p, tmp_path / "plan.zip")
+    b = geraet("Mira")
+    archiv_laden(b.page, pfad)
+    assert b.page.evaluate(f"planFotos({garten}).length") == 2
+    b.page.locator("#b-orte > summary").click()
+    expect(b.page.locator("#lageplan-start img")).to_be_visible()
