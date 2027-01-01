@@ -323,7 +323,7 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .vb-ziel:focus-visible { outline: 3px solid var(--moos); outline-offset: 2px; }
 .vollbild { position: fixed; inset: 0; z-index: 35; background: #0c0e0c; color: #f2f1ea; overscroll-behavior: contain; }
 .vb-buehne { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
-.vb-bild { max-width: none; max-height: none; flex: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; transform-origin: center center; will-change: transform; background: #fff; }
+.vb-bild { max-width: none; max-height: none; flex: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; transform-origin: center center; background: #fff; }
 .vollbild.laedt .vb-bild { opacity: 0; }
 .vollbild.laedt .vb-buehne::after { content: "Lädt …"; position: absolute; color: #aaa; }
 .vb-leiste { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 10px 16px; background: linear-gradient(rgba(0, 0, 0, .6), transparent); pointer-events: none; }
@@ -343,11 +343,16 @@ legend .optional { font-family: var(--f-text); font-weight: 400; font-size: .8re
 .lageplan img { width: 100%; max-height: 340px; object-fit: contain; background: #fff; border: 1px solid var(--linie); border-radius: 10px; }
 .lageplan figcaption { font-size: .82rem; color: var(--blass); }
 .lageplan-start { margin: 4px 0 10px; }
-.lageplan-start img { max-height: 220px; }
+.lageplan-start img { max-height: 260px; }
 .lageplan-frueher { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .plan-liste { display: grid; gap: 4px; margin-top: 8px; }
 .plan-zeile { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
 .lageplan-neu { margin: 2px 0 10px; border-style: dashed; }
+.lageplan-knoepfe { gap: 14px; margin-top: 0; }
+.ort-gruppe-inhalt { display: grid; gap: 6px; padding: 0 10px 10px; }
+.ort-gruppe-inhalt .start-liste { padding: 0; }
+.ort-gruppe-inhalt > .hilfe { margin: 0 4px; }
+#no-namen { width: 100%; font: inherit; }
 /* Orte ohne Bereich */
 .ort-offen-zeile { display: flex; align-items: center; gap: 6px; }
 .ort-offen-zeile > .start-seite { flex: 1; min-width: 0; }
@@ -1293,7 +1298,7 @@ function zahl(wert) {
 }
 
 const MIME_ENDUNG = {
-  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif',
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif', 'image/svg+xml': 'svg',
   'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/flac': 'flac',
   'video/webm': 'webm', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/3gpp': '3gp',
   'application/pdf': 'pdf', 'application/zip': 'zip', 'text/plain': 'txt', 'text/csv': 'csv', 'text/markdown': 'md',
@@ -1301,7 +1306,7 @@ const MIME_ENDUNG = {
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
   'application/vnd.oasis.opendocument.text': 'odt', 'application/vnd.oasis.opendocument.spreadsheet': 'ods',
 };
-const ENDUNG_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif',
+const ENDUNG_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', svg: 'image/svg+xml',
   webm: 'audio/webm', ogg: 'audio/ogg', opus: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', mp4: 'video/mp4', mov: 'video/quicktime', '3gp': 'video/3gpp',
   pdf: 'application/pdf', zip: 'application/zip', txt: 'text/plain', csv: 'text/csv', md: 'text/markdown',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -1643,7 +1648,7 @@ function vollbildOeffnen(liste, index = 0) {
 
   const mass = () => { const r = buehne.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, W: r.width, H: r.height }; };
   // Bis gut über die volle Auflösung hinaus, mindestens vierfach
-  const sMax = () => Math.max(4, z.w ? 3 * (img.naturalWidth || z.w) / z.w : 4);
+  const sMax = () => z.vektor ? 10 : Math.max(4, z.w ? 3 * (img.naturalWidth || z.w) / z.w : 4);
   const begrenzen = () => {
     const { W, H } = mass();
     const mx = Math.max(0, (z.w * z.s - W) / 2), my = Math.max(0, (z.hh * z.s - H) / 2);
@@ -1689,6 +1694,7 @@ function vollbildOeffnen(liste, index = 0) {
       if (z.ladung !== meins || vollbild.aktiv !== z) return;
       const u = m && urlFuer(m, 'blob');
       if (!u) { el.classList.remove('laedt'); unter.textContent = 'Bild nicht gefunden.'; return; }
+      z.vektor = /svg/.test(m.mime || m.blob?.type || '');
       img.onload = () => { if (z.ladung === meins) { el.classList.remove('laedt'); einpassen(); } };
       img.src = u;
       if (img.complete && img.naturalWidth) img.onload();
@@ -1992,12 +1998,20 @@ function orteZeichnen() {
     };
     for (const o of treffer) if (mitglieder.has(o.id) && !(o.in && mitglieder.has(o.in))) { wurzeln.push(o.id); gehen(o, 0); }
     if (!zeilen.length) return null;
-    const kopf = h('h3', {}, titel, h('span', { class: 'bereich-zahl', text: String(zeilen.length) }));
     const extra = gruppe === 'offen' ? [
       h('p', { class: 'hilfe', text: 'Wohin gehören diese Orte? Unterorte übernehmen den Bereich ihres Ortes.' }),
       h('button', { type: 'button', class: 'knopf', id: 'orte-alle-garten', text: `Alle ${wurzeln.length} zum eigenen Garten`, onclick: () => bereichSetzen(wurzeln, 'eigen') })]
       : gruppe === 'eigen' ? [gartenPlanKarte()] : [];
-    return h('section', { class: 'kat-block', 'data-bereich': gruppe }, kopf, ...extra, h('div', { class: 'start-liste' }, zeilen));
+    const d = h('details', { class: 'gruppe-bereich ort-gruppe', 'data-bereich': gruppe, open: filterAktiv() || !orteZu().has(gruppe) },
+      h('summary', {}, h('span', { text: titel }), h('span', { class: 'bereich-zahl', text: String(zeilen.length) })),
+      h('div', { class: 'ort-gruppe-inhalt' }, ...extra, h('div', { class: 'start-liste' }, zeilen)));
+    d.addEventListener('toggle', () => {
+      if (filterAktiv()) return;
+      const zu = orteZu();
+      d.open ? zu.delete(gruppe) : zu.add(gruppe);
+      lokalSchreiben('logbuch.orteZu', JSON.stringify([...zu]));
+    });
+    return d;
   }).filter(Boolean);
   $('#b-orte-inhalt').replaceChildren(...(bloecke.length ? bloecke : [h('p', { class: 'blass', text: alle.length ? 'Kein Ort passt zum Filter.' : 'Noch keine bekannten Orte: ein Topf, ein Beet, ein Totholzstamm, ein Teich. Unten rechts „Neu“ → „Bekannter Ort“.' })]),
     h('button', { type: 'button', class: 'knopf-text', id: 'b-ort-neu', text: 'Ort anlegen', onclick: () => neuerOrtDialog() }));
@@ -4096,6 +4110,11 @@ const gartenPlaene = () => sichtbareOrte().filter(o => bereichVon(o) === 'eigen'
   .sort((a, b) => String(b.plan.datum || '').localeCompare(String(a.plan.datum || '')));
 /** Bild als Lageplan an einen Ort hängen: in voller Auflösung (nur über 4096 px verkleinert) */
 async function planEinsetzen(ortId, datei, { garten = false } = {}) {
+  // Erst ganz einlesen: Bilder aus Cloud-Ordnern lassen sich sonst manchmal später nicht mehr lesen
+  const endung = String(datei.name || '').split('.').pop().toLowerCase();
+  const typ = basisMime(datei.type) || ENDUNG_MIME[endung] || 'image/png';
+  datei = new Blob([await datei.arrayBuffer()], { type: typ });
+  if (!datei.size) throw new Error('Die Datei ist leer');
   let blob = datei;
   try {
     const bmp = await createImageBitmap(datei);
@@ -4105,10 +4124,11 @@ async function planEinsetzen(ortId, datei, { garten = false } = {}) {
   } catch (_) { /* Original behalten */ }
   let vorschau = null;
   try { vorschau = await bildSkalieren(datei, 360, 0.72); } catch (_) { /* ohne Vorschau */ }
-  const mime = basisMime(blob.type) || ENDUNG_MIME[String(datei.name || '').split('.').pop().toLowerCase()] || 'image/png';
-  const m = { id: neueId(), eintragId: ortId, typ: 'foto', mime, name: datei.name || '', blob, vorschau };
+  const mime = basisMime(blob.type) || typ;
+  const m = { id: neueId(), eintragId: ortId, typ: 'foto', mime, name: '', blob, vorschau };
   await db.setzen('medien', m);
-  const datum = isoLokal(new Date(datei.lastModified || Date.now()));
+  // Stand = wann eingesetzt: der zuletzt eingesetzte Plan ist der aktuelle
+  const datum = isoLokal();
   await seiteAendern(ortId, n => {
     n.medien = [...(n.medien || []), { id: m.id, typ: 'foto', mime, bytes: blob.size, datum, plan: true }];
     if (garten && !bereichVon(n)) n.bereich = 'eigen';
@@ -5240,6 +5260,19 @@ function ortKopfFormular(o, sa) {
       } })));
 }
 
+/** Gewählte Datei als Lageplan verarbeiten: Rückmeldung sofort, Fehler als Meldung statt still */
+async function planAusEingabe(ev, tun) {
+  const eingabe = ev.target, datei = eingabe.files && eingabe.files[0];
+  if (!datei) return;
+  meldung('Lageplan wird eingesetzt …', 30000);
+  try { await tun(datei); }
+  catch (e) { meldung(`Der Lageplan ließ sich nicht einsetzen (${e?.message || e}). Liegt das Bild nur in der Cloud, erst aufs Gerät laden.`, 9000); }
+  finally { eingabe.value = ''; }
+}
+const PLAN_TYPEN = 'image/*,.svg';
+
+const orteZu = () => { try { return new Set(JSON.parse(lokalLesen('logbuch.orteZu') || '[]')); } catch (_) { return new Set(); } };
+
 /** Lageplan des eigenen Gartens auf der Startseite, oder der Knopf, um einen einzusetzen */
 function gartenPlanKarte() {
   const gp = gartenPlaene();
@@ -5248,8 +5281,20 @@ function gartenPlanKarte() {
   const img = h('img', { alt: liste[0].alt });
   db.holen('medien', gp[0].plan.id).then(g => { const u = g && urlFuer(g, 'blob'); if (u) img.src = u; }).catch(() => {});
   vollbildZiel(img, liste[0], liste);
+  const { ort, plan } = gp[0];
+  const neu = h('input', { type: 'file', accept: PLAN_TYPEN, hidden: true, id: 'lp-start-datei', onchange: ev => planAusEingabe(ev, async datei => {
+    await planEinsetzen(ort.id, datei, { garten: true });
+    allesZeichnen(); meldung('Neuer Lageplan eingesetzt; der vorige bleibt auf der Seite des Ortes mit Datum erhalten.');
+  }) });
+  let scharf = false;
+  const weg = h('button', { type: 'button', class: 'knopf-text klein knopf-gefahr', id: 'lp-start-weg', text: 'Entfernen', onclick: async ev => {
+    if (!scharf) { scharf = true; ev.currentTarget.textContent = 'Wirklich entfernen?'; ev.currentTarget.classList.add('scharf'); return; }
+    await seiteAendern(ort.id, n => { n.medien = (n.medien || []).filter(x => x.id !== plan.id); });
+    allesZeichnen(); meldung(planFotos(ortVon(ort.id)).length ? 'Lageplan entfernt; jetzt gilt der vorige.' : 'Lageplan entfernt.');
+  } });
   return h('figure', { class: 'lageplan lageplan-start', id: 'lageplan-start' }, img,
-    h('figcaption', {}, `Lageplan · Stand ${planDatum(gp[0].plan)} · `, ortLink(gp[0].ort)));
+    h('figcaption', {}, `Lageplan · Stand ${planDatum(plan)} · `, ortLink(ort)),
+    h('div', { class: 'knoepfe lageplan-knoepfe' }, h('label', { class: 'knopf-text klein', id: 'lp-start-neu' }, 'Neuer Plan', neu), weg));
 }
 
 function lageplanDialog() {
@@ -5260,10 +5305,9 @@ function lageplanDialog() {
     const wahl = h('select', { id: 'lp-ort' },
       vorhanden ? null : h('option', { value: NEU, text: 'Neuer Ort „Eigener Garten“' }),
       kandidaten.map(o => h('option', { value: o.id, text: o.titel, selected: o.id === fest })));
-    const eingabe = h('input', { type: 'file', accept: 'image/*', hidden: true, id: 'lp-datei', onchange: async ev => {
-      const datei = ev.target.files[0];
-      if (!datei) return;
+    const eingabe = h('input', { type: 'file', accept: PLAN_TYPEN, hidden: true, id: 'lp-datei', onchange: ev => planAusEingabe(ev, async datei => {
       let id = wahl.value;
+      if (!id) throw new Error('kein Ort gewählt');
       if (id === NEU) {
         const o = seiteAusVorlage(vorlageFuer('Ort'), 'Eigener Garten');
         // Feste id: legen zwei Geräte ihn an, wird beim Zusammenführen ein Ort daraus
@@ -5275,7 +5319,7 @@ function lageplanDialog() {
       tafel.stapel.pop();
       seiteOeffnen(id); allesZeichnen();
       meldung('Lageplan eingesetzt. Antippen vergrößert ihn.');
-    } });
+    }) });
     return [tafelKopf('Lageplan'),
       h('h2', { text: 'Lageplan einsetzen' }),
       h('p', { class: 'hilfe', text: 'Eine Zeichnung oder ein Foto eures Gartens, auf dem die Töpfe nummeriert sind. Der Plan bleibt in voller Auflösung und lässt sich im Vollbild vergrößern. Ein späterer Plan ersetzt ihn; frühere bleiben mit Datum erhalten.' }),
@@ -5297,13 +5341,11 @@ function lageplanBlock(o, sa) {
     vollbildZiel(img, liste[0], liste);
     aktuell = h('figure', { class: 'lageplan' }, img, h('figcaption', { text: `Stand ${planDatum(plaene[0])} · antippen zum Vergrößern` }));
   }
-  const eingabe = h('input', { type: 'file', accept: 'image/*', hidden: true, id: 'plan-eingabe', onchange: async ev => {
-    const datei = ev.target.files[0];
-    if (!datei) return;
+  const eingabe = h('input', { type: 'file', accept: PLAN_TYPEN, hidden: true, id: 'plan-eingabe', onchange: ev => planAusEingabe(ev, async datei => {
     await planEinsetzen(o.id, datei);
     tafelNeu(); allesZeichnen();
     meldung(plaene.length ? 'Neuer Lageplan eingesetzt; der vorige bleibt mit Datum erhalten.' : 'Lageplan eingesetzt.');
-  } });
+  }) });
   return h('section', { class: 'ort-block', id: 'ort-lageplan' },
     h('h3', { text: 'Lageplan' }),
     aktuell || h('p', { class: 'hilfe', text: 'Eine Zeichnung oder ein Foto, auf dem Töpfe oder Beete nummeriert sind. Der Plan bleibt in voller Auflösung; ein neuer ersetzt ihn, frühere bleiben mit Datum erhalten.' }),
@@ -5402,15 +5444,41 @@ function neuerOrtDialog(vorgabe = {}) {
     const bereich = h('select', { id: 'no-bereich' }, h('option', { value: '', text: vorgabe.in ? 'wie der übergeordnete Ort' : '– offen –' }),
       ORT_BEREICHE.map(([w, t]) => h('option', { value: w, text: t, selected: bereichVorgabe === w })));
     const standort = h('input', { type: 'checkbox', id: 'no-standort', checked: !vorgabe.in });
+    const namen = h('textarea', { id: 'no-namen', rows: 7, placeholder: 'Ein Name pro Zeile, z. B.\nKübel 16\nKübel 17' });
+    const titelFeld = h('label', {}, 'Name', titel);
+    const namenFeld = h('label', { hidden: true }, 'Namen, einer pro Zeile', namen,
+      h('span', { class: 'hilfe', text: 'Alle bekommen Lage, „Liegt in“ und Bereich von unten. Koordinaten misst du später am Ort mit „Hier messen“. Namen, die es schon gibt, werden übersprungen.' }));
+    const standortFeld = h('label', { class: 'zeile-schalter' }, standort, h('span', { text: 'Aktuellen Standort als Koordinaten übernehmen. Ohne Haken bleibt der Ort ohne Koordinaten; liegt er in einem anderen Ort, nimmt die Karte dessen Stelle.' }));
+    const mehrere = h('button', { type: 'button', class: 'knopf-text klein', id: 'no-mehrere', text: 'Mehrere auf einmal', onclick: () => {
+      const an = namenFeld.hidden;
+      namenFeld.hidden = !an; titelFeld.hidden = an; standortFeld.hidden = an;
+      mehrere.textContent = an ? 'Nur einen' : 'Mehrere auf einmal';
+      (an ? namen : titel).focus();
+    } });
+    const mehrereAnlegen = async () => {
+      const liste = [...new Set(namen.value.split('\n').map(z => z.trim()).filter(Boolean))];
+      const da = new Set(sichtbareOrte().map(o => o.titel.trim().toLowerCase()));
+      const neu = liste.filter(n => !da.has(n.toLowerCase()));
+      if (!neu.length) { meldung(liste.length ? 'Diese Orte gibt es alle schon.' : 'Bitte Namen eintragen, einen pro Zeile.'); namen.focus(); return; }
+      for (const n of neu) {
+        const o = seiteAusVorlage(vorlageFuer('Ort'), n);
+        Object.assign(o, { typ: 'ort', gruppe: 'Ort', lage: lage.value, in: inWahl.value || null, koordinaten: null, bereich: bereich.value || null });
+        await seiteSpeichernRoh(o);
+      }
+      if (bereich.value) lokalSchreiben('logbuch.ortBereich', bereich.value);
+      tafelZurueck();
+      meldung(`${neu.length} ${neu.length === 1 ? 'Ort' : 'Orte'} angelegt` + (liste.length > neu.length ? `, ${liste.length - neu.length} gab es schon` : '') + '.');
+    };
     setTimeout(() => titel.focus(), 50);
     return [tafelKopf('Neuer Ort'),
       h('h2', { text: 'Neuer bekannter Ort' }),
       h('p', { class: 'hilfe', text: 'Ein Ort, der über die Zeit Beobachtungen sammelt: ein Topf, ein Beet, ein Totholzstamm, ein Teich. Er ist eure eigene Dokumentation und steht deshalb nicht in Gelesen.' }),
-      h('label', {}, 'Name', titel),
+      titelFeld, namenFeld, mehrere,
       h('div', { class: 'reihe2b' }, h('label', {}, 'Lage', lage), h('label', {}, 'Liegt in', inWahl)),
       h('label', {}, 'Bereich', bereich),
-      h('label', { class: 'zeile-schalter' }, standort, h('span', { text: 'Aktuellen Standort als Koordinaten übernehmen. Ohne Haken bleibt der Ort ohne Koordinaten; liegt er in einem anderen Ort, nimmt die Karte dessen Stelle.' })),
+      standortFeld,
       h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf knopf-haupt', id: 'no-anlegen', text: 'Anlegen', onclick: async () => {
+        if (!namenFeld.hidden) { await mehrereAnlegen(); return; }
         if (!titel.value.trim()) { meldung('Der Ort braucht einen Namen.'); titel.focus(); return; }
         const o = seiteAusVorlage(vorlageFuer('Ort'), titel.value);
         Object.assign(o, { typ: 'ort', gruppe: 'Ort', lage: lage.value, in: inWahl.value || null, koordinaten: null, bereich: bereich.value || null });

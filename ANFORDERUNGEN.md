@@ -276,6 +276,18 @@ Beim ersten Herumgehen mit den Seiten (1. Januar 2027, nachmittags):
   um zu sehen, an welchem Topf man steht. Pläne stehen nicht in Fotoreihe und Fotoleiste und werden
   nie von selbst Titelbild.
 
+Nach dem ersten eigenen Lageplan (1. Januar 2027, abends):
+
+- P18. Lageplan direkt auf der Startseite ersetzen („Neuer Plan“) und entfernen (mit Nachfrage);
+  danach gilt der vorige. Auch SVG wird angenommen und bleibt beim Zoomen scharf. Das Bild wird beim
+  Einsetzen ganz eingelesen; klappt etwas nicht, erscheint eine Meldung statt eines stillen Abbruchs,
+  und dieselbe Datei lässt sich gleich noch einmal wählen. Stand eines Plans ist, wann er eingesetzt wurde.
+- P19. Die Gruppen der Orte (Noch ohne Bereich, Eigener Garten, Drinnen, Auswärts) lassen sich ein-
+  und ausklappen; die App merkt sich das.
+- P20. Mehrere Orte auf einmal anlegen: ein Name pro Zeile, alle mit derselben Lage, „Liegt in“ und
+  demselben Bereich; vorhandene Namen werden übersprungen.
+- Später: Die Karte zeigt die Möglichkeiten des gewählten Monats (dafür fehlen noch Daten).
+
 ## Vorschlag für neue Vorlagen
 
 **Vogel:** Aussehen (Männchen, Weibchen, Jungvogel) · Stimme und Rufe · Lebensraum · Nahrung ·
@@ -312,7 +324,7 @@ mit Stand) · Mögliche Verwechslungen · Quellen
    veraltet sind; mit Anhangtyp „Datei“ – *umgesetzt am 31. Dezember 2026*
 5. **Projekte mit Checklisten** (H) – *umgesetzt am 1. Januar 2027*, zusammen mit Auswahllisten,
    Fotos im Text und Inhaltsverzeichnis (P7–P10)
-6. **Gliederung** (P11–P14) und **Garten und Bilder** (P15–P17) – *umgesetzt am 1. Januar 2027*
+6. **Gliederung** (P11–P14) und **Garten und Bilder** (P15–P20) – *umgesetzt am 1. Januar 2027*
 
 ## Entscheidungen
 
