@@ -1004,7 +1004,9 @@ def test_notion_import_vorschlag_und_uebernahme(geraet, tmp_path):
     assert next(m for m in cal["medien"] if m["typ"] == "datei")["name"] == "Mischkultur.pdf"
     for stueck in ["[[Forficula auricularia]]", "[[Kübel Süd]]", "📎 Mischkultur.pdf", "# Essbarkeit"]:
         assert stueck in cal["text"], stueck
-    assert "Ringelblume" not in cal["text"] and "IMG_1" not in cal["text"]
+    assert "Ringelblume" not in cal["text"]
+    foto = next(m for m in cal["medien"] if m["typ"] == "foto")
+    assert f"![IMG_1.png](medien/{foto['id']})" in cal["text"]  # Bild bleibt an seiner Stelle im Text
     assert seite_nach_titel(p, "Forficula auricularia")["autor"] == "Konto B"
     assert {f["name"]: f["wert"] for f in seite_nach_titel(p, "Fragaria vesca")["felder"]}["Orte"] == "[[Kübel Süd]]"
 
@@ -1238,3 +1240,159 @@ def test_ort_koordinaten_nachtraeglich_messen(geraet):
     assert p.evaluate("id => zustand.seiten.get(id).koordinaten.lat", ort) == 52.5163
     p.click("#ort-von-hand")
     expect(p.locator("#o-lat")).to_have_value("52.516300")
+
+
+# ---------------------------------------------------------------- Stufe 5: Projekte, Aufgaben, Auswahllisten, Fotos im Text, Inhalt
+
+def test_projekt_mit_orten_beobachtungen_und_aufgaben(geraet):
+    a = geraet("Ada")
+    p = a.page
+    ort = ort_per_js(p, "Hochbeet am Zaun")
+    seite_per_js(p, "Pflanze", "Calendula officinalis", "Ringelblume")
+    p.click("#neu")
+    p.click("#neu-projekt")
+    p.fill("#np-titel", "Hochbeet bepflanzen")
+    p.click("#np-anlegen")
+    expect(p.locator(".herkunft")).to_contain_text("Projekt")
+    expect(p.locator('#projekt-status [data-status="aktiv"]')).to_have_attribute("aria-pressed", "true")
+    # Verknüpfen und Aufgaben schreiben
+    p.click("#seite-bearbeiten")
+    p.click("#kopf-bearbeiten")
+    p.select_option("#pk-wahl", ort)
+    p.click("#kopf-speichern")
+    abschnitt_schreiben(p, "Aufgaben", "- [ ] Erde holen\n- [x] Holz kaufen\n- [ ] [[Calendula officinalis]] säen")
+    p.click("#seite-bearbeiten")  # Bearbeiten beenden
+    expect(p.locator("#projekt-verknuepft")).to_contain_text("Hochbeet am Zaun")
+    expect(p.locator("#projekt-verknuepft")).to_contain_text("Calendula officinalis")  # auch über [[Link]] im Text
+    expect(p.locator("#projekt-aufgaben")).to_contain_text("1 von 3 erledigt")
+    # Abhaken direkt beim Lesen
+    p.locator('.aufgabe-haken[aria-label="Erde holen"]').check()
+    expect(p.locator("#projekt-aufgaben")).to_contain_text("2 von 3 erledigt")
+    pid = p.evaluate("sichtbareProjekte()[0].id")
+    assert "- [x] Erde holen" in p.evaluate("id => zustand.seiten.get(id).text", pid)
+    # Beobachtung zum Projekt
+    p.click("#projekt-beobachtung")
+    expect(p.locator("#f-projekte")).to_contain_text("Hochbeet bepflanzen")
+    p.fill("#f-beob", "Erde eingefüllt, 40 cm hoch.")
+    p.click("#editor-speichern")
+    expect(p.locator("#projekt-zeitleiste")).to_contain_text("Erde eingefüllt")
+    tafel_schliessen(p)
+    # Startseite, Tags und Gelesen
+    p.locator("#b-projekte > summary").click()
+    expect(p.locator(f'#b-projekte [data-projekt="{pid}"]')).to_contain_text("2/3 erledigt")
+    expect(p.locator("#b-projekte-inhalt")).not_to_contain_text("null")
+    p.fill("#suche", "hochbeet-be")
+    p.locator("#suche-vorschlaege .vorschlag", has_text="#hochbeet-bepflanzen").click()
+    expect(p.locator("#liste .eintrag")).to_have_count(1)
+    expect(p.locator("#b-orte")).to_contain_text("Hochbeet am Zaun")  # verknüpfter Ort trägt den Projekt-Tag
+    p.click("#reiter-gelesen")
+    expect(p.locator("#g-liste")).not_to_contain_text("Hochbeet bepflanzen")
+
+
+def test_abgeschlossene_projekte_eingeklappt_und_im_archiv(geraet, tmp_path):
+    a, b = geraet("Ada"), geraet("Mira")
+    pid = a.page.evaluate("""async () => { const p = seiteAusVorlage(vorlageFuer('Projekt'), 'Wurmkiste bauen');
+      Object.assign(p, { typ: 'projekt', gruppe: 'Projekt', status: 'abgeschlossen', beginn: '2026-03-01', ende: '2026-05-01', verknuepft: [] });
+      p.text = '# Aufgaben\\n\\n- [x] Kiste bohren\\n'; await seiteSpeichernRoh(p); allesZeichnen(); return p.id; }""")
+    eintrag_per_js(a.page, "Erste Würmer eingezogen.")
+    a.page.evaluate("async id => { const e = [...zustand.eintraege.values()][0]; e.projekte = [id]; await db.setzen('eintraege', e); allesZeichnen(); }", pid)
+    a.page.locator("#b-projekte > summary").click()
+    expect(a.page.locator("#b-projekte")).to_contain_text("Kein laufendes Projekt.")
+    expect(a.page.locator("#projekte-fertig")).not_to_have_attribute("open", "")
+    expect(a.page.locator("#projekte-fertig summary")).to_contain_text("1")
+    pfad = archiv_speichern(a.page, tmp_path / "a.zip")
+    z = zipfile.ZipFile(pfad)
+    daten = json.loads(z.read("logbuch.json"))
+    assert daten["anzahl_projekte"] == 1 and daten["anzahl_seiten"] == 0
+    assert daten["eintraege"][0]["projekte_namen"] == ["Wurmkiste bauen"]
+    assert "projekte/Wurmkiste-bauen.md" in z.namelist()
+    assert "Aufgaben: 1 von 1 erledigt" in z.read("projekte/Wurmkiste-bauen.md").decode()
+    archiv_laden(b.page, pfad)
+    b.page.evaluate("id => seiteOeffnen(id)", pid)
+    expect(b.page.locator("#projekt-zeitleiste")).to_contain_text("Erste Würmer eingezogen.")
+
+
+def test_auswahllisten_aus_vorlage_und_filter(geraet):
+    a = geraet("Ada")
+    p = a.page
+    # Vorlage bekommt eine Liste
+    p.click("#reiter-gelesen")
+    p.click("#g-vorlagen")
+    p.locator(".eintrag", has_text="Pflanze").click()
+    p.fill("#v-listen", "Standort: Sonne, Halbschatten, Schatten")
+    p.click("#v-speichern")
+    tafel_schliessen(p)
+    minze = seite_per_js(p, "Pflanze", "Mentha spicata", "Grüne Minze")
+    seite_per_js(p, "Pflanze", "Thymus vulgaris", "Thymian")
+    eintrag_per_js(p, "Minze wuchert.", arten=[minze])
+    p.evaluate("id => seiteOeffnen(id, { bearbeiten: true, kopf: true })", minze)
+    zeile = p.locator('#k-listen .liste-zeile[data-liste="Standort"]')
+    zeile.locator('[data-wert="Halbschatten"]').click()
+    zeile.locator(".listen-neu").fill("feucht")
+    zeile.locator(".listen-neu").press("Enter")
+    # Eigene neue Liste
+    p.fill("#k-liste-neu", "Vermehrung")
+    p.click("#k-liste-dazu")
+    neue = p.locator('#k-listen .liste-zeile[data-liste="Vermehrung"]')
+    neue.locator(".listen-neu").fill("Ausläufer")
+    neue.locator(".listen-neu").press("Enter")
+    p.click("#kopf-speichern")
+    expect(p.locator("#seite-listen")).to_contain_text("Halbschatten")
+    expect(p.locator("#seite-listen")).to_contain_text("Ausläufer")
+    listen = p.evaluate("id => zustand.seiten.get(id).listen", minze)
+    assert {l["name"]: sorted(l["werte"]) for l in listen} == {"Standort": ["Halbschatten", "feucht"], "Vermehrung": ["Ausläufer"]}
+    tafel_schliessen(p)
+    # Neuer Wert steht auch bei anderen Seiten zur Wahl
+    thymian = p.evaluate("sichtbareSeiten().find(s => s.titel === 'Thymus vulgaris').id")
+    p.evaluate("id => seiteOeffnen(id, { bearbeiten: true, kopf: true })", thymian)
+    expect(p.locator('#k-listen .liste-zeile[data-liste="Standort"] [data-wert="feucht"]')).to_be_visible()
+    tafel_schliessen(p)
+    # Filtern: die Beobachtung erbt den Listenwert der Art
+    p.click("#reiter-start")
+    p.fill("#suche", "halbsch")
+    p.locator("#suche-vorschlaege .vorschlag", has_text="#standort:halbschatten").click()
+    expect(p.locator("#liste .eintrag")).to_have_count(1)
+
+
+def test_feld_in_auswahlliste_umwandeln(geraet):
+    a = geraet("Ada")
+    p = a.page
+    sid = seite_mit_feldern(p, "Pflanze", "Calendula officinalis", [("Indikator", "Lehmig, Volle Sonne"), ("Familie", "Asteraceae")])
+    p.click("#reiter-gelesen")
+    p.click("#g-vorlagen")
+    p.select_option("#fl-feld", "Indikator")
+    p.click("#fl-umwandeln")
+    expect(p.locator(".toast")).to_contain_text("auf 1 Seiten")
+    s = p.evaluate("id => zustand.seiten.get(id)", sid)
+    assert [f["name"] for f in s["felder"]] == ["Familie"]
+    assert s["listen"] == [{"name": "Indikator", "werte": ["Lehmig", "Volle Sonne"]}]
+
+
+def test_foto_im_text_und_inhaltsverzeichnis(geraet):
+    a = geraet("Ada")
+    p = a.page
+    text = "".join(f"# Abschnitt {i}\n\n" + "Zeile mit Text.\n\n" * 30 for i in range(1, 5))
+    sid = seite_mit_feldern(p, "Zusammenhänge", "Wurmkompost", text=text)
+    mid = foto_an_seite(p, sid)
+    p.evaluate("id => seiteOeffnen(id)", sid)
+    nav = p.locator("#seite-inhalt")
+    expect(nav.locator("a")).to_have_count(4)
+    # Zurück-Knopf erscheint beim Hochscrollen unterhalb des Verzeichnisses
+    nav.locator("a", has_text="Abschnitt 4").click()
+    p.wait_for_timeout(700)
+    expect(p.locator("#zum-inhalt")).to_be_hidden()
+    p.evaluate("document.querySelector('#tafel').scrollBy(0, -120)")
+    expect(p.locator("#zum-inhalt")).to_be_visible()
+    p.click("#zum-inhalt")
+    expect(nav).to_be_in_viewport()
+    expect(p.locator("#zum-inhalt")).to_be_hidden()
+    # Foto in einen Abschnitt einfügen
+    p.click("#seite-bearbeiten")
+    p.locator('[data-abschnitt="Abschnitt 2"]').click()
+    p.click("#a-foto")
+    p.locator(f'#a-foto-wahl [data-medium="{mid}"]').click()
+    assert f"![Foto](medien/{mid})" in p.locator("#a-text").input_value()
+    p.click("#abschnitt-speichern")
+    p.click("#seite-bearbeiten")
+    expect(p.locator("#abschnitt-1 img.md-bild")).to_have_count(1)
+    expect(p.locator(".seite-fotos .medium")).to_have_count(0)  # nicht doppelt in der Fotoleiste

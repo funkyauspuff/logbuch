@@ -40,6 +40,15 @@ was selbst gedeutet und was von außen übernommen ist.
   vor dem Übernehmen zeigt die App alle Seiten mit Vorschlag (Art und Gruppe, bekannter Ort, Thema,
   „Aus Notion“) zum Abhaken. Töpfe werden Orte mit Zeitleiste, Monatslisten werden Tätigkeiten,
   Links werden Verweise, Fotos und PDFs kommen mit. Ein zweiter Import doppelt nichts.
+- **Projekte**: Vorhaben mit Status, Zeitraum, verknüpften Orten und Seiten, Aufgaben zum Abhaken
+  (`- [ ] Erde holen` im Text) und zugeordneten Beobachtungen, nach Monat. Auf der Karte über ihren
+  Tag; abgeschlossene Projekte sind auf der Startseite eingeklappt.
+- **Auswahllisten**: eigene Listen mit Werten zum Antippen, z. B. „Standort: Sonne, Halbschatten“,
+  in Vorlagen festlegbar und auf jeder Seite erweiterbar; gefiltert wird mit `standort:halbschatten`.
+  Textfelder mit Komma-Werten (etwa „Indikator“ aus Notion) lassen sich in Listen umwandeln.
+- **Fotos im Text und Inhaltsverzeichnis**: Fotos lassen sich an jeder Stelle eines Abschnitts
+  einfügen; längere Seiten zeigen oben ein Inhaltsverzeichnis, und beim Hochscrollen erscheint
+  „↑ Inhalt“.
 - **Pflegen**: Der Reiter Gelesen zeigt Lückenlisten (ohne Familie, ohne Ernte, ohne Foto, ohne
   Quelle, nie geprüft); antippen öffnet die Seite gleich an der passenden Stelle. Auf der Startseite
   sind die Gruppen nach Familien unterteilt. Seiten zeigen oben ein Titelbild (wählbar), Abschnitte
